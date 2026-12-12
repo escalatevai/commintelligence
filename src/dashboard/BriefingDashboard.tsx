@@ -20,7 +20,7 @@ import { loadLayout } from '../../dashboard-order';
 export type Tone = 'good' | 'bad' | '';
 /** Which coverage a number stands on: the filter that opens it, and what the link says. */
 export interface Evidence { label: string; sentiment?: string; sector?: string }
-export interface BriefingKpi { label: string; value: string; sub: string; detail: string; tone?: Tone; text?: boolean; sparkHtml?: string; icon: 'pulse' | 'stack' | 'alert' | 'bars'; attentionHtml?: string; sectors?: { name: string; total: number; pct: number }[]; evidence?: Evidence }
+export interface BriefingKpi { label: string; value: string; sub: string; detail: string; tone?: Tone; text?: boolean; sparkHtml?: string; chartHtml?: string; icon: 'pulse' | 'stack' | 'alert' | 'bars'; attentionHtml?: string; sectors?: { name: string; total: number; pct: number }[]; evidence?: Evidence }
 export interface BriefingProps {
     orgName: string; updatedAgo: string;
     staleNote: string; noData: boolean; alertHtml: string;
@@ -112,6 +112,7 @@ function KpiTile({ k, onEvidence, actions, onAction }: { k: BriefingKpi; onEvide
                 {k.sparkHtml && <span className="shrink-0 opacity-80 @max-[13rem]:hidden" dangerouslySetInnerHTML={html(k.sparkHtml)} />}
             </div>
             <span className="text-xs leading-snug text-slate-500 @max-[9.5rem]:hidden app-dark:text-slate-400">{k.sub}</span>
+            {k.chartHtml && <div className="kpi__chart" dangerouslySetInnerHTML={html(k.chartHtml)} />}
             {/* The sector mix fills what would otherwise be empty height in the shortest tile, and each row opens its own coverage. */}
             {k.sectors && k.sectors.length > 0 && (
                 <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[11px] text-slate-600 app-dark:text-slate-300" data-goto="">

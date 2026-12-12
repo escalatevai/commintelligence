@@ -255,6 +255,42 @@ function escapeAiStrings(v: any): any {
     return v;
 }
 
+/** Small chart for a KPI card: columns for a count over time or a split by status, a donut for a
+ *  mix, a share bar for of-total values, a gauge for a negative-to-positive score. Values go in
+ *  as data only; the label handed to screen readers is built from them, and no text the user typed
+ *  reaches the markup unescaped. `kind` picks the shape; `tone` picks the colour class. */
+type KpiSeg = { label: string; n: number; cls?: string };
+function kpiChart(kind: 'bars' | 'donut' | 'share' | 'gauge', segs: KpiSeg[], label: string, opts: { pct?: number; tone?: string } = {}): string {
+    const clean = segs.filter((s) => Number.isFinite(s.n) && s.n > 0);
+    const aria = ` role="img" aria-label="${escapeAiStrings(label)}"`;
+    if (kind === 'bars') {
+        if (!clean.length) return '';
+        const max = Math.max(...clean.map((s) => s.n), 1);
+        const bars = clean.map((s) => `<i${s.cls ? ` class="${s.cls}"` : ''} style="height:${Math.max(8, Math.round((s.n / max) * 100))}%" title="${escapeAiStrings(s.label)}: ${s.n}"></i>`).join('');
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__bars">${bars}</div></div>`;
+    }
+    if (kind === 'donut') {
+        const total = clean.reduce((a, s) => a + s.n, 0);
+        if (!total) return '';
+        const R = 15.9, C = 100;
+        let acc = 0;
+        const arcs = clean.map((s) => {
+            const len = (s.n / total) * C, off = -acc;
+            acc += len;
+            return `<circle cx="21" cy="21" r="${R}" fill="none" stroke-width="7" stroke="${s.cls || 'var(--brand-teal, #0f766e)'}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" opacity="0.92"><title>${escapeAiStrings(s.label)}: ${s.n}</title></circle>`;
+        }).join('');
+        const legend = clean.map((s) => `<span class="kpi-chart__legend-row"><i style="background:${s.cls || 'var(--brand-teal, #0f766e)'}"></i>${escapeAiStrings(s.label)} ${Math.round((s.n / total) * 100)}%</span>`).join('');
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__donut"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--surface-light)" stroke-width="7"/>${arcs}</svg><span class="kpi-chart__legend">${legend}</span></div></div>`;
+    }
+    if (kind === 'share') {
+        const p = Math.max(0, Math.min(100, opts.pct ?? 0));
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__share"><i style="width:${p}%"></i></div></div>`;
+    }
+    const p = Math.max(0, Math.min(100, ((opts.pct ?? 0) + 100) / 2));
+    return `<div class="kpi-chart"${aria}><div class="kpi-chart__gauge"><i style="left:${p}%"></i></div></div>`;
+}
+
+
 declare let L: any;
 declare let ApexCharts: any;
 declare let html2canvas: any;
@@ -4988,7 +5024,7 @@ Return a single valid JSON object with these keys:
             const cols = engageBoardColumns(pitches, nowSec);
             const attention = engageAttention(pitches, nowSec);
             const dueCount = pitches.filter((p: any) => p.status === 'Sent' && p.followupAt && p.followupAt <= nowSec).length;
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const pct = (v: number | null) => v === null ? '—' : `${v}%`;
             const clientName = (id: string | null) => (appState.clients.find(c => c.id === id) || { name: '' }).name;
             const statusOptions = (cur: string, all = false) => body.statuses.filter((x: string) => all || x !== 'Covered' || cur === 'Covered')
@@ -5072,10 +5108,10 @@ Return a single valid JSON object with these keys:
                     <p class="text-secondary">Move each pitch from draft to coverage, follow up on time, and link the published article. Linked articles show their source and sentiment, and the figures feed the Measure report.</p>
                 </div></div>
                 <div class="kpi-grid">
-                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`)}
-                    ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered')}
-                    ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`)}
-                    ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue')}
+                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
+                    ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered', kpiChart('share', [], `Reply rate ${f.repliedRate ?? 0} percent`, { pct: f.repliedRate ?? 0 }))}
+                    ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`, kpiChart('share', [], `Coverage rate ${f.coveredRate ?? 0} percent`, { pct: f.coveredRate ?? 0 }))}
+                    ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue', kpiChart('share', [], `${dueCount} follow-ups due of ${f.sent} sent pitches`, { pct: f.sent ? Math.round((dueCount / f.sent) * 100) : 0 }))}
                 </div>
                 <div style="margin-top:1.5rem;">${attentionHtml}</div>
                 ${funnelHtml}
@@ -5872,7 +5908,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const rows: any[] = data.clients || [];
             const sum = portfolioSummary(rows);
             const sorted = sortPortfolio(rows, portfolioSort);
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const periodText = `${portfolioDays} days from ${data.from}`;
             const card = (r: any) => {
                 const flags = portfolioFlags(r);
@@ -5908,10 +5944,10 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     </div>
                 </div>
                 ${rows.length ? `<div class="kpi-grid">
-                    ${kpi('Clients with coverage', `${sum.withCoverage} of ${sum.clients}`, escapeHtml(periodText))}
-                    ${kpi('Mentions', String(sum.mentions), sum.previousMentions === null ? 'no earlier period to compare' : escapeHtml(deltaText(sum.mentions, sum.previousMentions)))}
-                    ${kpi('Negative mentions', String(sum.negative), 'across all clients')}
-                    ${kpi('Need a look', String(sum.needAttention), sum.needAttention ? 'clients with bad news to check' : 'no client with bad news')}
+                    ${kpi('Clients with coverage', `${sum.withCoverage} of ${sum.clients}`, escapeHtml(periodText), kpiChart('share', [], `${sum.withCoverage} of ${sum.clients} clients have coverage`, { pct: sum.clients ? Math.round((sum.withCoverage / sum.clients) * 100) : 0 }))}
+                    ${kpi('Mentions', String(sum.mentions), sum.previousMentions === null ? 'no earlier period to compare' : escapeHtml(deltaText(sum.mentions, sum.previousMentions)), kpiChart('bars', sum.previousMentions !== null ? [{ label: 'Previous period', n: sum.previousMentions, cls: 'is-neutral' }, { label: 'This period', n: sum.mentions }] : rows.slice().sort((a: any, b: any) => b.mentions - a.mentions).slice(0, 7).map((r: any) => ({ label: r.name, n: r.mentions })), sum.previousMentions !== null ? `Mentions ${sum.mentions} this period against ${sum.previousMentions} before` : 'Mentions by client'))}
+                    ${kpi('Negative mentions', String(sum.negative), 'across all clients', kpiChart('share', [], `${sum.negative} negative of ${sum.mentions} mentions`, { pct: sum.mentions ? Math.round((sum.negative / sum.mentions) * 100) : 0 }))}
+                    ${kpi('Need a look', String(sum.needAttention), sum.needAttention ? 'clients with bad news to check' : 'no client with bad news', kpiChart('donut', [{ label: 'Need a look', n: sum.needAttention, cls: 'var(--danger, #dc3545)' }, { label: 'Quiet', n: Math.max(0, sum.clients - sum.needAttention), cls: 'var(--neutral, #94a3b8)' }], `${sum.needAttention} of ${sum.clients} clients need a look`))}
                 </div>
                 <div class="pf-grid">${sorted.map(card).join('')}</div>` : `<div class="empty-state"><h4>No clients yet</h4><p>Add a client to see its coverage here.</p><button id="pf-go-clients" class="btn btn-primary" type="button">Go to Clients</button></div>`}`;
 
@@ -6029,7 +6065,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     </div>
                 </div>`;
 
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const ownShare = cov?.shareOfVoice?.find((v: any) => v.isClient);
             const hasRivals = (cov?.shareOfVoice?.length || 0) > 1;
             const prev = cov?.previous || null; // the period just before this one, when it can fairly be compared
@@ -6110,10 +6146,10 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     <button id="cc-social-go" class="btn btn-outline" type="button">Check social buzz (1 credit)</button> <button id="cc-social-posts" class="btn btn-outline" type="button">Show top posts (same check)</button>
                     <div id="cc-social-out" aria-live="polite" style="margin-top:0.75rem;"></div><div id="cc-social-list" aria-live="polite" style="margin-top:0.75rem;"></div></div></div>
                 <div class="kpi-grid">
-                    ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`)}
-                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''))}
-                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'))}
-                    ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet')}
+                    ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`, kpiChart('bars', (cov.byDay || []).slice(-14).map((d: any) => ({ label: coverageAxisLabel(d.day, cov.granularity === 'month'), n: d.n })), `Mentions per ${cov.granularity === 'month' ? 'month' : 'day'}: ${(cov.byDay || []).slice(-14).map((d: any) => d.n).join(', ')}`))}
+                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), cov.netSentiment === null ? '' : kpiChart('gauge', [], `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment }))}
+                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : '')}
+                    ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet', kpiChart('bars', cov.topSources.slice(0, 5).map((s: any, i: number) => ({ label: s.source, n: s.n, cls: i === 0 ? 'is-peak' : '' })), 'Mentions by source'))}
                 </div>
                 <p class="text-secondary" style="margin:-0.35rem 0 1.25rem;font-size:0.8rem;">Net sentiment is positive minus negative, as a share of tagged stories. The range is −100 to +100. A change in points is a change on that scale. Tags are AI estimates unless they say reviewed.</p>
                 <div class="dash-grid">
@@ -6202,10 +6238,10 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     out.innerHTML = !s.available
                         ? `<p><strong>No social data found for “${escapeHtml(s.term)}”.</strong> It is not tracked worldwide, or too small to show. That says nothing about local news coverage, which is above.</p>`
                         : `<div class="kpi-grid" style="margin-bottom:0.75rem;">
-                            <div class="card kpi"><div class="kpi__label">Mentions (24h)</div><div class="kpi__value">${n(s.mentions)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Engagements (24h)</div><div class="kpi__value">${n(s.interactions)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Creators</div><div class="kpi__value">${n(s.contributors)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div></div></div>
+                            <div class="card kpi"><div class="kpi__label">Mentions (24h)</div><div class="kpi__value">${n(s.mentions)}</div><div class="kpi__chart">${kpiChart('bars', (s.byNetwork || []).map((x: any) => ({ label: x.network, n: x.n })), 'Mentions by network')}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Engagements (24h)</div><div class="kpi__value">${n(s.interactions)}</div><div class="kpi__chart">${kpiChart('bars', [{ label: 'Mentions', n: s.mentions || 0, cls: 'is-neutral' }, { label: 'Engagements', n: s.interactions || 0 }], `Mentions ${s.mentions || 0} against engagements ${s.interactions || 0}`)}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Creators</div><div class="kpi__value">${n(s.contributors)}</div><div class="kpi__chart">${kpiChart('share', [], `${s.contributors || 0} creators against ${s.mentions || 0} mentions`, { pct: s.mentions ? Math.min(100, Math.round(((s.contributors || 0) / s.mentions) * 100)) : 0 })}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div>${s.sentiment === null ? '' : `<div class="kpi__chart">${kpiChart('share', [], `Positive share ${s.sentiment} percent`, { pct: s.sentiment })}</div>`}</div></div>
                            ${(s.byNetwork || []).length ? `<ul class="pf-flags">${s.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(s.term)}”${s.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
                 } catch (err: any) { out.innerHTML = `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`; }
@@ -7119,11 +7155,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     mix: mixParts.map(([l, k, n]) => ({ label: l, key: k as 'pos' | 'neu' | 'neg', n, pct: share(n) })),
                 },
                 kpis: [
-                    { label: 'Articles in the last 24 hours', value: String(d.articles24h), icon: 'stack', sparkHtml: sparkArticles,
+                    { label: 'Articles in the last 24 hours', value: String(d.articles24h), icon: 'stack', sparkHtml: sparkArticles, chartHtml: kpiChart('bars', dailyArticles.map((n: number, i: number) => ({ label: dayKeys[i] || '', n })), 'Articles per day: ' + dailyArticles.join(', ')),
                         sub: delta === null ? 'Comparison starts after 2 days of data' : `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}% against the 24 hours before`,
                         detail: 'Articles published in the last 24 hours, compared with the 24 hours before.', evidence: { label: 'See the newest coverage' } },
                     { label: 'Negative share', value: tagged ? Math.round((mix.Negative / tagged) * 100) + '%' : '—', icon: 'alert', tone: mix.Negative > mix.Positive ? 'bad' : '',
-                        sub: tagged ? `${mix.Negative} of ${tagged} tagged articles` : 'of tagged articles', detail: 'Share of tagged articles marked Negative. Tags are AI estimates from headlines.', attentionHtml: watchHtml, evidence: { label: 'See the negative coverage', sentiment: 'Negative' } },
+                        sub: tagged ? `${mix.Negative} of ${tagged} tagged articles` : 'of tagged articles', detail: 'Share of tagged articles marked Negative. Tags are AI estimates from headlines.', chartHtml: tagged ? kpiChart('donut', [{ label: 'Positive', n: mix.Positive, cls: 'var(--success, #198754)' }, { label: 'Neutral', n: mix.Neutral, cls: 'var(--neutral, #94a3b8)' }, { label: 'Negative', n: mix.Negative, cls: 'var(--danger, #dc3545)' }], `Sentiment mix: ${mix.Positive} positive, ${mix.Neutral} neutral, ${mix.Negative} negative`) : '', attentionHtml: watchHtml, evidence: { label: 'See the negative coverage', sentiment: 'Negative' } },
                     { label: 'Top sector', value: namedSectors[0] ? namedSectors[0].name : '—', text: true, icon: 'bars',
                         sub: namedSectors[0] ? `${namedSectors[0].total} tagged articles` : 'No data yet',
                         sectors: namedSectors.slice(0, 3).map((s) => ({ name: s.name, total: s.total, pct: tagged ? Math.round((s.total / tagged) * 100) : 0 })),
@@ -7886,9 +7922,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
 
             out.innerHTML = `
                 <div class="kpi-grid">
-                    <div class="card kpi"><div class="kpi__label">Articles mentioning “${escapeHtml(d.q)}”</div><div class="kpi__value">${d.news.length}${d.news.length === 60 ? '+' : ''}</div><div class="kpi__sub">headline matches</div></div>
-                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${tagged ? (netOf(d.tally.Positive, d.tally.Negative, tagged)! > 0 ? '+' : '') + netOf(d.tally.Positive, d.tally.Negative, tagged) : '—'}</div><div class="kpi__sub">${d.tally.Positive} positive · ${d.tally.Neutral} neutral · ${d.tally.Negative} negative</div></div>
-                    <div class="card kpi"><div class="kpi__label">Social mentions</div><div class="kpi__value">${d.social.length}</div><div class="kpi__sub">YouTube / Reddit, if connected</div></div>
+                    <div class="card kpi"><div class="kpi__label">Articles mentioning “${escapeHtml(d.q)}”</div><div class="kpi__value">${d.news.length}${d.news.length === 60 ? '+' : ''}</div><div class="kpi__sub">headline matches</div><div class="kpi__chart">${kpiChart('donut', [{ label: 'News', n: d.news.length, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Social', n: d.social.length, cls: 'var(--brand-gold, #b7791f)' }], `${d.news.length} news and ${d.social.length} social mentions`)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${tagged ? (netOf(d.tally.Positive, d.tally.Negative, tagged)! > 0 ? '+' : '') + netOf(d.tally.Positive, d.tally.Negative, tagged) : '—'}</div><div class="kpi__sub">${d.tally.Positive} positive · ${d.tally.Neutral} neutral · ${d.tally.Negative} negative</div>${tagged ? `<div class="kpi__chart">${kpiChart('gauge', [], `Net sentiment ${netOf(d.tally.Positive, d.tally.Negative, tagged)} on a scale from minus 100 to plus 100`, { pct: netOf(d.tally.Positive, d.tally.Negative, tagged) ?? 0 })}</div>` : ''}</div>
+                    <div class="card kpi"><div class="kpi__label">Social mentions</div><div class="kpi__value">${d.social.length}</div><div class="kpi__sub">YouTube / Reddit, if connected</div><div class="kpi__chart">${kpiChart('share', [], `${d.social.length} social of ${d.news.length + d.social.length} mentions`, { pct: d.news.length + d.social.length ? Math.round((d.social.length / (d.news.length + d.social.length)) * 100) : 0 })}</div></div>
                 </div>
                 <div class="card" style="margin-bottom:1rem;"><div class="card-body pb-0"><h3>News</h3></div><div class="card-body"><ul class="dash-list">${newsHtml || '<li class="text-secondary">No stored headlines mention this name.</li>'}</ul></div></div>
                 ${d.social.length ? `<div class="card" style="margin-bottom:1rem;"><div class="card-body pb-0"><h3>Social</h3></div><div class="card-body"><ul class="dash-list">${socialHtml}</ul></div></div>` : ''}
@@ -8035,6 +8071,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const tagged = items.filter(i => i.sentiment).length;
             const pos = items.filter(i => i.sentiment === 'Positive').length, neg = items.filter(i => i.sentiment === 'Negative').length;
             const net = tagged ? Math.round(((pos - neg) / tagged) * 100) : null;
+            const yearSegs: { label: string; n: number }[] = [];
+            { const ym = new Map<string, number>(); items.forEach((i: any) => { const y = String(new Date(i.publishedAt * 1000).getUTCFullYear()); ym.set(y, (ym.get(y) || 0) + 1); }); [...ym.entries()].sort().forEach(([y, n]) => yearSegs.push({ label: y, n })); }
             const groups = groupMentions(items, repGroupBy);
             const PAGE = 25;
             let lastYear = '';
@@ -8049,9 +8087,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
             }).join('');
             out.innerHTML = `
                 <div class="kpi-grid">
-                    <div class="card kpi"><div class="kpi__label">${d.years >= 10 ? 'Articles, all time' : `Articles, last ${d.years} years`}</div><div class="kpi__value">${d.total}${d.truncated ? '+' : ''}</div><div class="kpi__sub">${d.truncated ? 'showing the newest ' + items.length : 'headlines naming ' + escapeHtml(d.client.name)}</div></div>
-                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${net === null ? '—' : (net > 0 ? '+' : '') + net}</div><div class="kpi__sub">${pos} positive · ${neg} negative · ${items.length - tagged} not yet tagged</div></div>
-                    <div class="card kpi"><div class="kpi__label">Earliest article</div><div class="kpi__value" style="font-size:1.25rem;">${fullDate(d.oldest)}</div><div class="kpi__sub">latest ${fullDate(d.newest)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">${d.years >= 10 ? 'Articles, all time' : `Articles, last ${d.years} years`}</div><div class="kpi__value">${d.total}${d.truncated ? '+' : ''}</div><div class="kpi__sub">${d.truncated ? 'showing the newest ' + items.length : 'headlines naming ' + escapeHtml(d.client.name)}</div><div class="kpi__chart">${kpiChart('bars', yearSegs, 'Articles by year: ' + yearSegs.map((y) => `${y.label} ${y.n}`).join(', '))}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${net === null ? '—' : (net > 0 ? '+' : '') + net}</div><div class="kpi__sub">${pos} positive · ${neg} negative · ${items.length - tagged} not yet tagged</div><div class="kpi__chart">${kpiChart('donut', [{ label: 'Positive', n: pos, cls: 'var(--success, #198754)' }, { label: 'Negative', n: neg, cls: 'var(--danger, #dc3545)' }, { label: 'Not yet tagged', n: items.length - tagged, cls: 'var(--neutral, #94a3b8)' }], `${pos} positive, ${neg} negative, ${items.length - tagged} not yet tagged`)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Earliest article</div><div class="kpi__value" style="font-size:1.25rem;">${fullDate(d.oldest)}</div><div class="kpi__sub">latest ${fullDate(d.newest)}</div><div class="kpi__chart">${kpiChart('bars', groups.slice(0, 7).map((g) => ({ label: g.label, n: g.items.length })), 'Articles by group: ' + groups.slice(0, 7).map((g) => `${g.label} ${g.items.length}`).join(', '))}</div></div>
                 </div>
                 <div class="card" style="margin:1rem 0;"><div class="card-body" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
                     <label for="rep-group-by"><strong>Group by</strong></label>
