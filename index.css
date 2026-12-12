@@ -8535,3 +8535,18 @@ html[data-theme="light"] body #app-container textarea[data-voice] {
 @keyframes kpiShareGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .kpi-chart__share i { transform-origin: left center; }
 .kpi-chart__bars i { transform-origin: bottom center; }
+
+/* Wrap all words so text never pushes past its card or the screen edge.
+   overflow-wrap: break-word wraps a word only when it must, so normal words
+   still break at spaces. Long links, code, emails and ids break anywhere.
+   Keep these rules after the nowrap rules above; they never change a
+   one-line label that already fits on one line. */
+body, #landing-page, #app-container { overflow-wrap: break-word; }
+:is(p, span, div, li, td, th, caption, dt, dd, figcaption, blockquote, label, summary, button, a, h1, h2, h3, h4, h5, h6) { overflow-wrap: break-word; }
+:is(a, code, kbd, samp, pre, .kpi__value, .mk-kpi-value) { overflow-wrap: anywhere; }
+:is(pre, code) { white-space: pre-wrap; }
+:is(img, video, svg, canvas, iframe, embed, object) { max-width: 100%; }
+:is(img, video) { height: auto; }
+@media (max-width: 640px) {
+    :is(p, span, div, li, td, th, dt, dd, label, summary, button, a, h1, h2, h3, h4, h5, h6, .kpi__label, .kpi__sub, .mk-kpi-label, .mk-kpi-sub) { overflow-wrap: anywhere; }
+}
