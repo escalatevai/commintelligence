@@ -72,5 +72,5 @@ test('the screen takes a video: the sound is read in the browser and only that i
     const tsx = read('../index.tsx');
     const view = tsx.slice(tsx.indexOf('async function renderAudioView('), tsx.indexOf('/** Renders Due Diligence: Entity Vetting View */'));
     assert.match(tsx, /import \{ extractWav, extractFrames, isVideoFile, MAX_UPLOAD_BYTES \} from '\.\/media-extract';/);
-    for (const t of [/accept="\$\{opts\.videoOnly \? 'video\/\*' : 'audio\/\*,video\/\*'\}"/, /const video = isVideoFile\(file\)/, /await extractWav\(file\)/, /type = 'audio\/wav'/, /video \? '&kind=video' : ''/, /Reading the sound from the video…/, /the video itself is not uploaded/, /on-screen text and logos/, /About this clip/, /written by AI from the transcript/, /c\.kind === 'video' \? 'Video · '/]) assert.match(view, t);
+    for (const t of [/accept="\$\{opts\.videoOnly \? 'video\/\*' : 'audio\/\*,video\/\*'\}"/, /const video = isVideoFile\(file\)/, /await extractWav\(file\)/, /type = 'audio\/wav'/, /video \? '&kind=video' : ''/, /Reading the sound from the video…/, /the video is kept with the clip so it plays on this page/, /on-screen text and logos/, /About this clip/, /written by AI from the transcript/, /c\.kind === 'video' \? 'Video · '/]) assert.match(view, t);
 });
