@@ -940,6 +940,24 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- LIVE INTEL FEED (real articles from /api/feed, pulled via /api/pull) ---
         const escapeHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) =>
             ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+        /** The last social buzz check that produced results, kept so the PDF reports carry the exact posts. Set only from a real check; cleared when the screen changes client. */
+        const lastSocialBuzz: { clientId: string | null; term: string; mentions: number | null; interactions: number | null; contributors: number | null; sentiment: number | null; byNetwork: { network: string; n: number }[]; posts: any[] } = { clientId: null, term: '', mentions: null, interactions: null, contributors: null, sentiment: null, byNetwork: [], posts: [] };
+        /** True when a value is a web address the screen may turn into a link. The server sends only http(s) links, so other values stay plain text. */
+        const isWebUrl = (v: unknown) => /^https?:\/\//i.test(String(v || ''));
+        /** One exact pulled post as a list item: its words, and its link when it has one. Used by every social buzz card, so they all show the same thing. */
+        const socialPostLi = (p: any) => `<li><div>${isWebUrl(p.url) ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title || 'Open the post')}</a>` : escapeHtml(p.title || 'Open the post')}
+            <div class="text-secondary au-list__ctx">${[p.network, p.creator, p.interactions != null ? p.interactions.toLocaleString('en-GB') + ' engagements' : '', p.at ? new Date(p.at * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).map((x: any) => escapeHtml(String(x))).join(' · ')}</div></div></li>`;
+        /** The exact posts pulled for a topic, as a list. Empty when the service sent none. */
+        const socialPostsListHtml = (posts: any[], term: string, cached?: boolean) => posts.length ? `<ul class="au-list">${posts.map(socialPostLi).join('')}</ul>
+            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">${cached ? 'Reused from a check in the last 30 minutes. ' : ''}Worldwide posts that mention “${escapeHtml(term)}”: check each one is really about this client.</p>`
+            : `<p class="text-secondary">No posts were found for “${escapeHtml(term)}”.</p>`;
+        /** Keeps a finished social buzz check for the PDF reports. Only a check that produced posts is kept, and only for the client it was run for. */
+        const rememberSocialBuzz = (clientId: string, s: any, posts: any[]) => {
+            if (!posts.length) { if (lastSocialBuzz.clientId === clientId) { lastSocialBuzz.mentions = lastSocialBuzz.interactions = lastSocialBuzz.contributors = lastSocialBuzz.sentiment = null; lastSocialBuzz.byNetwork = []; lastSocialBuzz.posts = []; lastSocialBuzz.term = ''; } return; }
+            lastSocialBuzz.clientId = clientId; lastSocialBuzz.term = String(s.term || ''); lastSocialBuzz.mentions = s.mentions ?? null; lastSocialBuzz.interactions = s.interactions ?? null; lastSocialBuzz.contributors = s.contributors ?? null; lastSocialBuzz.sentiment = s.sentiment ?? null; lastSocialBuzz.byNetwork = Array.isArray(s.byNetwork) ? s.byNetwork : []; lastSocialBuzz.posts = posts;
+        };
+        /** The remembered social buzz for one client, in the shape the PDF reports take. Null when no check produced results for that client. */
+        const socialForReport = (clientId: string | null | undefined) => clientId && lastSocialBuzz.clientId === clientId && lastSocialBuzz.posts.length ? { term: lastSocialBuzz.term, mentions: lastSocialBuzz.mentions, interactions: lastSocialBuzz.interactions, contributors: lastSocialBuzz.contributors, sentiment: lastSocialBuzz.sentiment, byNetwork: lastSocialBuzz.byNetwork, posts: lastSocialBuzz.posts.map((p: any) => ({ title: String(p.title || ''), url: isWebUrl(p.url) ? String(p.url) : '', network: String(p.network || ''), creator: p.creator ?? null, interactions: p.interactions ?? null, at: p.at ?? null })) } : null;
 
         const INTEL_SECTORS = ['Banking & Finance', 'Energy & Utilities', 'Plantation & Agriculture', 'Technology & Digital',
             'Telecom & Media', 'Property & Construction', 'Manufacturing & Trade', 'Healthcare', 'Education',
@@ -6244,6 +6262,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                             <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div>${s.sentiment === null ? '' : `<div class="kpi__chart">${kpiChart('share', [], `Positive share ${s.sentiment} percent`, { pct: s.sentiment })}</div>`}</div></div>
                            ${(s.byNetwork || []).length ? `<ul class="pf-flags">${s.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(s.term)}”${s.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const ps = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(client.id)}&posts=1`));
+                        if (!ps.error) { const posts: any[] = ps.posts || []; rememberSocialBuzz(client.id, { ...s, term: ps.term || s.term }, posts); const list = document.getElementById('cc-social-list'); if (list) list.innerHTML = socialPostsListHtml(posts, ps.term || s.term, ps.cached); }
+                    } catch { /* the numbers above still stand; the posts button can retry */ }
                 } catch (err: any) { out.innerHTML = `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`; }
                 btn.disabled = false;
             });
@@ -6270,6 +6293,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     totalMentions: c.mentions,
                     terms: (c.terms || []).map((t: any) => ({ term: t.term + (t.stored ? '' : ' (from the client name)'), mentions: t.mentions || 0, note: t.warning ? `${t.warning.kind === 'boilerplate' ? 'Not a name' : 'Too broad'}: ${t.warning.note}` : '' })),
                     notes: c.truncated ? ['More stories matched than can be read at once, so this report covers the newest ones. Choose custom dates to report on an older period.'] : [],
+                    social: socialForReport(client.id),
                 };
                 // A weekly or monthly report also carries a written summary of the period; if the AI is unavailable the report is still built without it.
                 const kind = !coverageRange && r.days === 7 ? 'Weekly Report' : !coverageRange && r.days === 30 ? 'Monthly Report' : 'Client Coverage';
@@ -7294,6 +7318,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         watch: d.latest.filter((i: any) => i.sentiment === 'Negative').slice(0, 6), latest: d.latest.slice(0, 10), aiSummary: summaryText,
                         taggedShare: d.quality.total ? Math.round((d.quality.tagged / d.quality.total) * 100) : null,
                         notes: ['The status line is a rule over the numbers in this report (net sentiment and the share of negative articles). It is not an AI opinion.'],
+                        social: socialForReport(appState.currentClientId),
                     };
                     buildBriefingPdf(jspdf.jsPDF, model).save(reportFileName('Executive Briefing', model.client, now));
                     showToast('Report downloaded.');
@@ -7314,6 +7339,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         : `<div class="dash-social__stats"><div><span>Mentions (24h)</span><strong>${n(sp.mentions)}</strong></div><div><span>Engagements (24h)</span><strong>${n(sp.interactions)}</strong></div><div><span>Creators</span><strong>${n(sp.contributors)}</strong></div><div><span>Mood</span><strong>${sp.sentiment === null ? '—' : sp.sentiment + '%'}</strong></div></div>
                            ${(sp.byNetwork || []).length ? `<ul class="pf-flags">${sp.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(sp.term)}”${sp.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const pp = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(socialClient.id)}&posts=1`));
+                        if (!pp.error) { const posts: any[] = pp.posts || []; rememberSocialBuzz(socialClient.id, { ...sp, term: pp.term || sp.term }, posts); out.insertAdjacentHTML('beforeend', posts.length ? `<ul class="au-list" style="margin-top:0.75rem;">${posts.map(socialPostLi).join('')}</ul>` : `<p class="text-secondary" style="margin-top:0.75rem;">No posts were found for “${escapeHtml(pp.term || sp.term)}”.</p>`); }
+                    } catch { /* the numbers above still stand */ }
                 } catch (err: any) {
                     document.getElementById('dash-social-spin')?.remove();
                     out.insertAdjacentHTML('beforeend', `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`);
