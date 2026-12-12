@@ -271,7 +271,7 @@ function kpiChart(kind: 'bars' | 'donut' | 'share' | 'gauge', segs: KpiSeg[], la
     }
     if (kind === 'donut') {
         const total = clean.reduce((a, s) => a + s.n, 0);
-        if (!total) return '';
+        if (!total) return `<div class="kpi-chart"${aria}><div class="kpi-chart__donut"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--surface-light)" stroke-width="7"/></svg><span class="kpi-chart__legend"><span class="kpi-chart__legend-row"><i style="background:var(--surface-light)"></i>${escapeAiStrings(label)}</span></span></div></div>`;
         const R = 15.9, C = 100;
         let acc = 0;
         const arcs = clean.map((s) => {
@@ -940,6 +940,24 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- LIVE INTEL FEED (real articles from /api/feed, pulled via /api/pull) ---
         const escapeHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) =>
             ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+        /** The last social buzz check that produced results, kept so the PDF reports carry the exact posts. Set only from a real check; cleared when the screen changes client. */
+        const lastSocialBuzz: { clientId: string | null; term: string; mentions: number | null; interactions: number | null; contributors: number | null; sentiment: number | null; byNetwork: { network: string; n: number }[]; posts: any[] } = { clientId: null, term: '', mentions: null, interactions: null, contributors: null, sentiment: null, byNetwork: [], posts: [] };
+        /** True when a value is a web address the screen may turn into a link. The server sends only http(s) links, so other values stay plain text. */
+        const isWebUrl = (v: unknown) => /^https?:\/\//i.test(String(v || ''));
+        /** One exact pulled post as a list item: its words, and its link when it has one. Used by every social buzz card, so they all show the same thing. */
+        const socialPostLi = (p: any) => `<li><div>${isWebUrl(p.url) ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title || 'Open the post')}</a>` : escapeHtml(p.title || 'Open the post')}
+            <div class="text-secondary au-list__ctx">${[p.network, p.creator, p.interactions != null ? p.interactions.toLocaleString('en-GB') + ' engagements' : '', p.at ? new Date(p.at * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).map((x: any) => escapeHtml(String(x))).join(' · ')}</div></div></li>`;
+        /** The exact posts pulled for a topic, as a list. Empty when the service sent none. */
+        const socialPostsListHtml = (posts: any[], term: string, cached?: boolean) => posts.length ? `<ul class="au-list">${posts.map(socialPostLi).join('')}</ul>
+            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">${cached ? 'Reused from a check in the last 30 minutes. ' : ''}Worldwide posts that mention “${escapeHtml(term)}”: check each one is really about this client.</p>`
+            : `<p class="text-secondary">No posts were found for “${escapeHtml(term)}”.</p>`;
+        /** Keeps a finished social buzz check for the PDF reports. Only a check that produced posts is kept, and only for the client it was run for. */
+        const rememberSocialBuzz = (clientId: string, s: any, posts: any[]) => {
+            if (!posts.length) { if (lastSocialBuzz.clientId === clientId) { lastSocialBuzz.mentions = lastSocialBuzz.interactions = lastSocialBuzz.contributors = lastSocialBuzz.sentiment = null; lastSocialBuzz.byNetwork = []; lastSocialBuzz.posts = []; lastSocialBuzz.term = ''; } return; }
+            lastSocialBuzz.clientId = clientId; lastSocialBuzz.term = String(s.term || ''); lastSocialBuzz.mentions = s.mentions ?? null; lastSocialBuzz.interactions = s.interactions ?? null; lastSocialBuzz.contributors = s.contributors ?? null; lastSocialBuzz.sentiment = s.sentiment ?? null; lastSocialBuzz.byNetwork = Array.isArray(s.byNetwork) ? s.byNetwork : []; lastSocialBuzz.posts = posts;
+        };
+        /** The remembered social buzz for one client, in the shape the PDF reports take. Null when no check produced results for that client. */
+        const socialForReport = (clientId: string | null | undefined) => clientId && lastSocialBuzz.clientId === clientId && lastSocialBuzz.posts.length ? { term: lastSocialBuzz.term, mentions: lastSocialBuzz.mentions, interactions: lastSocialBuzz.interactions, contributors: lastSocialBuzz.contributors, sentiment: lastSocialBuzz.sentiment, byNetwork: lastSocialBuzz.byNetwork, posts: lastSocialBuzz.posts.map((p: any) => ({ title: String(p.title || ''), url: isWebUrl(p.url) ? String(p.url) : '', network: String(p.network || ''), creator: p.creator ?? null, interactions: p.interactions ?? null, at: p.at ?? null })) } : null;
 
         const INTEL_SECTORS = ['Banking & Finance', 'Energy & Utilities', 'Plantation & Agriculture', 'Technology & Digital',
             'Telecom & Media', 'Property & Construction', 'Manufacturing & Trade', 'Healthcare', 'Education',
@@ -5108,7 +5126,7 @@ Return a single valid JSON object with these keys:
                     <p class="text-secondary">Move each pitch from draft to coverage, follow up on time, and link the published article. Linked articles show their source and sentiment, and the figures feed the Measure report.</p>
                 </div></div>
                 <div class="kpi-grid">
-                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
+                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', f.sent + f.drafted > 0 ? [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }] : [{ label: 'None yet', n: 0 }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
                     ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered', kpiChart('share', [], `Reply rate ${f.repliedRate ?? 0} percent`, { pct: f.repliedRate ?? 0 }))}
                     ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`, kpiChart('share', [], `Coverage rate ${f.coveredRate ?? 0} percent`, { pct: f.coveredRate ?? 0 }))}
                     ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue', kpiChart('share', [], `${dueCount} follow-ups due of ${f.sent} sent pitches`, { pct: f.sent ? Math.round((dueCount / f.sent) * 100) : 0 }))}
@@ -6147,8 +6165,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     <div id="cc-social-out" aria-live="polite" style="margin-top:0.75rem;"></div><div id="cc-social-list" aria-live="polite" style="margin-top:0.75rem;"></div></div></div>
                 <div class="kpi-grid">
                     ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`, kpiChart('bars', (cov.byDay || []).slice(-14).map((d: any) => ({ label: coverageAxisLabel(d.day, cov.granularity === 'month'), n: d.n })), `Mentions per ${cov.granularity === 'month' ? 'month' : 'day'}: ${(cov.byDay || []).slice(-14).map((d: any) => d.n).join(', ')}`))}
-                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), cov.netSentiment === null ? '' : kpiChart('gauge', [], `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment }))}
-                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : '')}
+                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), kpiChart('gauge', [], cov.netSentiment === null ? 'No tagged mentions yet, so no net sentiment score' : `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment ?? 0 }))}
+                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : kpiChart('share', [], 'No competitors named yet, so share of voice cannot be shown', { pct: 0 }))}
                     ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet', kpiChart('bars', cov.topSources.slice(0, 5).map((s: any, i: number) => ({ label: s.source, n: s.n, cls: i === 0 ? 'is-peak' : '' })), 'Mentions by source'))}
                 </div>
                 <p class="text-secondary" style="margin:-0.35rem 0 1.25rem;font-size:0.8rem;">Net sentiment is positive minus negative, as a share of tagged stories. The range is −100 to +100. A change in points is a change on that scale. Tags are AI estimates unless they say reviewed.</p>
@@ -6244,6 +6262,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                             <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div>${s.sentiment === null ? '' : `<div class="kpi__chart">${kpiChart('share', [], `Positive share ${s.sentiment} percent`, { pct: s.sentiment })}</div>`}</div></div>
                            ${(s.byNetwork || []).length ? `<ul class="pf-flags">${s.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(s.term)}”${s.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const ps = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(client.id)}&posts=1`));
+                        if (!ps.error) { const posts: any[] = ps.posts || []; rememberSocialBuzz(client.id, { ...s, term: ps.term || s.term }, posts); const list = document.getElementById('cc-social-list'); if (list) list.innerHTML = socialPostsListHtml(posts, ps.term || s.term, ps.cached); }
+                    } catch { /* the numbers above still stand; the posts button can retry */ }
                 } catch (err: any) { out.innerHTML = `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`; }
                 btn.disabled = false;
             });
@@ -6270,6 +6293,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     totalMentions: c.mentions,
                     terms: (c.terms || []).map((t: any) => ({ term: t.term + (t.stored ? '' : ' (from the client name)'), mentions: t.mentions || 0, note: t.warning ? `${t.warning.kind === 'boilerplate' ? 'Not a name' : 'Too broad'}: ${t.warning.note}` : '' })),
                     notes: c.truncated ? ['More stories matched than can be read at once, so this report covers the newest ones. Choose custom dates to report on an older period.'] : [],
+                    social: socialForReport(client.id),
                 };
                 // A weekly or monthly report also carries a written summary of the period; if the AI is unavailable the report is still built without it.
                 const kind = !coverageRange && r.days === 7 ? 'Weekly Report' : !coverageRange && r.days === 30 ? 'Monthly Report' : 'Client Coverage';
@@ -7294,6 +7318,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         watch: d.latest.filter((i: any) => i.sentiment === 'Negative').slice(0, 6), latest: d.latest.slice(0, 10), aiSummary: summaryText,
                         taggedShare: d.quality.total ? Math.round((d.quality.tagged / d.quality.total) * 100) : null,
                         notes: ['The status line is a rule over the numbers in this report (net sentiment and the share of negative articles). It is not an AI opinion.'],
+                        social: socialForReport(appState.currentClientId),
                     };
                     buildBriefingPdf(jspdf.jsPDF, model).save(reportFileName('Executive Briefing', model.client, now));
                     showToast('Report downloaded.');
@@ -7314,6 +7339,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         : `<div class="dash-social__stats"><div><span>Mentions (24h)</span><strong>${n(sp.mentions)}</strong></div><div><span>Engagements (24h)</span><strong>${n(sp.interactions)}</strong></div><div><span>Creators</span><strong>${n(sp.contributors)}</strong></div><div><span>Mood</span><strong>${sp.sentiment === null ? '—' : sp.sentiment + '%'}</strong></div></div>
                            ${(sp.byNetwork || []).length ? `<ul class="pf-flags">${sp.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(sp.term)}”${sp.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const pp = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(socialClient.id)}&posts=1`));
+                        if (!pp.error) { const posts: any[] = pp.posts || []; rememberSocialBuzz(socialClient.id, { ...sp, term: pp.term || sp.term }, posts); out.insertAdjacentHTML('beforeend', posts.length ? `<ul class="au-list" style="margin-top:0.75rem;">${posts.map(socialPostLi).join('')}</ul>` : `<p class="text-secondary" style="margin-top:0.75rem;">No posts were found for “${escapeHtml(pp.term || sp.term)}”.</p>`); }
+                    } catch { /* the numbers above still stand */ }
                 } catch (err: any) {
                     document.getElementById('dash-social-spin')?.remove();
                     out.insertAdjacentHTML('beforeend', `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`);
