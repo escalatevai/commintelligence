@@ -209,6 +209,10 @@ function aiFailure(what: string, e: any): string {
  * UX pass 2 helpers: one clear way to say loading, empty, and error-with-retry,
  * and one way to link a form error to its field. Keep wording plain.
  */
+/** A loading skeleton led by the spinning gasing: the top, a short label, then the grey shapes of what is coming. */
+function gasingSkeleton(label: string, shapes = '<div class="skeleton skeleton--title"></div><div class="skeleton skeleton--chart"></div><div class="skeleton skeleton--row"></div>'): string {
+    return `<div class="gasing-skeleton" role="status" aria-busy="true" aria-live="polite"><div class="spinner" aria-hidden="true"></div><p class="gasing-skeleton__label">${escapeAiStrings(label)}</p>${shapes}</div>`;
+}
 function stateLoading(msg: string): string {
     const safe = escapeAiStrings(msg);
     return `<div class="state-box state-box--loading" role="status" aria-live="polite"><p>${safe}</p><div class="skeleton-block" aria-hidden="true"><span class="skel skel--title"></span><span class="skel skel--line"></span><span class="skel skel--short"></span><span class="skel skel--kpi"></span><span class="skel skel--card"></span></div></div>`;
@@ -4273,12 +4277,50 @@ Return a single valid JSON object with these keys:
         let audioPdfClip: { t: any; segs: AudioSegment[]; mentions: AudioMention[] } | null = null; // the clip on screen, for Export PDF
         let audioCurrentId: string | null = null;
 
+        /** The type the server accepts for a video, from the file's own type or, when the browser leaves it blank, its extension. Empty when it is not one we can keep. */
+        function videoMime(file: File): string {
+            const t = (file.type || '').toLowerCase(), ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'].includes(t)) return t;
+            return ({ mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm' } as Record<string, string>)[ext] || '';
+        }
+
+        /** Keeps the picture of a video clip so it plays on the clip page: through Stream when it is set up (any size), otherwise up to 50 MB in our own storage.
+         *  Returns an empty string when it was kept, or a short plain reason when it was not (the clip then stands with its sound only). */
+        async function saveClipVideo(file: File, clipId: string): Promise<string> {
+            let why = '';
+            try {
+                const cfg = await readApiJson(await apiFetch('/api/stream'));
+                if (cfg.enabled) {
+                    const up = await readApiJson(await apiFetch('/api/stream', { method: 'POST' }));
+                    if (up.error) why = up.error;
+                    else {
+                        const fd = new FormData(); fd.append('file', file);
+                        const sent = await fetch(up.uploadURL, { method: 'POST', body: fd });
+                        if (sent.ok) {
+                            const ln = await readApiJson(await apiFetch('/api/stream', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clipId, uid: up.uid }) }));
+                            if (!ln.error) return '';
+                            why = ln.error;
+                        } else why = 'The video could not be sent for storage.';
+                    }
+                }
+            } catch { /* fall back below */ }
+            const type = videoMime(file);
+            if (!type) return 'Only its sound was kept, because the video is not MP4, WebM or MOV.';
+            if (file.size > 50 * 1024 * 1024) return `Only its sound was kept, because the video is over 50 MB.${why ? '' : ' Large video storage is not set up yet.'}`;
+            try {
+                const res = await apiFetch(`/api/audio-file?id=${encodeURIComponent(clipId)}`, { method: 'POST', headers: { 'Content-Type': type }, body: file });
+                const o = await readApiJson(res);
+                if (!res.ok || o.error) return `Only its sound was kept. ${o.error || 'The video could not be saved.'}`;
+                return '';
+            } catch (e: any) { return `Only its sound was kept. ${e && e.message ? e.message : 'The video could not be saved.'}`; }
+        }
+
         async function renderAudioView(opts: { containerId?: string; videoOnly?: boolean } = {}) {
             const container = document.getElementById(opts.containerId || 'signal-audio-view');
             if (!container) return;
             container.innerHTML = `<div class="view-header"><div><h2>${opts.videoOnly ? 'Video Analysis' : 'Audio Coverage'}</h2><p class="text-secondary">${opts.videoOnly ? 'Upload a video or paste a link to a video file. The app reads the sound, writes the transcript, finds every mention of a brand, and looks at six still frames for clients shown on screen but never spoken. Sentiment is an AI estimate, not a fact: listen before you rely on it.' : 'Play a broadcast or podcast clip, read the transcript, and jump to every mention of a brand. Sentiment is an AI estimate, not a fact: listen before you rely on it.'}</p></div><button type="button" id="au-pdf" class="btn btn-outline">Export PDF</button></div>
                 <details class="card pnew" id="au-add" style="margin-bottom:1rem;"><summary class="card-body pb-0"><h3>Add a clip</h3></summary><div class="card-body">
-                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video itself is not uploaded. AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
+                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
                     <div class="cmp-fields">
                         <div class="form-control"><label for="au-file">${opts.videoOnly ? 'Video file' : 'Audio or video file'}</label><input id="au-file" type="file" accept="${opts.videoOnly ? 'video/*' : 'audio/*,video/*'}" class="input input-bordered w-full" /></div>
                         <div class="form-control"><label for="au-source">Where it is from</label><input id="au-source" class="input input-bordered w-full" maxlength="120" placeholder="e.g. Bernama Radio, morning news" /></div>
@@ -4288,7 +4330,7 @@ Return a single valid JSON object with these keys:
                     <div class="form-control" style="margin-top:1rem;"><label for="au-link">Or a link to the file</label><input id="au-link" type="url" class="input input-bordered w-full" placeholder="https://example.com/episode.mp3" /><p class="text-secondary" style="font-size:.85rem;margin:.25rem 0 0;">${opts.videoOnly ? 'A direct link to a video file, up to 8 MB. A page on YouTube, Facebook, TikTok or similar is not a file: save the video and upload it above.' : 'A direct link to an audio or video file, up to 8 MB. A page on YouTube, Facebook, TikTok or similar is not a file: save the video and upload it above.'}</p></div>
                     <button id="au-link-go" class="btn btn-outline" type="button">Fetch and transcribe</button> <span id="au-link-msg" class="text-secondary" role="status"></span>
                 </div></details>
-                <div id="au-body"><div class="card"><div class="card-body"><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--chart"></div><div class="skeleton skeleton--row"></div></div></div></div>`;
+                <div id="au-body"><div class="card"><div class="card-body">${gasingSkeleton(opts.videoOnly ? 'Loading your videos…' : 'Loading your clips…')}</div></div></div>`;
             // Export PDF: a written report of the clip on screen (summary, next step for the client, mentions, chapters, quotes, transcript), not a picture of the player.
             document.getElementById('au-pdf')?.addEventListener('click', (ev) => runDataReport(ev.currentTarget as HTMLButtonElement, async () => {
                 const c = audioPdfClip;
@@ -4329,23 +4371,10 @@ Return a single valid JSON object with these keys:
                     if (out.error) throw new Error(out.error);
                     audioCurrentId = out.id;
                     let screen = '';
-                    if (video) { // keep the picture too: through Stream when it is set up (any size), otherwise up to 50 MB in our own storage
+                    let keptNote = '';
+                    if (video) { // keep the picture too, so it plays on the clip page
                         msg.textContent = 'Saving the video…';
-                        let saved = false;
-                        try {
-                            const cfg = await readApiJson(await apiFetch('/api/stream'));
-                            if (cfg.enabled) {
-                                const up = await readApiJson(await apiFetch('/api/stream', { method: 'POST' }));
-                                if (!up.error) {
-                                    const fd = new FormData(); fd.append('file', file);
-                                    const sent = await fetch(up.uploadURL, { method: 'POST', body: fd });
-                                    if (sent.ok) { const ln = await readApiJson(await apiFetch('/api/stream', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clipId: out.id, uid: up.uid }) })); saved = !ln.error; }
-                                }
-                            }
-                        } catch { /* fall back below */ }
-                        if (!saved && file.size <= 50 * 1024 * 1024) {
-                            try { await apiFetch(`/api/audio-file?id=${encodeURIComponent(out.id)}`, { method: 'POST', headers: { 'Content-Type': file.type || 'video/mp4' }, body: file }); } catch { /* the clip stands with its sound only */ }
-                        }
+                        keptNote = await saveClipVideo(file, out.id);
                     }
                     if (video) { // a few frames, to find a client shown or named on screen but never spoken
                         msg.textContent = 'Looking at the video…';
@@ -4357,7 +4386,7 @@ Return a single valid JSON object with these keys:
                             } catch { /* the speech analysis stands without it */ }
                         }
                     }
-                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}`);
+                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}${keptNote ? ` ${keptNote}` : ''}`);
                     renderAudioView(opts);
                 } catch (e: any) { msg.className = 'error-message'; msg.textContent = e.message || 'Could not add the clip.'; btn.disabled = false; }
             });
@@ -4433,7 +4462,7 @@ Return a single valid JSON object with these keys:
                 <div class="au-layout" id="au-root" tabindex="0" aria-label="Audio player. Space plays or pauses, left and right arrows move 5 seconds.">
                     <div class="au-left">
                         ${t.summary || (t.topics || []).length || t.kind === 'video' ? `<div class="card"><div class="card-body pb-0"><h3>About this clip</h3></div><div class="card-body">
-                            ${t.kind === 'video' ? `<p class="text-secondary" style="margin-top:0;">A video clip, analysed through what is said, plus on-screen text and logos in six frames. ${t.hasVideo ? 'The video plays below.' : 'Only its sound was kept, so playback is of the sound.'}</p>` : ''}
+                            ${t.kind === 'video' ? `<p class="text-secondary" style="margin-top:0;">A video clip, analysed through what is said, plus on-screen text and logos in six frames. ${t.hasVideo || t.hasStream ? 'The video plays below.' : 'Only its sound was kept, so playback is of the sound.'}</p>${t.hasVideo || t.hasStream ? '' : `<div class="au-attach"><label for="au-attach-file">Add the video to this clip</label><div class="au-attach__row"><input id="au-attach-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm" class="input input-bordered w-full" /><button type="button" id="au-attach-go" class="btn btn-outline">Attach video</button></div><p class="text-secondary" id="au-attach-msg" role="status" style="margin:.35rem 0 0;font-size:.85rem;">MP4, WebM or MOV, up to 50 MB.</p></div>`}` : ''}
                             ${t.summary ? `<p>${escapeHtml(t.summary)}</p>` : ''}
                             ${(t.topics || []).length ? `<ul class="pf-flags">${(t.topics as string[]).map((x) => `<li class="pf-flag">${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
                             <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">${estimateBadge()} The summary and topics are written by AI from the transcript. Check them before you use them.</p>
@@ -4454,6 +4483,17 @@ Return a single valid JSON object with these keys:
                 </div>
                 ${t.visual ? `<div class="au-visual">${visualCardHtml(t.visual)}</div>` : ''}`;
 
+            document.getElementById('au-attach-go')?.addEventListener('click', async (ev) => {
+                const btn = ev.currentTarget as HTMLButtonElement, note = document.getElementById('au-attach-msg')!;
+                const file = (document.getElementById('au-attach-file') as HTMLInputElement).files?.[0];
+                note.className = 'error-message';
+                if (!file) { note.textContent = 'Choose the video file.'; return; }
+                btn.disabled = true; note.className = 'text-secondary'; note.textContent = 'Saving the video…';
+                const why = await saveClipVideo(file, id);
+                if (why) { note.className = 'error-message'; note.textContent = why.replace(/^Only its sound was kept[.,]?\s*(because )?/i, (m, b) => (b ? 'Not saved, because ' : 'Not saved. ')); btn.disabled = false; return; }
+                showToast('The video is saved with this clip.');
+                void showAudioClip(body, list, fail);
+            });
             const el = document.getElementById('au-el') as HTMLAudioElement | null;
             const play = document.getElementById('au-play') as HTMLButtonElement, seek = document.getElementById('au-seek') as HTMLInputElement, timeEl = document.getElementById('au-time')!;
             // A video kept in Stream plays in its own private player. Clicking a mention or the transcript reloads it at that second.
@@ -6009,6 +6049,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
         /** A skeleton shaped like Client Coverage while it loads: header, four KPI cards, two charts, a few mention rows. */
         const coverageSkeleton = (clientName: string) => `<div role="status" aria-busy="true">
             <span class="sr-only">Reading coverage for ${escapeHtml(clientName)}…</span>
+            <div class="gasing-skeleton" aria-hidden="true"><div class="spinner"></div><p class="gasing-skeleton__label">Reading coverage for ${escapeHtml(clientName)}…</p></div>
             <div class="view-header"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--line skeleton--short"></div></div></div>
             <div class="kpi-grid">${'<div class="card kpi"><div class="skeleton skeleton--line skeleton--short"></div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--line"></div></div>'.repeat(4)}</div>
             <div class="dash-grid">
