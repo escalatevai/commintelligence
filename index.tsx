@@ -271,7 +271,7 @@ function kpiChart(kind: 'bars' | 'donut' | 'share' | 'gauge', segs: KpiSeg[], la
     }
     if (kind === 'donut') {
         const total = clean.reduce((a, s) => a + s.n, 0);
-        if (!total) return '';
+        if (!total) return `<div class="kpi-chart"${aria}><div class="kpi-chart__donut"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--surface-light)" stroke-width="7"/></svg><span class="kpi-chart__legend"><span class="kpi-chart__legend-row"><i style="background:var(--surface-light)"></i>${escapeAiStrings(label)}</span></span></div></div>`;
         const R = 15.9, C = 100;
         let acc = 0;
         const arcs = clean.map((s) => {
@@ -5108,7 +5108,7 @@ Return a single valid JSON object with these keys:
                     <p class="text-secondary">Move each pitch from draft to coverage, follow up on time, and link the published article. Linked articles show their source and sentiment, and the figures feed the Measure report.</p>
                 </div></div>
                 <div class="kpi-grid">
-                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
+                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', f.sent + f.drafted > 0 ? [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }] : [{ label: 'None yet', n: 0 }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
                     ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered', kpiChart('share', [], `Reply rate ${f.repliedRate ?? 0} percent`, { pct: f.repliedRate ?? 0 }))}
                     ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`, kpiChart('share', [], `Coverage rate ${f.coveredRate ?? 0} percent`, { pct: f.coveredRate ?? 0 }))}
                     ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue', kpiChart('share', [], `${dueCount} follow-ups due of ${f.sent} sent pitches`, { pct: f.sent ? Math.round((dueCount / f.sent) * 100) : 0 }))}
@@ -6147,8 +6147,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     <div id="cc-social-out" aria-live="polite" style="margin-top:0.75rem;"></div><div id="cc-social-list" aria-live="polite" style="margin-top:0.75rem;"></div></div></div>
                 <div class="kpi-grid">
                     ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`, kpiChart('bars', (cov.byDay || []).slice(-14).map((d: any) => ({ label: coverageAxisLabel(d.day, cov.granularity === 'month'), n: d.n })), `Mentions per ${cov.granularity === 'month' ? 'month' : 'day'}: ${(cov.byDay || []).slice(-14).map((d: any) => d.n).join(', ')}`))}
-                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), cov.netSentiment === null ? '' : kpiChart('gauge', [], `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment }))}
-                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : '')}
+                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), kpiChart('gauge', [], cov.netSentiment === null ? 'No tagged mentions yet, so no net sentiment score' : `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment ?? 0 }))}
+                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : kpiChart('share', [], 'No competitors named yet, so share of voice cannot be shown', { pct: 0 }))}
                     ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet', kpiChart('bars', cov.topSources.slice(0, 5).map((s: any, i: number) => ({ label: s.source, n: s.n, cls: i === 0 ? 'is-peak' : '' })), 'Mentions by source'))}
                 </div>
                 <p class="text-secondary" style="margin:-0.35rem 0 1.25rem;font-size:0.8rem;">Net sentiment is positive minus negative, as a share of tagged stories. The range is −100 to +100. A change in points is a change on that scale. Tags are AI estimates unless they say reviewed.</p>
