@@ -7,6 +7,10 @@ import { LOGO_PNG, LOGO_RATIO } from './pdf-logo';
 export interface BriefingDay { label: string; n: number; net: number | null }
 export interface BriefingSector { name: string; pos: number; neu: number; neg: number; total: number }
 export interface BriefingItem { title: string; url: string; source: string; publishedAt: number; sector?: string; sentiment?: string; extra?: string }
+/** The exact social posts behind a social buzz check, for the PDF reports: the words as pulled, with the link back to each post. */
+export interface SocialPostItem { title: string; url: string; network: string; creator: string | null; interactions: number | null; at: number | null }
+/** A social buzz check that produced results, carried into a PDF report. Only set when a check was really run and found posts; a report never invents them. */
+export interface SocialBuzzSection { term: string; mentions: number | null; interactions: number | null; contributors: number | null; sentiment: number | null; byNetwork: { network: string; n: number }[]; posts: SocialPostItem[] }
 export interface Kpi { label: string; value: string; sub: string; tone?: 'good' | 'bad' | '' }
 export interface Mix { Positive: number; Neutral: number; Negative: number }
 export interface BriefingModel {
@@ -15,6 +19,7 @@ export interface BriefingModel {
     kpis: Kpi[]; mix: Mix;
     days: BriefingDay[]; sectors: BriefingSector[]; outlets: { name: string; n: number }[];
     watch: BriefingItem[]; latest: BriefingItem[]; aiSummary: string; notes: string[]; taggedShare: number | null;
+    social?: SocialBuzzSection | null; // worldwide social buzz, only when a check produced results
 }
 export interface CoverageModel {
     org: string; client: string; reference: string; generated: string; periodLabel: string;
@@ -23,6 +28,7 @@ export interface CoverageModel {
     unit: 'day' | 'month'; days: BriefingDay[]; mix: Mix;
     voice: { name: string; n: number; share: number | null; isClient: boolean }[]; sources: { name: string; n: number }[];
     mentions: BriefingItem[]; totalMentions: number; terms: { term: string; mentions: number; note: string }[]; notes: string[];
+    social?: SocialBuzzSection | null; // worldwide social buzz, only when a check produced results
     title?: string; aiSummary?: string; aiAction?: string; // a weekly or monthly report names itself and adds a written summary
 }
 export interface ClaimModel {
@@ -254,6 +260,15 @@ export function buildBriefingPdf(jsPDF: any, m: BriefingModel): any {
     k.y += chartBars(k.doc, M, k.y, CONTENT_W, m.outlets, 'No outlet data in this period yet.') + 16;
     k.itemList('Needs attention', 'Recent headlines tagged Negative. Open each one before acting: tags are AI estimates.', m.watch, 'No recent headline is tagged Negative.');
     k.itemList('Latest headlines', 'The newest stored coverage. Titles link to the original article.', m.latest, 'No headlines stored yet.');
+    if (m.social && m.social.posts.length) {
+        k.newPage();
+        k.heading('Social buzz, worldwide', 'Exact posts that mention “' + m.social.term + '” in the last 24 hours, from LunarCrush. Worldwide data: check each one is really about this client. Titles link to the original post.');
+        const socialLine = ['Mentions ' + (m.social.mentions ?? '—'), 'Engagements ' + (m.social.interactions ?? '—'), 'Creators ' + (m.social.contributors ?? '—')].concat(m.social.sentiment === null ? [] : ['Mood ' + m.social.sentiment + '% positive (AI estimate)']).join(' · ');
+        k.y += k.para(socialLine, M, CONTENT_W, 10, 'normal', C.body) + 4;
+        if (m.social.byNetwork.length) k.y += k.para('By network: ' + m.social.byNetwork.map((x) => x.network + ' ' + x.n).join(' · '), M, CONTENT_W, 10, 'normal', C.body) + 4;
+        k.y += 4;
+        k.items(m.social.posts.map((p) => ({ title: p.title || 'Open the post', url: p.url || '', source: [p.network, p.creator, p.interactions !== null ? p.interactions.toLocaleString('en-GB') + ' engagements' : ''].filter(Boolean).join('  ·  '), publishedAt: p.at || 0 })));
+    }
 
     k.about([
         ['Where the data comes from', 'Coverage is collected from Malaysian news outlets and stored with a link to the original article. Counts, shares and trends are calculated from that stored coverage for the period shown.'],
@@ -292,6 +307,15 @@ export function buildCoveragePdf(jsPDF: any, m: CoverageModel): any {
     k.newPage();
     k.heading('Mentions, newest first', `Showing ${m.mentions.length} of ${m.totalMentions}. Titles link to the original article or post.`);
     if (!m.mentions.length) { k.font(10, 'normal', C.muted); k.doc.text('No mentions in this period.', M, k.y + 10); k.y += 24; } else k.items(m.mentions);
+    if (m.social && m.social.posts.length) {
+        k.y += 6;
+        k.heading('Social buzz, worldwide', 'Exact posts that mention “' + m.social.term + '” in the last 24 hours, from LunarCrush. Worldwide data: check each one is really about this client. Titles link to the original post.');
+        const socialLine = ['Mentions ' + (m.social.mentions ?? '—'), 'Engagements ' + (m.social.interactions ?? '—'), 'Creators ' + (m.social.contributors ?? '—')].concat(m.social.sentiment === null ? [] : ['Mood ' + m.social.sentiment + '% positive (AI estimate)']).join(' · ');
+        k.y += k.para(socialLine, M, CONTENT_W, 10, 'normal', C.body) + 4;
+        if (m.social.byNetwork.length) k.y += k.para('By network: ' + m.social.byNetwork.map((x) => x.network + ' ' + x.n).join(' · '), M, CONTENT_W, 10, 'normal', C.body) + 4;
+        k.y += 4;
+        k.items(m.social.posts.map((p) => ({ title: p.title || 'Open the post', url: p.url || '', source: [p.network, p.creator, p.interactions !== null ? p.interactions.toLocaleString('en-GB') + ' engagements' : ''].filter(Boolean).join('  ·  '), publishedAt: p.at || 0 })));
+    }
     if (m.terms.length) {
         k.y += 6; k.heading('Search terms', 'The watchlist names matched against headlines and social posts, as whole words.');
         k.table(['Term', 'Matches', 'Notes'], m.terms.map((t) => [t.term, t.mentions ? String(t.mentions) : 'No matches', t.note]), [0.32, 0.14, 0.54]);
