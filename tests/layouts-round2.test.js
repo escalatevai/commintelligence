@@ -32,3 +32,11 @@ test('campaign performance: picker width, one rem gaps, bars stay on screen', ()
     assert.match(perf, /\.mk-kpis \{[^}]*gap: 1rem/);
     assert.match(perf, /@media \(max-width: 640px\) \{[\s\S]*\.mk-bar-row \{ grid-template-columns: minmax\(5\.5rem, 1fr\) 1fr auto; \}/);
 });
+
+test('campaign performance: bars keep one readable width and the export action sits in the header', () => {
+    assert.match(perf, /#marketing-performance-view \.mk-bars \{ max-width: 42rem; \}/);
+    assert.match(perf, /@media \(max-width: 640px\) \{[\s\S]*\.mk-bars \{ max-width: none; \}/);
+    const view = fs.readFileSync(new URL('../marketing-view.ts', import.meta.url), 'utf8');
+    assert.match(view, /head\.querySelectorAll\('\.mk-export'\)/);
+    assert.match(view, /head\.appendChild\(exportBtn\)/);
+});

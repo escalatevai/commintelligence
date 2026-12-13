@@ -9142,8 +9142,14 @@ html[data-theme] body #app-container #marketing-performance-view .mk-kpi-sub { m
 html[data-theme] body #app-container #marketing-performance-view h3 { font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
 html[data-theme] body #app-container #marketing-performance-view .mk-spark { height: 5rem; }
 html[data-theme] body #app-container #marketing-performance-view .mk-mix-strip { max-width: 42rem; }
+
+/* Bars keep one readable width on a wide screen, so a name, its bar and its value stay close enough to compare. */
+html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-width: 42rem; }
 @media (max-width: 640px) {
     html[data-theme] body #app-container #marketing-performance-view .mk-kpi { padding: 1rem; }
     html[data-theme] body #app-container #marketing-performance-view .mk-bar-row { grid-template-columns: minmax(5.5rem, 1fr) 1fr auto; }
     html[data-theme] body #app-container #marketing-performance-view .mk-kpis { grid-template-columns: 1fr; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-width: none; }
+    /* On a phone the one primary action gets the whole row, so the thumb finds it. */
+    html[data-theme] body #app-container #marketing-performance-view .view-header .mk-export { margin-left: 0; align-self: stretch; }
 }
