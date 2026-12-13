@@ -31,12 +31,12 @@ export function BetaTester() {
     <section id="beta" className="scroll-mt-24 bg-band py-20 sm:py-28">
       <Container>
         <Reveal>
-          <div className="depth relative rounded-card bg-surface p-8 shadow-glow sm:p-12">
+          <div className="depth relative rounded-card bg-surface p-6 shadow-glow sm:p-12">
             <p className="text-[12px] uppercase tracking-[0.08em] text-faint">{beta.kicker}</p>
-            <h2 className="mt-3 max-w-xl text-balance text-[30px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">
+            <h2 className="mt-3 max-w-xl text-[30px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">
               {beta.title}
             </h2>
-            <p className="mt-5 text-pretty text-[15.5px] leading-[1.7] text-fg/75">{beta.intro}</p>
+            <p className="prose-measure mt-5 text-[15.5px] leading-[1.7] text-fg/75">{beta.intro}</p>
 
             <ul className="mt-6 flex flex-col gap-3.5">
               {beta.points.map((point) => (
@@ -52,7 +52,7 @@ export function BetaTester() {
                 {beta.contact.email}
               </a>{' '}
               or{' '}
-              <a href={`tel:${beta.contact.phone.replace(/[^+\d]/g, '')}`} className="font-medium text-fg underline underline-offset-4 hover:text-accent">
+              <a href={`tel:${beta.contact.phone.replace(/[^+\d]/g, '')}`} className="whitespace-nowrap font-medium text-fg underline underline-offset-4 hover:text-accent">
                 {beta.contact.phone}
               </a>
             </p>

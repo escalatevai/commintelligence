@@ -95,39 +95,17 @@
     overflow-x: clip;
   }
   /*
-    Body text is justified so both edges line up at any width. Centred blocks
-    (the hero) stay centred, because justified centred text reads badly.
-    Hyphenation fills the gaps that justification makes on narrow screens.
+    Long prose is justified, and capped at about 75 characters so the eye can
+    follow the line. Only blocks that carry this class are justified: short
+    items such as list rows, card lines and fine print stay ranged left, where
+    justification would open wide gaps between words.
   */
-  p,
-  dd,
-  dt,
-  li {
+  .prose-measure {
+    max-width: 38em;
     text-align: justify;
     text-wrap: pretty;
   }
-  /*
-    A reading measure of about 75 characters. The blocks stay in the full-page
-    grid; only the line length is capped, so the eye does not lose the line.
-  */
-  main p,
-  main dd,
-  main li {
-    max-width: 38em;
-  }
-  /* On narrow screens, hyphenation stops justified lines from opening gaps. */
-  @media (max-width: 900px) {
-    p,
-    dd,
-    li {
-      hyphens: auto;
-    }
-  }
-  .text-center p,
-  .text-center dd,
-  .text-center li {
-    text-align: center;
-  }
+
   ::selection {
     background: rgb(14 107 98 / 0.18);
     color: #0b221f;

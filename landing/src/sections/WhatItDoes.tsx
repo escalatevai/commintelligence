@@ -8,7 +8,7 @@ export function WhatItDoes() {
       <Container>
         <Reveal>
           <h2 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{whatItDoes.title}</h2>
-          <p className="mt-5 text-pretty text-[16px] leading-[1.65] text-muted sm:text-[17px]">
+          <p className="prose-measure mt-5 text-[16px] leading-[1.65] text-muted sm:text-[17px]">
             {whatItDoes.description}
           </p>
         </Reveal>
@@ -18,7 +18,7 @@ export function WhatItDoes() {
             <Reveal key={item.term} delay={Math.min(i, 3) * 0.04}>
               <div className="grid gap-2 border-t border-line-strong/60 py-6 md:grid-cols-[200px_1fr] md:gap-10 md:py-7 lg:grid-cols-[260px_1fr] lg:gap-12">
                 <dt className="text-[15px] font-semibold leading-relaxed text-fg">{item.term}</dt>
-                <dd className="text-pretty text-[15px] leading-[1.7] text-fg/75">{item.body}</dd>
+                <dd className="prose-measure text-[15px] leading-[1.7] text-fg/75">{item.body}</dd>
               </div>
             </Reveal>
           ))}

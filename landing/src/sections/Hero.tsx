@@ -83,7 +83,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease }}
-            className="mt-7 text-pretty text-[16px] leading-[1.65] text-muted sm:text-[17px]"
+            className="mt-7 max-w-[40em] text-pretty text-[16px] leading-[1.65] text-muted sm:text-[17px]"
           >
             {hero.description}
           </motion.p>
