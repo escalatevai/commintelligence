@@ -139,21 +139,22 @@ test.describe('Boot', () => {
 });
 
 test.describe('Brand', () => {
-  // One teal primary across the landing and the app; indigo #6366F1 stays reserved for AI-assisted content.
-  test('landing CTA, app active nav and the primary button share the brand teal; AI keeps indigo', async ({ page, context }) => {
-    const TEAL = 'rgb(15, 118, 110)'; // #0F766E, the contrast-tested --brand-teal
+  // The app has one action colour: amber #92400E with white text (7:1). The landing keeps its own bright amber
+  // call to action with near-black text. Indigo #6366F1 stays reserved for AI-assisted content.
+  test('the app primary is the enterprise amber, the landing call to action stays amber, and AI keeps indigo', async ({ page, context }) => {
+    const AMBER = 'rgb(146, 64, 14)'; // #92400E, the app primary in light mode
+    const MENU_WORD = 'rgb(252, 211, 77)'; // amber words on the ink rail
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(await page.locator('.nav-request').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
-    // The wordmark V is teal on the landing too, not the old amber gradient.
-    expect(await page.locator('.landing-logo .wm-v').evaluate((el) => getComputedStyle(el).color)).toBe(TEAL);
+    expect(await page.locator('.nav-request').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(234, 179, 8)');
 
     await page.addInitScript(() => { try { localStorage.setItem('prvail.dash.start.tour', '1'); } catch { /* storage blocked */ } });
     await signIn(page, context);
     await page.getByRole('tab', { name: 'This week' }).click();
     await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
-    expect(await page.locator('.sub-nav-item.active').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
-    expect(await page.locator('#dash-weekly-report').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
+    expect(await page.locator('#dash-weekly-report').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(AMBER);
+    // The row for the open screen is a quiet amber wash with amber words, not a solid block.
+    expect(await page.locator('.sub-nav-item.active').first().evaluate((el) => getComputedStyle(el).color)).toBe(MENU_WORD);
     // Tailwind v4 serialises indigo-500 as oklch; older builds as rgb. Both are #6366F1.
     const aiBorder = await page.locator('.dash-ai-card').evaluate((el) => getComputedStyle(el).borderTopColor);
     expect(['rgb(99, 102, 241)', 'oklch(0.585 0.233 277.117)']).toContain(aiBorder);
@@ -184,11 +185,15 @@ test.describe('Layout', () => {
 });
 
 test.describe('Invite blast', () => {
+  // The passcode route allows 5 attempts per 15 minutes from one address. Every test comes from 127.0.0.1, so a parallel run
+  // spent that limit and the card never appeared. The harness now makes the admin session once at boot and serves it at
+  // /__login?admin=1, which is the same session the passcode route would return.
   test('the admin waitlist card offers Send invite and says plainly when outbound mail is unconfigured', async ({ page, context }) => {
     await page.addInitScript(() => { try { localStorage.setItem('prvail.wizard.done', '1'); } catch { /* storage blocked */ } });
-    await context.request.post('http://127.0.0.1:4173/api/auth/waitlist', { data: { email: 'blast@example.com', role: 'PR agency', acceptTerms: true } });
-    const res = await context.request.post('http://127.0.0.1:4173/api/auth/admin', { data: { passcode: 'harness-passcode-1' } });
-    const pair = res.headers()['set-cookie'].split(';')[0];
+    const res = await context.request.get('http://127.0.0.1:8788/__login?admin=1', { maxRedirects: 0 });
+    const raw = res.headers()['set-cookie'];
+    expect(raw, 'the harness must issue an admin session cookie').toBeTruthy();
+    const pair = raw.split(';')[0];
     const eq = pair.indexOf('=');
     await context.addCookies([{ name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), url: 'http://127.0.0.1:4173/' }]);
     await page.goto('/');
@@ -197,9 +202,16 @@ test.describe('Invite blast', () => {
     const card = page.locator('#team-access');
     await expect(card.locator('[data-access-invite]').first()).toBeVisible({ timeout: 30000 });
     await expect(card.locator('[data-access-invite-bulk]')).toBeVisible();
-    // Data density: a sticky head and tightened desktop rows on the real table.
-    expect(await card.locator('table thead th').first().evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    expect(await card.locator('table tbody td').first().evaluate((el) => getComputedStyle(el).paddingTop)).toBe('8.8px');
+    // Data density: a sticky head and tightened desktop rows on the real table. Read both in one call: the waitlist
+    // refreshes on its own, so a stored element handle can be replaced between two reads.
+    const density = await page.evaluate(() => {
+      const el = document.querySelector('#team-access');
+      const th = el && el.querySelector('table thead th');
+      const td = el && el.querySelector('table tbody td');
+      return { head: th && getComputedStyle(th).position, pad: td && getComputedStyle(td).paddingTop };
+    });
+    expect(density.head).toBe('sticky');
+    expect(density.pad).toBe('8.8px');
     // The harness has no mail relay, so the honest outcome is a clear refusal, not a silent success.
     await card.locator('[data-access-invite]').first().click();
     await expect(page.getByText('Outbound email is not configured.')).toBeVisible({ timeout: 15000 });

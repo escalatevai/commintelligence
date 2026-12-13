@@ -8,19 +8,20 @@ const layer = css.slice(css.lastIndexOf('App, final layer: the same Apple-style 
 
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const block = (sel) => { const i = layer.indexOf(sel); return layer.slice(i, layer.indexOf('\n}\n', i)); };
+
+// The one token set lives in section 1: :root for light, body.dark for dark.
+const first = (sel) => { const i = css.indexOf(sel); return css.slice(i, css.indexOf('\n}', i)); };
+const root = first(':root {'), dark = css.slice(css.indexOf('body.dark {'), css.indexOf('\n}', css.indexOf('body.dark {')));
 const tok = (b, n) => (b.match(new RegExp(`--${n}: (#[0-9a-fA-F]{6})`)) || [])[1];
 
-const light = block('html[data-theme="light"] body {'), dark = block('html[data-theme="dark"] body {');
-
 test('app tokens: text, secondary text and the accent button read on every surface, in both themes', () => {
-    for (const [name, b] of [['light', light], ['dark', dark]]) {
-        for (const s of ['background', 'surface', 'surface-light']) {
-            assert.ok(ratio(tok(b, 'text-primary'), tok(b, s)) >= 12, `${name}: text on ${s}`);
-            assert.ok(ratio(tok(b, 'text-secondary'), tok(b, s)) >= 7, `${name}: secondary text on ${s}`);
+    for (const [name, b] of [['light', root], ['dark', dark]]) {
+        for (const s of ['ds-canvas', 'ds-surface', 'ds-surface-2']) {
+            assert.ok(ratio(tok(b, 'ds-ink'), tok(b, s)) >= 12, `${name}: ink on ${s}`);
+            assert.ok(ratio(tok(b, 'ds-ink-2'), tok(b, s)) >= 7, `${name}: secondary ink on ${s}`);
         }
-        assert.ok(ratio(tok(b, 'app-accent-text'), tok(b, 'app-accent')) >= 4.5, `${name}: button text on the accent`);
-        for (const c of ['app-ok', 'app-bad']) assert.ok(ratio(tok(b, c), tok(b, 'surface')) >= 4.5, `${name}: ${c} text on a card`);
+        assert.ok(ratio(tok(b, 'ds-on-brand'), tok(b, 'ds-brand-strong')) >= 4.5, `${name}: button text on the action colour`);
+        for (const c of ['ds-ok', 'ds-bad']) assert.ok(ratio(tok(b, c), tok(b, 'ds-surface')) >= 4.5, `${name}: ${c} text on a card`);
     }
 });
 

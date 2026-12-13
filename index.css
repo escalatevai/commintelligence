@@ -25,30 +25,73 @@
     --font-family: var(--font-sans);
     --font-family-brand: var(--font-sans);
 
-    /* --- PRVAIL design tokens (Editorial Institutional) --- */
-    --ps-canvas: #f4f4f5;
-    --ps-card: #ffffff;
-    --ps-line: #d4d4d8;
-    --ps-navy: #18181b;
-    --ps-amber: #d97706;
+    /* --- Enterprise tokens. Colours, radii, shadows and control height are set here only. --- */
+    --ds-canvas: #f5f6f8;
+    --ds-surface: #ffffff;
+    --ds-surface-2: #f0f2f5;
+    --ds-line: #e3e6eb;
+    --ds-line-strong: #cfd4dc;
+    --ds-ink: #101828;
+    --ds-ink-2: #3f4d5f;
+    --ds-ink-3: #667085;
+    --ds-brand: #a16207;
+    --ds-brand-strong: #92400e;
+    --ds-brand-hover: #7c340c;
+    --ds-brand-soft: #fdf4e3;
+    --ds-on-brand: #ffffff;
+    --ds-focus: #a16207;
+    --ds-ok: #067647;
+    --ds-warn: #b54708;
+    --ds-bad: #b42318;
+    --ds-radius-control: 6px;
+    --ds-radius-card: 10px;
+    --ds-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --ds-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+    --ds-shadow-md: 0 12px 32px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.06);
+    --ds-control-h: 2.375rem;
+
+    /* The names the rest of the file already uses point at the tokens above, so older rules follow the same values. */
+    --ps-canvas: var(--ds-canvas);
+    --ps-card: var(--ds-surface);
+    --ps-line: var(--ds-line);
+    --ps-navy: var(--ds-ink);
+    --ps-amber: var(--ds-brand);
+    --background: var(--ds-canvas);
+    --surface: var(--ds-surface);
+    --surface-light: var(--ds-surface-2);
+    --border-color: var(--ds-line);
+    --text-primary: var(--ds-ink);
+    --text-secondary: var(--ds-ink-2);
+    --primary: var(--ds-brand-strong);
+    --primary-hover: var(--ds-brand-hover);
+    --text-on-primary: #ffffff;
+    --radius-sm: var(--ds-radius-control);
+    --radius-md: 8px;
+    --radius-lg: var(--ds-radius-card);
+    --shadow-sm: var(--ds-shadow-xs);
+    --shadow-md: var(--ds-shadow-sm);
+    --shadow-lg: var(--ds-shadow-md);
+
+    /* Selection, focus and status marks the app draws itself. */
+    --app-accent: var(--ds-brand-strong);
+    --app-accent-text: #ffffff;
+    --app-ink: var(--ds-brand);
+    --app-ok: var(--ds-ok);
+    --app-bad: var(--ds-bad);
+    --app-warn: var(--ds-warn);
+    --app-ok-bg: color-mix(in srgb, var(--ds-ok) 12%, transparent);
+    --app-bad-bg: color-mix(in srgb, var(--ds-bad) 10%, transparent);
+    --app-warn-bg: color-mix(in srgb, var(--ds-warn) 12%, transparent);
+    --glass: var(--ds-surface);
+    --glass-edge: var(--ds-line-strong);
+    --glass-shadow: var(--ds-shadow-xs);
+    --glass-shadow-hover: var(--ds-shadow-sm);
+
     /* Epistemic status: verified fact, AI estimate, unverified. Always paired with a mark, never colour alone. */
     --ep-verified-fg: #15803d;   --ep-verified-bg: #dcfce7;
     --ep-estimate-fg: #b45309;   --ep-estimate-bg: #fef3c7;
     --ep-unverified-fg: #52525b; --ep-unverified-bg: #d4d4d8;
 
-    /* --- Light Theme (synced with Tailwind) --- */
-    --background: #f4f4f5;
-    --surface: #ffffff;
-    --surface-light: #e4e4e7;
-    --border-color: #d4d4d8;
-
-    --primary: #a16207;
-    --primary-hover: #854d0e;
-
-    --text-primary: #18181b;
-    --text-secondary: #52525b;
-    --text-on-primary: #09090b;
-    
     /* Semantic & Vetting Colors */
     --success: #198754;
     --danger: #dc3545;
@@ -57,7 +100,7 @@
     --info: #0d6efd;
     --neutral: #7b848d;        /* neutral sentiment: grey, so it is not read as a warning */
     --neutral-bg: #e9ecef;
-    
+
     --success-bg: #d1e7dd;
     --danger-bg: #f8d7da;
     --warning-bg: #fff3cd;
@@ -70,37 +113,78 @@
     --chart-color-4: #3DDC97;
     --chart-color-5: #118AB2;
 
-    /* Shadows & Radii */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-    --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    /* Series colours for the small charts: one brand tone, then quiet greys. */
+    --kpi-1: var(--ds-brand);
+    --kpi-2: #98a2b3;
+    --kpi-3: #667085;
+    --kpi-4: #475467;
+    --kpi-5: #cfd4dc;
+    --kpi-6: #a9b1bd;
+    --kpi-7: var(--ds-brand-strong);
 }
 
 body.dark {
-    /* --- Dark Theme (refined) --- */
-    --ps-canvas: #09090b;
-    --ps-card: #18181b;
-    --ps-line: #3f3f46;
-    --ps-navy: #e4e4e7;
-    --ps-amber: #fbbf24;
+    --ds-canvas: #0b0d10;
+    --ds-surface: #14171c;
+    --ds-surface-2: #1c2027;
+    --ds-line: #262b33;
+    --ds-line-strong: #363c46;
+    --ds-ink: #f2f4f7;
+    --ds-ink-2: #a9b1bd;
+    --ds-ink-3: #8a93a1;
+    --ds-brand: #facc15;
+    --ds-brand-strong: #facc15;
+    --ds-brand-hover: #fde047;
+    --ds-brand-soft: rgba(250, 204, 21, 0.12);
+    --ds-on-brand: #0b0d10;
+    --ds-focus: #facc15;
+    --ds-ok: #32d583;
+    --ds-warn: #fdb022;
+    --ds-bad: #f97066;
+    --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --ds-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --ds-shadow-md: 0 16px 40px -16px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
+
+    /* The aliases are declared here too: a custom property resolves where it is declared, so a copy made on :root
+       would keep the light values in dark mode. */
+    --ps-canvas: var(--ds-canvas);
+    --ps-card: var(--ds-surface);
+    --ps-line: var(--ds-line);
+    --ps-navy: var(--ds-ink);
+    --ps-amber: var(--ds-brand);
+    --background: var(--ds-canvas);
+    --surface: var(--ds-surface);
+    --surface-light: var(--ds-surface-2);
+    --border-color: var(--ds-line);
+    --text-primary: var(--ds-ink);
+    --text-secondary: var(--ds-ink-2);
+    --primary: var(--ds-brand-strong);
+    --primary-hover: var(--ds-brand-hover);
+    --text-on-primary: #0b0d10;
+    --shadow-sm: var(--ds-shadow-xs);
+    --shadow-md: var(--ds-shadow-sm);
+    --shadow-lg: var(--ds-shadow-md);
+    --kpi-1: var(--ds-brand);
+    --kpi-7: var(--ds-brand-hover);
+
+    --app-accent: var(--ds-brand);
+    --app-accent-text: #0b0d10;
+    --app-ink: var(--ds-brand);
+    --app-ok: var(--ds-ok);
+    --app-bad: var(--ds-bad);
+    --app-warn: var(--ds-warn);
+    --app-ok-bg: rgba(50, 213, 131, 0.16);
+    --app-bad-bg: rgba(249, 112, 102, 0.16);
+    --app-warn-bg: rgba(253, 176, 34, 0.16);
+    --glass: var(--ds-surface);
+    --glass-edge: var(--ds-line-strong);
+    --glass-shadow: var(--ds-shadow-xs);
+    --glass-shadow-hover: var(--ds-shadow-sm);
+
     --ep-verified-fg: #22c55e;   --ep-verified-bg: rgba(22, 163, 74, 0.14);
     --ep-estimate-fg: #fbbf24;   --ep-estimate-bg: rgba(250, 204, 21, 0.16);
     --ep-unverified-fg: #a1a1aa; --ep-unverified-bg: rgba(161, 161, 170, 0.14);
 
-    --background: #09090b;
-    --surface: #18181b;
-    --surface-light: #27272a;
-    --border-color: #3f3f46;
-
-    --primary: #facc15;
-    --primary-hover: #fde047;
-
-    --text-primary: #e4e4e7;
-    --text-secondary: #e4e4e7;
-    
     --success: #22c55e;
     --danger: #facc15;
     --warning: #fbbf24;
@@ -114,9 +198,13 @@ body.dark {
     --warning-bg: rgba(250, 204, 21, 0.14);
     --info-bg: rgba(96, 165, 250, 0.12);
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.5), 0 4px 8px -4px rgba(0, 0, 0, 0.3);
+    --kpi-1: var(--ds-brand);
+    --kpi-2: #8a93a1;
+    --kpi-3: #a9b1bd;
+    --kpi-4: #6b7280;
+    --kpi-5: #363c46;
+    --kpi-6: #545b66;
+    --kpi-7: var(--ds-brand-hover);
 }
 
 /* Subtle ambient depth and refined surfaces for dark mode */
@@ -3527,16 +3615,8 @@ html[data-theme] #landing-page .skip-link { background: var(--lp-card); color: v
    app already uses are re-pointed here, so every component that reads them follows, and the few components that set their own
    colours are fixed below. Text is 7:1 or better, secondary text 4.5:1 or better.
    ====================================================================================================================================== */
-html[data-theme="light"] body {
-    --background: #f4f4f5; --surface: #ffffff; --surface-light: #f4f4f5; --border-color: rgba(0, 0, 0, 0.12);
-    --text-primary: #1d1d1f; --text-secondary: #515154; --app-accent: #a16207; --app-accent-text: #ffffff; --app-ok: #14672a; --app-bad: #c4262e; --app-warn: #8a5a00;
-    --app-ok-bg: rgba(26, 127, 55, 0.12); --app-bad-bg: rgba(196, 38, 46, 0.1); --app-warn-bg: rgba(138, 90, 0, 0.12);
-}
-html[data-theme="dark"] body {
-    --background: #000000; --surface: #1c1c1e; --surface-light: #2c2c2e; --border-color: rgba(255, 255, 255, 0.16);
-    --text-primary: #f4f4f5; --text-secondary: #e4e4e7; --app-accent: #facc15; --app-accent-text: #000000; --app-ok: #30d158; --app-bad: #ff8a84; --app-warn: #ffd60a;
-    --app-ok-bg: rgba(48, 209, 88, 0.16); --app-bad-bg: rgba(255, 105, 97, 0.16); --app-warn-bg: rgba(255, 214, 10, 0.16);
-}
+
+
 html[data-theme] #app-container { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 html[data-theme] #app-container :is(h1, h2, h3, h4, h5, strong, b, th, .kpi__value, .card-body strong) { color: var(--text-primary); }
 html[data-theme] #app-container :is(.text-secondary, small, .kpi__label, .kpi__sub, [class*="text-slate-"], [class*="text-gray-"]) { color: var(--text-secondary); }
@@ -3687,18 +3767,8 @@ html[data-theme] #app-container .header { padding-top: 0.5rem; padding-bottom: 0
    translucent cards with a soft shadow and a visible border, KPI tiles with a coloured left edge. Amber is only ever a background
    behind dark text (9:1); amber used as text is #b45309 on light (5:1) and #fbbf24 on dark. Blur always has an opaque fallback.
    ====================================================================================================================================== */
-html[data-theme="light"] body {
-    --background: #f4f4f5; --surface: #ffffff; --surface-light: #e4e4e7; --border-color: rgba(113, 113, 122, 0.28);
-    --text-primary: #18181b; --text-secondary: #52525b; --primary: #a16207; --app-accent: #eab308; --app-accent-text: #09090b; --app-ink: #a16207;
-    --glass: rgba(255, 255, 255, 0.78); --glass-edge: rgba(113, 113, 122, 0.3); --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.05); --glass-shadow-hover: 0 20px 50px rgba(15, 23, 42, 0.09);
-    --kpi-1: #eab308; --kpi-2: #a1a1aa; --kpi-3: #71717a; --kpi-4: #3f3f46; --kpi-5: #d4d4d8; --kpi-6: #52525b; --kpi-7: #854d0e;
-}
-html[data-theme="dark"] body {
-    --background: #09090b; --surface: #18181b; --surface-light: #27272a; --border-color: rgba(161, 161, 170, 0.28);
-    --text-primary: #e4e4e7; --text-secondary: #d4d4d8; --primary: #facc15; --app-accent: #facc15; --app-accent-text: #09090b; --app-ink: #facc15;
-    --glass: rgba(15, 23, 42, 0.72); --glass-edge: rgba(161, 161, 170, 0.3); --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35); --glass-shadow-hover: 0 20px 50px rgba(0, 0, 0, 0.5);
-    --kpi-1: #facc15; --kpi-2: #a1a1aa; --kpi-3: #71717a; --kpi-4: #e4e4e7; --kpi-5: #52525b; --kpi-6: #d4d4d8; --kpi-7: #fde047;
-}
+
+
 html[data-theme] #app-container .main-wrapper { background: linear-gradient(180deg, var(--background) 0%, var(--surface-light) 100%); }
 html[data-theme] #app-container .sidebar__title-v { color: var(--app-ink); }
 html[data-theme] #app-container a:not(.btn):not(.sub-nav-item):not(.nav-item), html[data-theme] #app-container .link-button { color: var(--app-ink); }
@@ -5688,15 +5758,8 @@ html[data-theme] #app-container p { text-wrap: pretty; }
    states and modals are restyled once here, so every view changes together. The brand mark keeps its amber V, and status colours (good, watch,
    bad) keep their own hues because they carry meaning.
    ====================================================================================================================================== */
-html[data-theme="light"] body {
-    --background: #f3f4f5; --surface: #ffffff; --surface-light: #f3f4f5; --border-color: #d3d3d3; --text-primary: #18181b; --text-secondary: #52525b;
-    --primary: var(--brand-teal); --app-accent: var(--brand-teal); --app-accent-text: #09090b; --app-ink: #a16207; --glass-edge: #d3d3d3;
-    --glass-shadow: 0 1px 1px rgba(31, 42, 49, 0.04), 0 8px 20px -10px rgba(31, 42, 49, 0.12); --glass-shadow-hover: 0 1px 1px rgba(31, 42, 49, 0.05), 0 14px 28px -12px rgba(31, 42, 49, 0.2);
-}
-html[data-theme="dark"] body {
-    --background: #09090b; --surface: #18181b; --surface-light: #27272a; --border-color: #3f3f46; --text-primary: #fafafa; --text-secondary: #e4e4e7;
-    --primary: var(--brand-teal); --app-accent: var(--brand-teal); --app-accent-text: #09090b; --app-ink: #facc15; --glass-edge: #3f3f46;
-}
+
+
 html[data-theme] body #app-container .sidebar__title-v { color: var(--brand-teal); }
 html[data-theme] #app-container a:not(.btn):not(.sub-nav-item):not(.nav-item), html[data-theme] #app-container .link-button { color: var(--app-ink); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--app-ink) 35%, transparent); text-underline-offset: 0.2em; }
 
@@ -6437,7 +6500,7 @@ html[data-theme] #app-container .monitor-card { flex: 0 0 auto; min-height: min-
 
 /* ---- Modules: related screens as one menu row with tabs ---- */
 html[data-theme] #app-container .sub-nav-list li.module-hidden { display: none !important; }
-html[data-theme] body #app-container .sidebar .sub-nav-item.module-active { background: var(--app-accent) !important; color: var(--app-accent-text) !important; border-radius: 0.5rem; font-weight: 600; }
+html[data-theme] body #app-container .sidebar .sub-nav-item.module-active { background: rgba(245, 158, 11, 0.14) !important; color: #fcd34d !important; border-radius: var(--ds-radius-control) !important; font-weight: 600; }
 .module-tabs[hidden] { display: none; }
 
 /* ---- Landing on a phone: a header that fits ----
@@ -7261,45 +7324,45 @@ html[data-theme] body {
     --lh-tight: 1.2; --lh-snug: 1.4; --lh-body: 1.6;
     --w-regular: 400; --w-medium: 500; --w-semibold: 600;
 
-    /* ---- clean neutral slate, ink and one hairline ---- */
-    --paper: #f4f4f5;
-    --paper-raised: #eef2f7;
-    --surface: #ffffff;
-    --surface-light: #e4e4e7;
-    --surface-sunken: #eef2f7;
-    --line: #d4d4d8;
-    --line-strong: #d4d4d8;
-    --ink: #18181b;
-    --ink-2: #52525b;
-    --ink-3: #71717a;
-    --background: var(--paper);
-    --border-color: var(--line);
-    --text-primary: var(--ink);
-    --text-secondary: var(--ink-2);
+    /* ---- colours: these names point at the tokens in section 1, so one switch reaches every screen ---- */
+    --paper: var(--ds-canvas);
+    --paper-raised: var(--ds-surface-2);
+    --surface: var(--ds-surface);
+    --surface-light: var(--ds-surface-2);
+    --surface-sunken: var(--ds-surface-2);
+    --line: var(--ds-line);
+    --line-strong: var(--ds-line-strong);
+    --ink: var(--ds-ink);
+    --ink-2: var(--ds-ink-2);
+    --ink-3: var(--ds-ink-3);
+    --background: var(--ds-canvas);
+    --border-color: var(--ds-line);
+    --text-primary: var(--ds-ink);
+    --text-secondary: var(--ds-ink-2);
 
-    /* ---- one interactive accent; gold is the brand mark only ---- */
-    --teal: #a16207;
-    --teal-deep: #854d0e;
-    --teal-wash: rgba(202, 138, 4, 0.09);
-    --gold: #8a5f1d;
-    --primary: var(--teal);
-    --primary-hover: var(--teal-deep);
-    --app-accent: var(--teal);
-    --app-accent-text: #09090b;
-    --app-ink: var(--teal-deep);
-    --focus: var(--teal);
-    --brand-teal: #a16207;
+    /* ---- one action colour: amber. Gold is the brand mark only. ---- */
+    --teal: var(--ds-brand);
+    --teal-deep: var(--ds-brand-strong);
+    --teal-wash: color-mix(in srgb, var(--ds-brand) 9%, transparent);
+    --gold: var(--ds-brand);
+    --primary: var(--ds-brand-strong);
+    --primary-hover: var(--ds-brand-hover);
+    --app-accent: var(--ds-brand-strong);
+    --app-accent-text: var(--ds-on-brand);
+    --app-ink: var(--ds-brand-strong);
+    --focus: var(--ds-focus);
+    --brand-teal: var(--ds-brand);
 
-    /* ---- semantic status, each with a soft tint (AA on its tint) ---- */
-    --ok: #1f6a3d;      --ok-soft: #e6f4ec;
-    --warn: #7a4b00;    --warn-soft: #fdf3e3;
-    --bad: #a32a2e;     --bad-soft: #fdeceb;
-    --info: #1e4e79;    --info-soft: #e8f0fa;
+    /* ---- semantic status, each tint from its own hue ---- */
+    --ok: var(--ds-ok);      --ok-soft: color-mix(in srgb, var(--ds-ok) 12%, transparent);
+    --warn: var(--ds-warn);  --warn-soft: color-mix(in srgb, var(--ds-warn) 12%, transparent);
+    --bad: var(--ds-bad);    --bad-soft: color-mix(in srgb, var(--ds-bad) 10%, transparent);
+    --info: #175cd3;         --info-soft: color-mix(in srgb, #175cd3 10%, transparent);
     --success: var(--ok);    --success-bg: var(--ok-soft);
-    --warning: #9a6100;      --warning-text: var(--warn); --warning-bg: var(--warn-soft);
+    --warning: var(--ds-warn); --warning-text: var(--warn); --warning-bg: var(--warn-soft);
     --danger: var(--bad);    --danger-bg: var(--bad-soft);
     --info-bg: var(--info-soft);
-    --neutral: #71717a;      --neutral-bg: #eef2f7;
+    --neutral: var(--ds-ink-3); --neutral-bg: var(--ds-surface-2);
     --app-ok: var(--ok);     --app-ok-bg: var(--ok-soft);
     --app-bad: var(--bad);   --app-bad-bg: var(--bad-soft);
     --app-warn: var(--warn); --app-warn-bg: var(--warn-soft);
@@ -7323,35 +7386,7 @@ html[data-theme] body {
 /* Dark is its own theme, not an inverted copy: deep slate-navy paper,
    raised surfaces that get lighter with elevation, softened teal and
    gold, and status inks that stay readable on their dark tints. */
-html[data-theme="dark"] body {
-    --paper: #09090b;
-    --paper-raised: #18181b;
-    --surface: #18181b;
-    --surface-light: #1c2233;
-    --surface-sunken: #11151f;
-    --line: #3f3f46;
-    --line-strong: #3b445c;
-    --ink: #e4e4e7;
-    --ink-2: #d4d4d8;
-    --ink-3: #a1a1aa;
-    --teal: #63d6c7;
-    --teal-deep: #8fe5d9;
-    --teal-wash: rgba(250, 204, 21, 0.12);
-    --gold: #e5b15c;
-    --app-accent-text: #06231f;
-    --app-ink: var(--teal-deep);
-    --focus: #7fe3d5;
-    --brand-teal: #63d6c7;
-    --ok: #86dba6;   --ok-soft: #14261b;
-    --warn: #ebc06a; --warn-soft: #2b2110;
-    --bad: #ffa09a;  --bad-soft: #2e1a1c;
-    --info: #96c7f2; --info-soft: #16222f;
-    --warning: #ebc06a; --warning-text: #f0c878;
-    --neutral: #a1a1aa; --neutral-bg: #1c2233;
-    --elev-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.5);
-    --elev-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 12px -4px rgba(0, 0, 0, 0.55);
-    --elev-3: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
-}
+
 /* A calm canvas: no glow, no ambient gradients behind the data. */
 html[data-theme] body, html[data-theme] body.dark {
     background-image: none !important;
@@ -8668,51 +8703,12 @@ html[data-theme="dark"] body #landing-page #plans::before {
    themes with a yellow active bar. Landing sections keep their pictures;
    the wash tokens above now carry the new colours.
    ========================================================================== */
-html[data-theme] body {
-    --app-accent: #eab308;
-    --app-accent-text: #09090b;
-    --app-ink: #a16207;
-    --primary: #a16207;
-    --primary-hover: #854d0e;
-    --teal: #a16207;
-    --lp-teal: #a16207;
-    --lp-accent: #eab308;
-    --lp-accent-text: #09090b;
-    --lp-ink: #a16207;
-    --glass-shadow: 3px 3px 0 rgba(24, 24, 27, 0.9);
-    --glass-shadow-hover: 5px 5px 0 rgba(24, 24, 27, 0.9);
-}
-html[data-theme="dark"] body {
-    --app-accent: #facc15;
-    --app-ink: #facc15;
-    --primary: #facc15;
-    --teal: #facc15;
-    --lp-teal: #facc15;
-    --lp-accent: #facc15;
-    --lp-ink: #facc15;
-    --glass-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
-    --glass-shadow-hover: 5px 5px 0 rgba(0, 0, 0, 0.85);
-}
-html[data-theme] body :is(.btn-primary, .btn--primary) {
-    background: var(--app-accent) !important;
-    border-color: #09090b !important;
-    color: var(--app-accent-text) !important;
-    font-weight: 700;
-}
-html[data-theme] body :is(.btn-primary, .btn--primary):not(:disabled):hover {
-    background: var(--lp-teal) !important;
-    color: var(--app-accent-text) !important;
-}
 html[data-theme] body :is(a, button, summary, input, select, textarea):focus-visible {
-    outline: 3px solid var(--app-accent) !important;
+    outline: 2px solid var(--ds-focus) !important;
     outline-offset: 2px;
 }
 /* Squarer cards with a hard edge; the lead numbers keep their yellow top. */
-html[data-theme] body #app-container :is(.card, .today-card, .kpi, .client-card) {
-    border-radius: 4px !important;
-    border-width: 1.5px !important;
-}
-html[data-theme] body #app-container .kpi--lead { border-top: 4px solid var(--app-accent) !important; }
+html[data-theme] body #app-container .kpi--lead { border-top: 3px solid var(--ds-brand) !important; }
 html[data-theme] body #app-container .view-header { border-bottom: 2px solid #09090b !important; }
 html[data-theme="dark"] body #app-container .view-header { border-bottom-color: var(--app-accent) !important; }
 /* Black side menu in both themes, yellow active mark. */
@@ -8767,33 +8763,9 @@ html[data-theme="dark"] body #landing-page .btn-primary:not(.cta-band .btn-prima
 }
 html[data-theme="dark"] body #landing-page .btn-primary:not(:disabled):hover { background: #fde047 !important; color: #09090b !important; }
 html[data-theme] body #landing-page .cta-band .btn-primary { background: #facc15 !important; color: #09090b !important; }
-html[data-theme] body #app-container .btn-primary,
-html[data-theme] body #app-container .btn--primary {
-    background: #eab308 !important;
-    border-color: #09090b !important;
-    color: #09090b !important;
-}
-html[data-theme="dark"] body #app-container .btn-primary,
-html[data-theme="dark"] body #app-container .btn--primary {
-    background: #facc15 !important;
-    border-color: #facc15 !important;
-    color: #09090b !important;
-}
 
 /* Black, yellow and grey: the light status strap ink and the last-layer accent tokens. */
 html[data-theme="light"] #app-container .dash-strap p { color: #18181b !important; }
-html[data-theme] body {
-    --brand-teal: #eab308;
-    --app-accent: #eab308;
-    --app-ink: #a16207;
-    --lp-teal: #a16207;
-}
-html[data-theme="dark"] body {
-    --brand-teal: #facc15;
-    --app-accent: #facc15;
-    --app-ink: #facc15;
-    --lp-teal: #facc15;
-}
 html[data-theme] body #landing-page .hero-headline .ai-highlight {
     color: #a16207 !important;
     -webkit-text-fill-color: #a16207 !important;
@@ -8963,10 +8935,6 @@ html[data-theme] body #app-container .view-header :is(h1, h2) + :is(p, .text-sec
 }
 
 /* Cards: the same radius, padding and a quiet edge everywhere */
-html[data-theme] body #app-container :is(.card, .today-card, .client-card, .insight-card) {
-    border-radius: 14px !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-}
 html[data-theme] body #app-container :is(.card-body, .card__body) { padding: 1.25rem; }
 html[data-theme] body #app-container :is(.card, .today-card) :is(h3, h4):first-child { margin-top: 0; }
 html[data-theme] body #app-container .view > :is(.card, details.card) + :is(.card, details.card) { margin-top: var(--stack); }
@@ -9001,56 +8969,418 @@ html[data-theme] body #app-container .view :is(label, .label) { font-weight: 600
 html[data-theme] body #app-container details.card > summary + .card-body { padding-top: 0.25rem; }
 
 /* ==========================================================================
-   APP CANVAS: DEEP TECH BACKGROUND. The cream is gone. The canvas is a deep
-   navy-teal with a fine grid, drifting dots and a slow aurora of teal and
-   indigo light. Positions are in percent and viewport units, so it fills
-   any screen. Cards stay light glass, so text inside them keeps its colour;
-   only text that sits straight on the canvas turns light. Nothing moves when
-   the person asks for less motion.
+   THE DESIGN SYSTEM, IN ONE PLACE.
+
+   Every rule below comes from the tokens in section 1: the same 4px spacing
+   rhythm, the same hairline edge and the same control height on every screen.
+   Surfaces are flat. There is one action colour (amber) and it is used for
+   actions and focus only. Figures are the loudest thing on a card; labels stay
+   quiet. Light and dark follow one switch, and a change in section 1 reaches
+   every screen.
    ========================================================================== */
-@keyframes techAurora {
-    0%   { background-position: 0 0, 0 0, 0 0, 0 0, 8% -6%, 94% 2%, 55% 112%, 0 0; }
-    50%  { background-position: 0 0, 0 0, 28px 28px, 28px 28px, 22% 4%, 80% 12%, 40% 100%, 0 0; }
-    100% { background-position: 0 0, 0 0, 56px 56px, 56px 56px, 12% -2%, 90% 6%, 62% 108%, 0 0; }
+
+/* --- Canvas and shell ---------------------------------------------------- */
+html[data-theme] body #app-container { background: var(--ds-canvas); color: var(--ds-ink); }
+html[data-theme] body #app-container .main-wrapper { background: var(--ds-canvas) !important; background-image: none !important; }
+html[data-theme] body #app-container :is(#main-content, .main-content) {
+    background: var(--ds-canvas) !important;
+    background-image: none !important;
+    padding: 1.5rem clamp(1rem, 1.6vw, 2rem) 3rem !important;
 }
-html[data-theme] body #app-container #main-content,
-html[data-theme] body #app-container .main-content {
-    background-color: #0a111d !important;
-    background-image:
-        linear-gradient(rgba(110, 231, 216, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(110, 231, 216, 0.06) 1px, transparent 1px),
-        radial-gradient(2px 2px at 28px 28px, rgba(110, 231, 216, 0.34) 50%, transparent 51%),
-        radial-gradient(2px 2px at 70px 70px, rgba(165, 180, 252, 0.28) 50%, transparent 51%),
-        radial-gradient(42vmax 30vmax at 50% 50%, rgba(20, 184, 166, 0.30), transparent 70%),
-        radial-gradient(38vmax 28vmax at 50% 50%, rgba(99, 102, 241, 0.26), transparent 70%),
-        radial-gradient(46vmax 26vmax at 50% 50%, rgba(13, 148, 136, 0.20), transparent 70%),
-        linear-gradient(160deg, #0a111d 0%, #0b1a2c 52%, #0a1e24 100%) !important;
-    background-size: 56px 56px, 56px 56px, 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
-    background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
-    background-attachment: scroll, scroll, scroll, scroll, local, local, local, local !important;
-    animation: techAurora 36s ease-in-out infinite alternate !important;
+html[data-theme] body #app-container .view { max-width: 96rem; }
+
+/* The top bar is a solid strip with one hairline under it: no blur, no shadow,
+   because the page under it already has a surface of its own. */
+html[data-theme] body #app-container .header {
+    min-height: 3.5rem;
+    padding: 0.625rem clamp(1rem, 1.6vw, 1.5rem);
+    background: var(--ds-surface) !important;
+    border-bottom: 1px solid var(--ds-line) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+}
+html[data-theme] body #app-container .header h1,
+html[data-theme] body #app-container .header h2 {
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    margin: 0 !important;
+    color: var(--ds-ink);
+}
+html[data-theme] body #app-container .header__actions { gap: 0.5rem; }
+
+/* The rail stays ink in both themes: it frames the page and gives the amber
+   accent something quiet to sit on. Solid, never glass. */
+html[data-theme] body #app-container .sidebar {
+    background: #0e1014 !important;
+    background-image: none !important;
+    border-right: 1px solid #1f2329 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    padding: 1rem 0.75rem !important;
+    color: #c3cad6;
+}
+html[data-theme] body #app-container .sidebar__header {
+    margin-bottom: 1rem !important;
+    padding-bottom: 1rem !important;
+    border-bottom: 1px solid #1f2329 !important;
+}
+html[data-theme] body #app-container .sidebar__tagline { color: #8a93a1 !important; }
+html[data-theme] body #app-container .sidebar__search {
+    background: #161a20 !important;
+    border: 1px solid #262b33 !important;
+    border-radius: var(--ds-radius-control) !important;
+    color: #a9b1bd !important;
+}
+html[data-theme] body #app-container .sidebar__search:hover { border-color: #3a4250 !important; color: #f2f4f7 !important; }
+
+/* One row a screen: 38px high, 6px radius, a quiet wash on hover, an amber
+   bar and amber text on the screen you are on. */
+html[data-theme] body #app-container .nav-pillar > .nav-item {
+    min-height: 2.375rem !important;
+    padding: 0.5rem 0.625rem !important;
+    border-radius: var(--ds-radius-control) !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    color: #c3cad6 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html[data-theme] body #app-container .nav-pillar > .nav-item:hover { background: rgba(255, 255, 255, 0.06) !important; color: #ffffff !important; }
+html[data-theme] body #app-container .nav-pillar > .nav-item.active-parent {
+    background: var(--ds-brand-soft) !important;
+    color: var(--ds-brand-strong) !important;
+    box-shadow: inset 2px 0 0 var(--ds-brand) !important;
+}
+html[data-theme] body #app-container .nav-pillar > .nav-item.active-parent .nav-item__content > svg { color: var(--ds-brand-strong) !important; }
+html[data-theme] body #app-container .nav-item__arrow { color: #6b7280 !important; }
+html[data-theme] body #app-container .sub-nav-list {
+    margin-left: 0.75rem !important;
+    padding-left: 0.5rem !important;
+    border-left: 1px solid #262b33 !important;
+}
+html[data-theme] body #app-container .sub-nav-item {
+    min-height: 2.125rem !important;
+    padding: 0.4375rem 0.625rem !important;
+    border-radius: var(--ds-radius-control) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    color: #98a2b3 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-left: 0 !important;
+}
+html[data-theme] body #app-container .sub-nav-item:hover { color: #f2f4f7 !important; background: rgba(255, 255, 255, 0.06) !important; }
+html[data-theme] body #app-container .sidebar .sub-nav-item.active {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #fcd34d !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    border-left: 0 !important;
+}
+html[data-theme] body #app-container .sidebar .sub-nav-item.active::before { display: none !important; }
+html[data-theme] body #app-container .nav-group {
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+    color: #6b7280 !important;
+    margin: 1rem 0.5rem 0.375rem !important;
+}
+
+/* --- Cards -------------------------------------------------------------- */
+html[data-theme] body #app-container :is(.card, .today-card, .client-card, .insight-card, .stat) {
+    background: var(--ds-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--ds-line) !important;
+    border-radius: var(--ds-radius-card) !important;
+    box-shadow: var(--ds-shadow-xs) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+html[data-theme] body #app-container :is(.card, .today-card, .client-card, .insight-card):hover {
+    transform: none !important;
+    box-shadow: var(--ds-shadow-sm) !important;
+}
+html[data-theme] body #app-container :is(.card, .today-card) :is(h3, h4):first-child { margin-top: 0; }
+html[data-theme] body #app-container :is(.card__header, .card-header) {
+    padding: 0.875rem 1.25rem !important;
+    border-bottom: 1px solid var(--ds-line) !important;
+    background: transparent !important;
+    color: var(--ds-ink) !important;
+    gap: 0.125rem;
+}
+html[data-theme] body #app-container :is(.card__header h3, .card-header h3) { font-size: 0.9375rem !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--ds-ink) !important; }
+html[data-theme] body #app-container :is(.card__body, .card-body) { padding: 1.25rem !important; }
+html[data-theme] body #app-container :is(.card__footer, .card-footer) { padding: 0.875rem 1.25rem; background: var(--ds-canvas); border-top: 1px solid var(--ds-line); }
+html[data-theme] body #app-container .view > :is(.card, details.card) + :is(.card, details.card) { margin-top: 1rem; }
+
+/* The four KPI tiles are flat like every other card: no glass wash over the canvas. */
+html[data-theme] body #app-container .kpi--alive {
+    background: var(--ds-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--ds-line) !important;
+    border-radius: var(--ds-radius-card) !important;
+    box-shadow: var(--ds-shadow-xs) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* --- Buttons ------------------------------------------------------------
+   One height, one radius, one weight. Primary is amber with white text; the
+   outline button is a hairline on the card; ghost is text only. Nothing lifts
+   on hover: the colour changes, quietly. */
+html[data-theme] body #app-container .btn {
+    min-height: var(--ds-control-h);
+    height: auto;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--ds-radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    line-height: 1.2;
+    box-shadow: none;
+    transform: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+html[data-theme] body #app-container .btn:hover,
+html[data-theme] body #app-container .btn:active { transform: none; }
+html[data-theme] body #app-container :is(.btn-primary, .btn--primary) {
+    background: var(--ds-brand-strong) !important;
+    border: 1px solid var(--ds-brand-strong) !important;
+    color: #ffffff !important;
+    box-shadow: var(--ds-shadow-xs);
+}
+html[data-theme] body #app-container :is(.btn-primary, .btn--primary):hover {
+    background: var(--ds-brand-hover) !important;
+    border-color: var(--ds-brand-hover) !important;
+    box-shadow: var(--ds-shadow-sm);
+}
+html[data-theme="dark"] body #app-container :is(.btn-primary, .btn--primary) { color: #0b0d10 !important; }
+html[data-theme] body #app-container :is(.btn-outline, .btn--secondary) {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line-strong);
+    color: var(--ds-ink);
+    box-shadow: none;
+}
+html[data-theme] body #app-container :is(.btn-outline, .btn--secondary):hover {
+    background: var(--ds-surface-2);
+    border-color: var(--ds-ink-3);
+    color: var(--ds-ink);
+}
+html[data-theme] body #app-container :is(.btn-ghost, .btn--icon) {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ds-ink-2);
+    box-shadow: none;
+}
+html[data-theme] body #app-container :is(.btn-ghost, .btn--icon):hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+html[data-theme] body #app-container .btn:disabled { opacity: 0.55; box-shadow: none; }
+html[data-theme] body #app-container .btn-sm { min-height: 2rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+html[data-theme] body #app-container .btn-lg { min-height: 2.75rem; padding: 0.6875rem 1.25rem; font-size: 0.9375rem; }
+html[data-theme] body #app-container .btn-square { padding: 0.4375rem; aspect-ratio: 1; }
+
+/* --- Fields ------------------------------------------------------------ */
+html[data-theme] body #app-container :is(input.form-input, select.form-select, textarea.form-textarea, .form-input, .form-select, .form-textarea, .input, .select, .textarea, .input-bordered) {
+    min-height: var(--ds-control-h);
+    padding: 0.5rem 0.6875rem;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line-strong);
+    border-radius: var(--ds-radius-control);
+    color: var(--ds-ink);
+    font-size: 0.875rem;
+    box-shadow: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+html[data-theme] body #app-container textarea:is(.form-textarea, .textarea) { min-height: 6rem; padding: 0.625rem 0.75rem; }
+html[data-theme] body #app-container :is(.form-input, .form-select, .form-textarea, .input, .select, .textarea, .input-bordered):focus,
+html[data-theme] body #app-container :is(.form-input, .form-select, .form-textarea, .input, .select, .textarea, .input-bordered):focus-visible {
+    outline: none;
+    border-color: var(--ds-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-focus) 20%, transparent);
+}
+html[data-theme] body #app-container :is(.form-input, .form-textarea)::placeholder { color: var(--ds-ink-3); }
+html[data-theme] body #app-container .form-group label,
+html[data-theme] body #app-container .view :is(label, .label) { font-size: 0.8125rem; font-weight: 600; color: var(--ds-ink-2); }
+
+/* One focus ring for every control and link, so a keyboard user always sees
+   where they are. It is amber, 2px, and never moves the layout. */
+html[data-theme] body #app-container :is(.btn, .nav-item, .sub-nav-item, a, summary, [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid var(--ds-focus);
+    outline-offset: 2px;
+    border-radius: var(--ds-radius-control);
+}
+
+/* --- Tables ------------------------------------------------------------ */
+html[data-theme] body #app-container .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+html[data-theme] body #app-container .table thead th {
+    padding: 0.5rem 0.75rem !important;
+    background: var(--ds-canvas);
+    border-bottom: 1px solid var(--ds-line);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ds-ink-3);
+    text-align: left;
+    white-space: nowrap;
+}
+html[data-theme] body #app-container .table td {
+    padding: 0.55rem 0.75rem !important;
+    border-bottom: 1px solid var(--ds-line);
+    color: var(--ds-ink);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}
+html[data-theme] body #app-container .table tbody tr:hover td { background: var(--ds-surface-2); }
+
+/* --- Figures, labels and chips ----------------------------------------- */
+html[data-theme] body #app-container .kpi__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--ds-ink-3);
+    line-height: 1.35;
+    min-height: 0;
+}
+html[data-theme] body #app-container :is(.kpi__value, .stat__value) {
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-ink);
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+html[data-theme] body #app-container :is(.kpi__sub, .card-sub) { font-size: 0.8125rem; line-height: 1.4; color: var(--ds-ink-3); }
+/* Category chips: two calm tones instead of five bright ones. */
+html[data-theme] body #app-container .topic,
+html[data-theme] body #app-container .topic:nth-child(n) {
+    background: var(--ds-surface-2) !important;
+    border: 1px solid var(--ds-line) !important;
+    color: var(--ds-ink-2) !important;
+    border-radius: 999px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    padding: 0.1875rem 0.5rem !important;
+}
+html[data-theme] body #app-container .topic:hover { transform: none !important; box-shadow: none !important; border-color: var(--ds-line-strong) !important; }
+html[data-theme] body #app-container .topic.topic--pos {
+    background: color-mix(in srgb, var(--ds-ok) 10%, transparent) !important;
+    border-color: color-mix(in srgb, var(--ds-ok) 26%, transparent) !important;
+    color: var(--ds-ok) !important;
+}
+html[data-theme] body #app-container .topic.topic--neg {
+    background: color-mix(in srgb, var(--ds-bad) 10%, transparent) !important;
+    border-color: color-mix(in srgb, var(--ds-bad) 26%, transparent) !important;
+    color: var(--ds-bad) !important;
+}
+
+/* Epistemic badges: verified, AI estimate, unverified. Small, squared, always
+   with their mark. */
+html[data-theme] body #app-container .ep-badge {
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.0625rem 0.375rem;
+    border: 1px solid currentColor;
+    background: transparent;
+}
+
+/* --- Menus, dialogs, toasts -------------------------------------------- */
+html[data-theme] body :is(.modal, .dropdown-content, .client-switcher__dropdown, .user-menu__panel) {
+    background: var(--ds-surface) !important;
+    border: 1px solid var(--ds-line) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--ds-shadow-md) !important;
+}
+html[data-theme] body .modal__header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--ds-line); }
+html[data-theme] body .modal__header h3 { font-size: 1rem; font-weight: 600; }
+html[data-theme] body .modal__body { padding: 1.25rem; }
+html[data-theme] body .modal__footer { padding: 0.875rem 1.25rem; background: var(--ds-canvas); border-top: 1px solid var(--ds-line); }
+html[data-theme] body .modal-overlay { background: rgba(16, 24, 40, 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+html[data-theme] body .toast {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-left: 3px solid var(--ds-brand);
+    border-radius: 8px;
+    box-shadow: var(--ds-shadow-md);
+    font-size: 0.875rem;
+}
+html[data-theme] body .toast--error { border-left-color: var(--ds-bad); }
+html[data-theme] body .toast--success { border-left-color: var(--ds-ok); }
+html[data-theme] body .client-switcher__display {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-control);
+    min-height: 2.25rem;
+}
+html[data-theme] body .client-switcher__display:hover { background: var(--ds-surface-2); }
+html[data-theme] body .client-switcher__item.active,
+html[data-theme] body .client-switcher__item.active:hover { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+
+/* --- Page heads and empty states --------------------------------------- */
+html[data-theme] body #app-container .view-header { padding-bottom: 0.75rem !important; margin-bottom: 1.25rem !important; border-bottom: 1px solid var(--ds-line) !important; }
+html[data-theme] body #app-container .view-header :is(h1, h2) { font-size: clamp(1.25rem, 1rem + 0.7vw, 1.5rem); font-weight: 650; letter-spacing: -0.015em; margin: 0 0 0.25rem; }
+html[data-theme] body #app-container .view-header :is(p, .text-secondary) { max-width: 72ch; font-size: 0.875rem; line-height: 1.5; color: var(--ds-ink-2); margin: 0; }
+html[data-theme] body #app-container :is(.empty-state, .state-box) {
+    background: var(--ds-surface);
+    border: 1px dashed var(--ds-line-strong);
+    border-radius: var(--ds-radius-card);
+    color: var(--ds-ink-2);
+}
+html[data-theme] body #app-container .text-secondary { color: var(--ds-ink-2); }
+
+/* Thin, quiet scrollbars: the page reads as one surface, not as a widget. */
+html[data-theme] body #app-container * { scrollbar-width: thin; scrollbar-color: var(--ds-line-strong) transparent; }
+html[data-theme] body #app-container ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme] body #app-container ::-webkit-scrollbar-thumb { background: var(--ds-line-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+html[data-theme] body #app-container ::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 768px) {
+    html[data-theme] body #app-container :is(#main-content, .main-content) { padding: 1rem 0.75rem 2.5rem !important; }
+    html[data-theme] body #app-container .header { padding: 0.5rem 0.75rem; }
+    html[data-theme] body #app-container :is(.card__body, .card-body) { padding: 1rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-    html[data-theme] body #app-container #main-content,
-    html[data-theme] body #app-container .main-content { animation: none !important; }
+    html[data-theme] body #app-container :is(.card, .btn, .nav-item, .sub-nav-item, .form-input, .form-select, .form-textarea, .input, .select, .textarea) { transition: none !important; }
 }
-/* Text that sits straight on the canvas turns light through the variables below */
-html[data-theme] body #app-container :is(#main-content, .main-content) .view-header { border-bottom-color: rgba(148, 163, 184, 0.25) !important; }
 
-/* Light theme: anything that sits straight on the dark canvas reads light. Surfaces on top of it (cards, boxes, fields, tables, dialogs) keep dark text. Buttons and badges keep their own colours. */
+/* ==========================================================================
+   APP CANVAS: FLAT ENTERPRISE CANVAS. The animated deep tech background
+   (the old APP CANVAS: DEEP TECH BACKGROUND) is gone. A moving grid and a
+   glowing aurora read as a demo, not as a tool a comms team keeps open all
+   day. The canvas is now one quiet grey in light and one near-black in dark;
+   cards, tables and figures carry the page. Nothing moves.
+   ========================================================================== */
+html[data-theme] body #app-container #main-content,
+html[data-theme] body #app-container .main-content {
+    background-color: var(--ds-canvas) !important;
+    background-image: none !important;
+    animation: none !important;
+}
+html[data-theme] body #app-container :is(#main-content, .main-content) .view-header { border-bottom-color: var(--ds-line) !important; }
+
+/* The canvas is light in light mode, so text that sits on it is ink. Surfaces on top of it (cards, fields, tables,
+   dialogs) keep their own ink, and buttons and badges keep their own colours. */
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) {
-    --text-primary: #f1f5f9;
-    --text-secondary: #b7c6da;
+    --text-primary: #101828;
+    --text-secondary: #475467;
     color: var(--text-primary);
 }
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) .text-secondary { color: var(--text-secondary); }
-html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(.card, .today-card, .kpi, .client-card, .feature-card, .trust-card, .empty-state, .insight-card, .compliance-card, .plan-stage-card, .stakeholder-node, .propagation-node, .signal-mention-card, .dash-live, .dash-strap, .glass-card, .state-box, .toggle-group, .segmented, .segment-tabs, .error-boundary-fallback, .gfb__chip, .feed-filters, .feed-inspector, table, dialog, .modal, [role="dialog"], [role="listbox"], [role="menu"], .toast, details[open] > :not(summary)) {
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    color: var(--text-primary);
-}
-html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #0f172a; --text-secondary: #475569; color: #0f172a; }
-html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #5eead4; }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #101828; --text-secondary: #475467; color: #101828; }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #92400e; }
 
 /* ==========================================================================
    LAYOUTS ROUND 2: TODAY. The Today head is .today-head, not .view-header,
@@ -9137,7 +9467,7 @@ html[data-theme] body #app-container #marketing-performance-view .mk-kpis {
     gap: 1rem;
     margin: 0 0 1rem;
 }
-html[data-theme] body #app-container #marketing-performance-view .mk-kpi { border-radius: 14px; padding: 1.25rem; min-width: 0; }
+html[data-theme] body #app-container #marketing-performance-view .mk-kpi { border-radius: var(--ds-radius-card); padding: 1.25rem; min-width: 0; }
 html[data-theme] body #app-container #marketing-performance-view .mk-kpi-sub { max-width: 68ch; }
 html[data-theme] body #app-container #marketing-performance-view h3 { font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
 html[data-theme] body #app-container #marketing-performance-view .mk-spark { height: 5rem; }
@@ -9183,15 +9513,15 @@ html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-
 
 /* The glass: a see-through black, blurred behind, with a bright hairline top edge and one quiet shadow. */
 html[data-theme] body #app-container .sidebar {
-    background: linear-gradient(180deg, rgba(24, 24, 27, 0.82), rgba(9, 9, 11, 0.72)) !important;
+    background: #0e1014 !important;
     border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 14px 0 36px -28px rgba(0, 0, 0, 0.9) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-    backdrop-filter: blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     html[data-theme] body #app-container .sidebar {
-        background: linear-gradient(180deg, #18181b, #0b0b0d) !important;
+        background: #0e1014 !important;
     }
 }
 /* The open section's icon stays warm on the black glass, in the rail too (the light-theme rule made it near-black on black). */
@@ -9201,7 +9531,7 @@ html[data-theme] body #app-container .sidebar .nav-pillar > .nav-item.active-par
 @media (max-width: 768px) {
     /* The drawer is the same glass over a busier page: denser, with a stronger shadow, so the words stay easy to read. */
     html[data-theme] body #app-container .sidebar {
-        background: linear-gradient(180deg, rgba(24, 24, 27, 0.96), rgba(9, 9, 11, 0.93)) !important;
+        background: #0e1014 !important;
         border-right-color: rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
     }
