@@ -7909,6 +7909,53 @@ body:not(.dark) .lp-hero-wrap {
   background-image: linear-gradient(to bottom, rgba(248, 250, 252, 0.82), rgba(248, 250, 252, 0.92)),
                     url('/landing-bg.webp');
 }
+
+/* Attach a video to a clip that kept only its sound */
+.au-attach { margin-top: .75rem; padding: .75rem; border: 1px dashed var(--border-color); border-radius: 10px; }
+.au-attach > label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.au-attach__row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.au-attach__row .input { flex: 1 1 14rem; min-width: 0; }
+
+/* Loader: a spinning gasing (the Malaysian top) in place of the plain ring. One colour, so it follows the text colour inside buttons. */
+.spinner, .spinner-large {
+    display: inline-block; flex: none; border: 0; border-radius: 0;
+    width: 1.15em; height: 1.15em; min-width: 16px; min-height: 16px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M22 2h4v7h-4z%22/%3E%3Cpath d=%22M10 20Q10 11 24 10Q38 11 38 20Z%22/%3E%3Cpath d=%22M9 23H39L37 29H11Z%22/%3E%3Cpath d=%22M12 32H36L26 45L24 47L22 45Z%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M22 2h4v7h-4z%22/%3E%3Cpath d=%22M10 20Q10 11 24 10Q38 11 38 20Z%22/%3E%3Cpath d=%22M9 23H39L37 29H11Z%22/%3E%3Cpath d=%22M12 32H36L26 45L24 47L22 45Z%22/%3E%3C/svg%3E") center / contain no-repeat;
+    transform-origin: 50% 92%;
+    animation: gasing-spin 0.9s ease-in-out infinite;
+}
+.spinner-large, .state-box > .spinner, .empty-state > .spinner, .gasing-skeleton .spinner { width: 44px; height: 44px; color: var(--lp-teal, #0f766e); }
+@keyframes gasing-spin {
+    0%   { transform: rotate(-7deg) scaleX(1); }
+    25%  { transform: rotate(0deg) scaleX(0.28); }
+    50%  { transform: rotate(7deg) scaleX(1); }
+    75%  { transform: rotate(0deg) scaleX(0.28); }
+    100% { transform: rotate(-7deg) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .spinner, .spinner-large { animation: gasing-rest 1.6s ease-in-out infinite; }
+    @keyframes gasing-rest { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+}
+/* A loading skeleton with the gasing above the shapes of what is coming */
+.gasing-skeleton { display: grid; gap: .75rem; justify-items: center; }
+.gasing-skeleton__label { margin: 0; color: var(--text-secondary); font-size: .9rem; }
+.gasing-skeleton .skeleton { justify-self: stretch; }
+
+/* Landing hero: one centred column. The copy is centred, the product picture sits below it, also centred. */
+html[data-theme] body #landing-page .lp-revamp-wrap .lp-hero {
+    grid-template-columns: minmax(0, 1fr) !important; justify-items: center; text-align: center !important;
+    max-width: 64rem !important; gap: 2.5rem;
+}
+html[data-theme] body #landing-page .lp-revamp-copy { align-items: center !important; text-align: center !important; margin-inline: auto; }
+html[data-theme] body #landing-page .lp-revamp-copy .hero-headline,
+html[data-theme] body #landing-page .lp-revamp-copy .hero-subheadline,
+html[data-theme] body #landing-page .lp-revamp-copy .lang-toggle { margin-left: auto !important; margin-right: auto !important; text-align: center !important; }
+html[data-theme] body #landing-page .lp-revamp-copy .hero-cta { justify-content: center !important; }
+html[data-theme] body #landing-page .lp-revamp-panel { width: 100%; max-width: 56rem; margin-inline: auto; }
+html[data-theme] body #landing-page .lp-note { text-align: left; }
+
 /* 360px review: bright dark teal needs dark text, never white (white on #63d6c7 is 1.75:1). */
 html[data-theme] body #app-container .btn-primary { color: var(--app-accent-text); }
 html[data-theme] body #app-container .btn-primary:not(:disabled):hover { color: var(--app-accent-text); }
