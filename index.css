@@ -9210,3 +9210,54 @@ html[data-theme] body #app-container .sidebar .nav-pillar > .nav-item.active-par
     html[data-theme] body #app-container,
     html[data-theme] body #app-container .sidebar { transition: none; }
 }
+
+/* ==========================================================================
+   SIDEBAR: LOGO AND CAPTION.
+   The mark is a picture on a white ground, so it sits in a small white
+   badge with rounded corners and air around it, never as a bare white box
+   on the black glass. The caption stays on one line. The fold chevron
+   floats at the top right corner, so it no longer squeezes the logo or
+   the words. Text is unchanged.
+   ========================================================================== */
+html[data-theme] body #app-container .sidebar__header {
+    position: relative;
+    align-items: flex-start;
+    padding-right: 0.75rem !important;
+}
+html[data-theme] body:not(.sidebar-collapsed) #app-container .sidebar__logo-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.5rem;
+    background: #ffffff;
+    border-radius: 0.7rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+}
+html[data-theme] body #app-container .sidebar__logo {
+    height: 48px !important;
+    width: auto !important;
+    max-width: 100%;
+    display: block;
+}
+html[data-theme] body #app-container .sidebar__title-container { width: 100%; }
+html[data-theme] body #app-container .sidebar__tagline {
+    white-space: nowrap;
+    margin-top: 0.55rem !important;
+    /* Never smaller than 11px, so the caption stays readable where the page sets a smaller base size. */
+    font-size: max(11px, 0.72rem) !important;
+    letter-spacing: 0.07em !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-theme] body:not(.sidebar-collapsed) #app-container .sidebar__collapse {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+}
+/* Folded: a white badge holds the mark with a little air around it, instead of the picture's own hard white box. */
+body.sidebar-collapsed #app-container .sidebar__header::before {
+    background: #ffffff url('/logo.png?v=1') center / 78% no-repeat !important;
+    box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.9);
+}
+

@@ -26,6 +26,14 @@ test('it is responsive: 16rem, 13.5rem on a small desktop, a 4rem rail folded, a
     assert.match(block, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.sidebar \{ transition: none; \}/);
 });
 
+test('the logo sits in a white badge and the caption stays on one line', () => {
+    assert.match(block, /body:not\(\.sidebar-collapsed\) #app-container \.sidebar__logo-wrapper \{[^}]*background: #ffffff;/);
+    assert.match(block, /#app-container \.sidebar__logo \{[^}]*height: 48px !important;/);
+    assert.match(block, /#app-container \.sidebar__tagline \{[^}]*white-space: nowrap;/);
+    assert.match(block, /#app-container \.sidebar__collapse \{[^}]*position: absolute;/);
+    assert.match(block, /sidebar-collapsed #app-container \.sidebar__header::before \{\s*background: #ffffff url\('\/logo\.png\?v=1'\) center \/ 78% no-repeat !important;/);
+});
+
 test('folded to the rail, every section icon keeps its name as a tooltip', () => {
     assert.match(app, /if \(label\) \{ item\.setAttribute\('aria-label', label\); item\.title = label; \}/);
 });
