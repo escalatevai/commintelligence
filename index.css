@@ -8649,3 +8649,27 @@ html[data-theme="light"] body #app-container :is(#main-content, .main-content) :
 }
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #0f172a; --text-secondary: #475569; color: #0f172a; }
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #5eead4; }
+
+/* Light theme: the side menu, top bar and footer match the dark canvas, so no cream is left in the shell. Their text and edges use the dark palette. */
+html[data-theme="light"] body #app-container :is(.sidebar, .main-wrapper > .header, .app-footer) {
+    --background: #0a111d; --surface: #111c2d; --surface-light: #1a2740; --border-color: rgba(148, 163, 184, 0.22);
+    --text-primary: #f1f5f9; --text-secondary: #a9b8cc;
+    color: var(--text-primary);
+    border-color: var(--border-color) !important;
+}
+html[data-theme="light"] body #app-container .sidebar { background: linear-gradient(180deg, #0b1424 0%, #0a1a24 100%) !important; }
+html[data-theme="light"] body #app-container .main-wrapper > .header { background: rgba(10, 17, 29, 0.88) !important; backdrop-filter: blur(10px); }
+html[data-theme="light"] body #app-container .app-footer { background: rgba(10, 17, 29, 0.92) !important; }
+html[data-theme="light"] body #app-container .app-footer :is(a, .link-button) { color: #5eead4; }
+html[data-theme="light"] body #app-container .sidebar :is(.btn, button, input):not(.sub-nav-item) { color: var(--text-primary); }
+html[data-theme="light"] body #app-container .sidebar .sidebar__search { background: rgba(255, 255, 255, 0.07) !important; border-color: rgba(148, 163, 184, 0.28) !important; color: #cbd5e1 !important; }
+html[data-theme="light"] body #app-container .sidebar .sidebar__search * { color: inherit !important; }
+html[data-theme="light"] body #app-container .sidebar .sidebar__account { background: rgba(255, 255, 255, 0.06) !important; border-color: rgba(148, 163, 184, 0.22) !important; }
+html[data-theme="light"] body #app-container .sidebar .sidebar__account :is(strong, span, button) { color: #e2e8f0 !important; }
+html[data-theme="light"] body #app-container .sidebar :is(.nav-item__text, .nav-group, summary.nav-more__summary) { color: #cbd5e1 !important; }
+html[data-theme="light"] body #app-container .sidebar .nav-item--active .nav-item__text,
+html[data-theme="light"] body #app-container .sidebar .sub-nav-item.active { color: #fff !important; }
+html[data-theme="light"] body #app-container .main-wrapper > .header :is(.palette-button, .btn-outline) { background: rgba(255, 255, 255, 0.07) !important; border-color: rgba(148, 163, 184, 0.3) !important; color: #e2e8f0 !important; }
+html[data-theme="light"] body #app-container .main-wrapper > .header :is(h1, h2, .header__title, #page-title) { color: #f1f5f9 !important; }
+html[data-theme="light"] body #app-container .main-wrapper > .header .nav-toggle { color: #e2e8f0 !important; }
+html[data-theme="light"] body #app-container .sidebar :is(.nav-item__icon, .nav-item svg, .nav-group svg) { color: #cbd5e1 !important; }
