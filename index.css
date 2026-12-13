@@ -9123,3 +9123,27 @@ html[data-theme] body #app-container #marketing-calendar-view .text-secondary { 
     html[data-theme] body #app-container #marketing-calendar-view .mk-chip { flex: 1 1 10rem; white-space: normal; overflow: visible; text-overflow: clip; min-height: 2.75rem; }
     html[data-theme] body #app-container #marketing-calendar-view .mk-picker { max-width: none; }
 }
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: CAMPAIGN PERFORMANCE. The campaign picker keeps one
+   readable width, the four numbers sit one rem apart with the shared
+   card radius, section headings get one rhythm, and bars stay inside
+   the screen on a phone. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #marketing-performance-view > .form-control { max-width: 28rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-performance-view .view-header .btn-primary { margin-left: auto; flex: none; }
+html[data-theme] body #app-container #marketing-performance-view .mk-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 0 0 1rem;
+}
+html[data-theme] body #app-container #marketing-performance-view .mk-kpi { border-radius: 14px; padding: 1.25rem; min-width: 0; }
+html[data-theme] body #app-container #marketing-performance-view .mk-kpi-sub { max-width: 68ch; }
+html[data-theme] body #app-container #marketing-performance-view h3 { font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
+html[data-theme] body #app-container #marketing-performance-view .mk-spark { height: 5rem; }
+html[data-theme] body #app-container #marketing-performance-view .mk-mix-strip { max-width: 42rem; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #marketing-performance-view .mk-kpi { padding: 1rem; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-bar-row { grid-template-columns: minmax(5.5rem, 1fr) 1fr auto; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-kpis { grid-template-columns: 1fr; }
+}
