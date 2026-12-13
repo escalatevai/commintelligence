@@ -212,7 +212,7 @@ test('the dashboard status strap is light and still: the state, its sentence and
     assert.ok(!comp.includes('dash-ticker') && !comp.includes('TickerItem') && !comp.includes('p.ticker'), 'nothing slides on the dashboard');
     assert.ok(!css.includes('dash-ticker'), 'and its CSS is gone');
     assert.match(strip, /<p role="status" className="m-0 min-w-0 flex-1 truncate text-sm text-slate-800 app-dark:text-white"/, 'the sentence is plain, readable text');
-    assert.match(css, /data-theme="light"\] #app-container \.dash-strap p \{ color: #1e293b; \}/, 'dark ink on the light strap, against the older stylesheet');
+    assert.match(css, /data-theme="light"\] #app-container \.dash-strap p \{ color: #18181b !important; \}/, 'dark ink on the light strap, against the older stylesheet');
     assert.match(css, /data-theme="dark"\] #app-container \.dash-strap p \{ color: #ffffff; \}/, 'white on the dark one');
     assert.match(comp, /watch: \{ accent: 'bg-red-600 text-red-600[^}]*dash-pulse--urgent' \}/, 'red, hardest beat, when something needs looking at');
     assert.match(comp, /collecting: \{ accent: 'bg-amber-500[^}]*dash-pulse--soon' \}/, 'amber and quicker while there is too little to judge');
@@ -235,7 +235,7 @@ test('headlines carry the clock time as well as how long ago, with the full stam
 test('the Barcelona Principles section is the loud one on the landing page, and beats the panel default', () => {
     const css = fs.readFileSync(new URL('../index.css', import.meta.url), 'utf8');
     // an earlier rule paints every landing panel; these carry `body` so they win on specificity rather than on !important alone
-    assert.match(css, /html\[data-theme\] body #landing-page #measurement \{[^}]*linear-gradient\(160deg, #0f172a/);
+    assert.match(css, /html\[data-theme\] body #landing-page #measurement \{[^}]*linear-gradient\(160deg, #09090b/);
     assert.match(css, /#measurement \.features-headline \{[^}]*clamp\(2\.4rem, 5vw, 3\.9rem\)/);
     assert.match(css, /#measurement \.pr--ave \{ grid-column: 1 \/ -1; order: 9;/, 'the AVE promise spans the row');
 });

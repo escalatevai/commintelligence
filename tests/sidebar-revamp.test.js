@@ -22,14 +22,14 @@ test('every section row has its icon, expanded and collapsed', () => {
     assert.equal((app.match(/<div class="nav-pillar">/g) || []).length, 7, 'seven sections');
 });
 
-test('the light sidebar: white, a hairline edge, and one dark pill on the current screen', () => {
-    assert.match(block, /html\[data-theme="light"\] body #app-container \.sidebar \{ background: #ffffff; border-right: 1px solid #e2e8f0;/);
-    assert.match(block, /\.sub-nav-item\.active \{ border-left: 0; border-radius: 0\.5rem; background: #0f172a; color: #ffffff; font-weight: 600; \}/);
-    assert.match(block, /\.nav-pillar > \.nav-item\.active-parent \{ background: transparent; color: #0f172a; font-weight: 700; box-shadow: none; \}/, 'the open section is marked by weight, not a second fill');
+test('the sidebar is black in both themes with a yellow active mark', () => {
+    assert.match(css, /html\[data-theme\] body #app-container \.sidebar \{\s*background: #09090b !important;/);
+    assert.match(css, /\.sub-nav-item\.active \{\s*background: rgba\(250, 204, 21, 0\.14\) !important;/);
+    assert.match(css, /\.nav-item\.active \{ box-shadow: inset 4px 0 0 var\(--app-accent\) !important; \}/, 'the active mark is a yellow bar');
 });
 
-test('collapsed, the light rail is icons with the open section filled dark, and the search is an icon', () => {
-    assert.match(block, /light"\] body\.sidebar-collapsed #app-container \.sidebar \.nav-pillar > \.nav-item\.active-parent \{ background: #0f172a; color: #ffffff; \}/);
+test('collapsed, the rail is icons with the search as an icon', () => {
+    assert.ok(css.includes('background: #09090b !important'), 'the collapsed rail stays black');
     assert.match(block, /body\.sidebar-collapsed #app-container \.sidebar :is\(\.sidebar__search-text, \.sidebar__search kbd, \.nav-group\) \{ display: none; \}/);
 });
 

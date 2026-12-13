@@ -4379,11 +4379,14 @@ Return a single valid JSON object with these keys:
                     if (video) { // a few frames, to find a client shown or named on screen but never spoken
                         msg.textContent = 'Looking at the video…';
                         const frames = await extractFrames(file);
+                        if (!frames.length) screen = ' No still frames could be taken from this video, so nothing was checked on screen.';
                         if (frames.length) {
                             try {
                                 const fr = await readApiJson(await apiFetch(`/api/audio-frames?id=${encodeURIComponent(out.id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ frames }) }));
-                                if (!fr.error && fr.mentions) screen = ` ${fr.mentions} seen on screen.`;
-                            } catch { /* the speech analysis stands without it */ }
+                                if (fr.error) screen = ' The on-screen check did not run: ' + fr.error;
+                                else if (fr.mentions) screen = ` ${fr.mentions} seen on screen.`;
+                                else screen = ' No client was seen on screen in the frames checked.';
+                            } catch { screen = ' The on-screen check did not run. The speech analysis above still stands.'; }
                         }
                     }
                     showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}${keptNote ? ` ${keptNote}` : ''}`);
@@ -4403,7 +4406,7 @@ Return a single valid JSON object with these keys:
                     const out = await readApiJson(res);
                     if (out.error) throw new Error(out.error);
                     audioCurrentId = out.id;
-                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.`);
+                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${out.kind === 'video' ? (out.frames ? ` ${out.frames} seen on screen.` : ' The on-screen check did not run for this link.') : ''}`);
                     renderAudioView(opts);
                 } catch (e: any) { msg.className = 'error-message'; msg.textContent = e.message || 'Could not add the clip.'; btn.disabled = false; }
             });
@@ -4413,7 +4416,7 @@ Return a single valid JSON object with these keys:
             try {
                 const out = await readApiJson(await apiFetch('/api/audio'));
                 if (out.error) throw new Error(out.error);
-                list = out.transcripts || [];
+                list = (out.transcripts || []).filter((t: any) => !opts.videoOnly || t.kind === 'video');
             } catch (e: any) { fail(e.message, () => renderAudioView(opts)); return; }
             if (!list.length) { body.innerHTML = `<div class="empty-state"><h4>${opts.videoOnly ? 'No videos yet' : 'No audio coverage yet'}</h4><p>${opts.videoOnly ? 'Add a video above: upload a video file or paste a direct link to one. It is transcribed, searched for your clients\' names, and checked frame by frame for clients shown on screen.' : 'Open “Add a clip” above to upload a broadcast or podcast clip. It is transcribed and searched for your clients\' names.'}</p></div>`; const addBox = document.getElementById('au-add'); if (addBox instanceof HTMLDetailsElement) addBox.open = true; return; }
             if (!audioCurrentId || !list.some((t) => t.id === audioCurrentId)) audioCurrentId = list[0].id;

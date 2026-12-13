@@ -21,8 +21,8 @@ test('fonts are self-hosted: every declared file exists, nothing is requested fr
 });
 
 test('the epistemic badges have tokens for both themes and a mark besides the colour', () => {
-    for (const [fg, bg] of [['#15803d', '#dcfce7'], ['#b45309', '#fef3c7'], ['#475569', '#e2e8f0']]) assert.ok(css.includes(fg) && css.includes(bg), fg);
-    for (const [fg, bg] of [['#4ade80', 'rgba(74, 222, 128, 0.14)'], ['#fbbf24', 'rgba(251, 191, 36, 0.16)'], ['#94a3b8', 'rgba(148, 163, 184, 0.14)']]) assert.ok(css.includes(fg) && css.includes(bg), fg);
+    for (const [fg, bg] of [['#15803d', '#dcfce7'], ['#b45309', '#fef3c7'], ['#52525b', '#d4d4d8']]) assert.ok(css.includes(fg) && css.includes(bg), fg);
+    for (const [fg, bg] of [['#22c55e', 'rgba(22, 163, 74, 0.14)'], ['#facc15', 'rgba(250, 204, 21, 0.16)'], ['#a1a1aa', 'rgba(161, 161, 170, 0.14)']]) assert.ok(css.includes(fg) && css.includes(bg), fg);
     for (const kind of ['verified', 'estimate', 'unverified']) assert.match(css, new RegExp(`\\.ep-badge--${kind}::before \\{ content:`), kind + ' has a mark');
 });
 

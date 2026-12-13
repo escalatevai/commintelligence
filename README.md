@@ -14,6 +14,23 @@ A multi-tenant media and communications intelligence platform for Malaysian agen
 
 The platform is intentionally conservative: it does not scrape private groups, does not store phone numbers or WhatsApp IDs, and treats risk flags as prompts for a human, never automated action.
 
+## Run locally (full stack, Cloudflare Pages)
+
+This runs the built site plus the `functions/` API with local D1, KV, R2, queue and Durable Object bindings. Vectorize and Workers AI reach the real account service in local dev, so those calls can cost money.
+
+```bash
+npm install
+npm run build
+# copy .dev.vars.example names into .dev.vars, then set local values (see below)
+npx wrangler d1 migrations apply DB --local
+npx wrangler pages dev dist --port 8789 --ip 127.0.0.1
+```
+
+- `.dev.vars` is ignored by Git. Put placeholder values there for local dev. `PASSWORD_PEPPER` and `MFA_ENCRYPTION_KEY` only need local placeholder values locally.
+- Do not use port 8788 if the Vite preview harness is using it. Port 8789 was free in the verified run.
+- Check `http://127.0.0.1:8789/` for the site and `http://127.0.0.1:8789/api/health` for bindings. `degraded` with `search: fail` is expected locally because Vectorize has no local simulation.
+- Remote bindings note: AI calls are remote even locally (Cloudflare warns about this). Keep deep health checks off locally unless you want a real model call.
+
 ## Feed management (no code deploy required)
 
 Sources live in the `feeds` table (migration `0022_feeds.sql`). Operators (owners) can:
