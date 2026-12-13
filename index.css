@@ -8930,3 +8930,124 @@ html[data-theme] body #app-container .sub-nav-item {
 html[data-theme] body #app-container .nav-pillar {
     margin-bottom: 1.25rem !important;
 }
+
+/* ==========================================================================
+   SIMPLE, CRISP LAYOUTS. One calm rhythm across every screen: a lighter page
+   header with a readable line length, cards with the same radius, padding and
+   a quiet edge, filter rows that line up in equal columns, and error or empty
+   boxes that stay at body size. Layout only: no wording, route, API or data
+   rule changes, and nothing is hidden.
+   ========================================================================== */
+html[data-theme] body #app-container .view { --stack: 1rem; }
+
+/* Page header: title, one readable subtitle, actions on the right. No rule under it. */
+html[data-theme] body #app-container .view-header {
+    padding-bottom: 0 !important;
+    margin-bottom: 1.25rem !important;
+    border-bottom: 0 !important;
+    gap: 0.5rem 1.5rem;
+    align-items: flex-start;
+}
+html[data-theme] body #app-container .view-header :is(h1, h2) {
+    font-size: clamp(1.4rem, 1.1rem + 1.4cqi, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem;
+}
+html[data-theme] body #app-container .view-header > :first-child > :is(p, .text-secondary),
+html[data-theme] body #app-container .view-header :is(h1, h2) + :is(p, .text-secondary) {
+    max-width: 68ch;
+    font-size: var(--type-small, 0.9rem);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Cards: the same radius, padding and a quiet edge everywhere */
+html[data-theme] body #app-container :is(.card, .today-card, .client-card, .insight-card) {
+    border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme] body #app-container :is(.card-body, .card__body) { padding: 1.25rem; }
+html[data-theme] body #app-container :is(.card, .today-card) :is(h3, h4):first-child { margin-top: 0; }
+html[data-theme] body #app-container .view > :is(.card, details.card) + :is(.card, details.card) { margin-top: var(--stack); }
+
+/* Filter rows: equal columns that line up, instead of ragged wrapped boxes */
+html[data-theme] body #app-container .monitor-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 0.5rem;
+}
+html[data-theme] body #app-container .monitor-selects .select { width: 100%; max-width: none; }
+
+/* Error and empty boxes stay at body size and span the column they sit in */
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) {
+    font-size: var(--type-body, 1rem);
+    line-height: 1.5;
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+}
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) :is(h3, h4) { font-size: 1.05rem; margin: 0 0 0.35rem; }
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) p { font-size: 0.925rem; margin: 0 auto 0.75rem; max-width: 52ch; }
+
+/* Forms: one column of fields on a phone, comfortable gaps everywhere */
+html[data-theme] body #app-container .view :is(label, .label) { font-weight: 600; font-size: 0.875rem; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container .view-header { flex-direction: column; align-items: stretch; }
+    html[data-theme] body #app-container :is(.card-body, .card__body) { padding: 1rem; }
+}
+.au-how { margin: 0.25rem 0 1rem; }
+.au-how > summary { cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--lp-teal, #0f766e); width: fit-content; }
+.au-how > p { margin: 0.5rem 0 0; max-width: 68ch; font-size: 0.875rem; line-height: 1.55; }
+html[data-theme] body #app-container details.card > summary + .card-body { padding-top: 0.25rem; }
+
+/* ==========================================================================
+   APP CANVAS: DEEP TECH BACKGROUND. The cream is gone. The canvas is a deep
+   navy-teal with a fine grid, drifting dots and a slow aurora of teal and
+   indigo light. Positions are in percent and viewport units, so it fills
+   any screen. Cards stay light glass, so text inside them keeps its colour;
+   only text that sits straight on the canvas turns light. Nothing moves when
+   the person asks for less motion.
+   ========================================================================== */
+@keyframes techAurora {
+    0%   { background-position: 0 0, 0 0, 0 0, 0 0, 8% -6%, 94% 2%, 55% 112%, 0 0; }
+    50%  { background-position: 0 0, 0 0, 28px 28px, 28px 28px, 22% 4%, 80% 12%, 40% 100%, 0 0; }
+    100% { background-position: 0 0, 0 0, 56px 56px, 56px 56px, 12% -2%, 90% 6%, 62% 108%, 0 0; }
+}
+html[data-theme] body #app-container #main-content,
+html[data-theme] body #app-container .main-content {
+    background-color: #0a111d !important;
+    background-image:
+        linear-gradient(rgba(110, 231, 216, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 231, 216, 0.06) 1px, transparent 1px),
+        radial-gradient(2px 2px at 28px 28px, rgba(110, 231, 216, 0.34) 50%, transparent 51%),
+        radial-gradient(2px 2px at 70px 70px, rgba(165, 180, 252, 0.28) 50%, transparent 51%),
+        radial-gradient(42vmax 30vmax at 50% 50%, rgba(20, 184, 166, 0.30), transparent 70%),
+        radial-gradient(38vmax 28vmax at 50% 50%, rgba(99, 102, 241, 0.26), transparent 70%),
+        radial-gradient(46vmax 26vmax at 50% 50%, rgba(13, 148, 136, 0.20), transparent 70%),
+        linear-gradient(160deg, #0a111d 0%, #0b1a2c 52%, #0a1e24 100%) !important;
+    background-size: 56px 56px, 56px 56px, 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
+    background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    background-attachment: scroll, scroll, scroll, scroll, local, local, local, local !important;
+    animation: techAurora 36s ease-in-out infinite alternate !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body #app-container #main-content,
+    html[data-theme] body #app-container .main-content { animation: none !important; }
+}
+/* Text that sits straight on the canvas turns light through the variables below */
+html[data-theme] body #app-container :is(#main-content, .main-content) .view-header { border-bottom-color: rgba(148, 163, 184, 0.25) !important; }
+
+/* Light theme: anything that sits straight on the dark canvas reads light. Surfaces on top of it (cards, boxes, fields, tables, dialogs) keep dark text. Buttons and badges keep their own colours. */
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) {
+    --text-primary: #f1f5f9;
+    --text-secondary: #b7c6da;
+    color: var(--text-primary);
+}
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) .text-secondary { color: var(--text-secondary); }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(.card, .today-card, .kpi, .client-card, .feature-card, .trust-card, .empty-state, .insight-card, .compliance-card, .plan-stage-card, .stakeholder-node, .propagation-node, .signal-mention-card, .dash-live, .dash-strap, .glass-card, .state-box, .toggle-group, .segmented, .segment-tabs, .error-boundary-fallback, .gfb__chip, .feed-filters, .feed-inspector, table, dialog, .modal, [role="dialog"], [role="listbox"], [role="menu"], .toast, details[open] > :not(summary)) {
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    color: var(--text-primary);
+}
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #0f172a; --text-secondary: #475569; color: #0f172a; }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #5eead4; }
