@@ -9051,3 +9051,44 @@ html[data-theme="light"] body #app-container :is(#main-content, .main-content) :
 }
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #0f172a; --text-secondary: #475569; color: #0f172a; }
 html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #5eead4; }
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: TODAY. The Today head is .today-head, not .view-header,
+   so the shared header rules from round 1 do not reach it. Same rhythm:
+   one title, one short subtitle capped at about 68 characters, cards one
+   rem apart, one column on a phone. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #attention-view .today-head { margin-bottom: 1rem; }
+html[data-theme] body #app-container #attention-view .today-head h2 {
+    font-size: clamp(1.4rem, 1.1rem + 1.4cqi, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 0.25rem;
+}
+html[data-theme] body #app-container #attention-view .today-head p {
+    max-width: 68ch;
+    font-size: var(--type-small, 0.9rem);
+    line-height: 1.5;
+    margin: 0;
+}
+html[data-theme] body #app-container #attention-view .today-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    gap: 1rem;
+}
+html[data-theme] body #app-container #attention-view .today-rest { gap: 1rem; margin-top: 1rem; }
+html[data-theme] body #app-container #attention-view .today-card { padding: 1.25rem; min-width: 0; }
+html[data-theme] body #app-container #attention-view .today-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 0.5rem;
+}
+html[data-theme] body #app-container #attention-view .today-actions .btn { width: 100%; }
+html[data-theme] body #app-container #attention-view .att-list { gap: 1rem; }
+html[data-theme] body #app-container #attention-view :is(.today-note, .att-note) { max-width: 68ch; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #attention-view .today-card { padding: 1rem; }
+    html[data-theme] body #app-container #attention-view .today-grid { grid-template-columns: 1fr; }
+    html[data-theme] body #app-container #attention-view .today-spark { display: block; }
+}
+
