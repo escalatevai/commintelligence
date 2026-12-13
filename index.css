@@ -9092,3 +9092,34 @@ html[data-theme] body #app-container #attention-view :is(.today-note, .att-note)
     html[data-theme] body #app-container #attention-view .today-spark { display: block; }
 }
 
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: CONTENT CALENDAR. The month row lines up with the
+   primary Add post at the right, the picker keeps one readable width,
+   and on a phone the seven columns become one list of days instead of
+   crushed cells. Every post chip stays, in words that wrap. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #marketing-calendar-view .mk-picker { max-width: 24rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav strong { text-align: center; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav .btn-primary { margin-left: auto; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal { gap: 0.5rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-chip { border-radius: 4px; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-editor { width: 100%; max-width: 36rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-editor .mk-actions .btn-primary { margin-right: auto; }
+html[data-theme] body #app-container #marketing-calendar-view > p,
+html[data-theme] body #app-container #marketing-calendar-view .text-secondary { max-width: 68ch; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal { grid-template-columns: 1fr; gap: 0.5rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-dow { display: none; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-cell { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-day { flex: 0 0 auto; min-width: 2.5rem; min-height: 2.75rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-chip { flex: 1 1 10rem; white-space: normal; overflow: visible; text-overflow: clip; min-height: 2.75rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-picker { max-width: none; }
+}
