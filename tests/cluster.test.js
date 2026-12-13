@@ -83,3 +83,17 @@ test('overview: the trend covers 7 days and the latest headlines are clustered',
     assert.equal(blueprint.duplicates, 1, 'the two blueprint copies are one headline on the dashboard');
     assert.ok(ov.latest.length >= 2);
 });
+
+test('overview: compares negative share only from classified sentiment in each 24-hour period', async () => {
+    const env = makeEnv();
+    const u = await signUp(env, { orgName: 'Sentiment comparison' });
+    const addSentiment = (id, minsAgo, sentiment, classified = 1) => env.sql.prepare('INSERT INTO items (id, title, url, source, published_at, fetched_at, classified, sentiment) VALUES (?,?,?,?,?,?,?,?)')
+        .run(id, `Distinct report ${id}`, `https://n/${id}`, `Source ${id}`, NOW - minsAgo * 60, NOW, classified, sentiment);
+    for (let i = 0; i < 10; i++) {
+        addSentiment(`current-${i}`, 60, i < 8 ? 'Negative' : 'Neutral');
+        addSentiment(`previous-${i}`, 30 * 60, i < 2 ? 'Negative' : 'Neutral');
+    }
+    addSentiment('current-untagged', 60, null, 0);
+    const comparison = (await api(env, 'overview', 'GET', { cookie: u.cookie })).body.sentimentComparison;
+    assert.deepEqual(comparison, { current: { tagged: 10, negative: 8 }, previous: { tagged: 10, negative: 2 } });
+});

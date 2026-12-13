@@ -16,13 +16,14 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { GetStarted, type StartStep } from './GetStarted';
 import type { Action, Level } from '../../dashboard-actions';
 import { loadLayout } from '../../dashboard-order';
+import { compareNegativeShare } from './sentiment-comparison';
 
 export type Tone = 'good' | 'bad' | '';
 /** Which coverage a number stands on: the filter that opens it, and what the link says. */
-export interface Evidence { label: string; sentiment?: string; sector?: string }
+export interface Evidence { label: string; sentiment?: string; sector?: string; from?: number; to?: number }
 export interface BriefingKpi { label: string; value: string; sub: string; detail: string; tone?: Tone; text?: boolean; sparkHtml?: string; chartHtml?: string; icon: 'pulse' | 'stack' | 'alert' | 'bars'; attentionHtml?: string; sectors?: { name: string; total: number; pct: number }[]; evidence?: Evidence }
 export interface BriefingProps {
-    orgName: string; updatedAgo: string;
+    orgName: string; updatedAgo: string; comparison: { current: number; previous: number; from: number; to: number; sentiment: { current: { tagged: number; negative: number }; previous: { tagged: number; negative: number } } };
     staleNote: string; noData: boolean; alertHtml: string;
     status: { k: string; label: string }; heroLine: string; stamp: string;
     /** What needs a decision, ranked and cut to four (dashboard-actions.ts). */
@@ -300,8 +301,32 @@ export function BriefingDashboard(p: BriefingProps) {
                 <time className="hidden shrink-0 text-xs tabular-nums text-slate-500 sm:block app-dark:text-slate-300">{p.stamp}</time>
             </div>
 
-            {/* first visit only: the remaining steps one at a time, as a dialog. The persistent "Get started" card was removed. */}
+            {/* Keep the next onboarding action visible after the one-time walkthrough, until setup is complete. */}
             <GetStarted steps={p.startSteps} onGo={p.onStartGo} onDone={() => { /* nothing else to update */ }} />
+            <Card title="Coverage change" sub="Articles published in the last 24 hours, compared with the 24 hours before. Select either period to inspect its source articles." noPdf>
+                <div className="grid grid-cols-2 gap-3">
+                    {[
+                        { label: 'Last 24 hours', count: p.comparison.current, from: p.comparison.from, to: p.comparison.to },
+                        { label: 'Previous 24 hours', count: p.comparison.previous, from: p.comparison.from - 86400, to: p.comparison.to - 86400 },
+                    ].map((period) => <button key={period.label} type="button" onClick={() => p.onEvidence({ label: `${period.label} source articles`, from: period.from, to: period.to })} className="rounded-xl border border-slate-200 p-3 text-left hover:border-teal-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 app-dark:border-slate-700">
+                        <span className="block text-xs text-slate-500 app-dark:text-slate-400">{period.label}</span><strong className="mt-1 block text-2xl tabular-nums">{period.count}</strong><span className="text-xs text-teal-700 underline app-dark:text-teal-400">View source articles</span>
+                    </button>)}
+                </div>
+                <p className="mb-0 mt-3 text-xs text-slate-500 app-dark:text-slate-400">{p.comparison.current === p.comparison.previous ? 'Volume is unchanged.' : `${Math.abs(p.comparison.current - p.comparison.previous)} ${p.comparison.current > p.comparison.previous ? 'more' : 'fewer'} articles than the previous 24 hours.`}</p>
+                {(() => {
+                    const { current, previous } = p.comparison.sentiment;
+                    const change = compareNegativeShare(current, previous);
+                    if (change.status === 'insufficient') return <p className="mb-0 mt-4 border-t border-slate-200 pt-3 text-sm text-slate-500 app-dark:border-slate-700 app-dark:text-slate-400">Sentiment change needs at least 10 tagged articles in each period. Current: {change.currentTagged}; previous: {change.previousTagged}.</p>;
+                    if (change.status === 'stable') return <p className="mb-0 mt-4 border-t border-slate-200 pt-3 text-sm text-slate-500 app-dark:border-slate-700 app-dark:text-slate-400">No meaningful change in negative share ({change.currentPct}% vs {change.previousPct}%). A change of at least 15 percentage points is shown.</p>;
+                    return <div className="mt-4 border-t border-slate-200 pt-3 app-dark:border-slate-700">
+                        <p className="mb-2 text-sm font-medium">Negative share {change.shift > 0 ? 'rose' : 'fell'} {Math.abs(change.shift)} percentage points: {change.currentPct}% ({current.negative}/{current.tagged}) vs {change.previousPct}% ({previous.negative}/{previous.tagged}).</p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                            <button type="button" className="text-teal-700 underline underline-offset-2 app-dark:text-teal-400" onClick={() => p.onEvidence({ label: 'Current period negative articles', sentiment: 'Negative', from: p.comparison.from, to: p.comparison.to })}>Current period articles</button>
+                            <button type="button" className="text-teal-700 underline underline-offset-2 app-dark:text-teal-400" onClick={() => p.onEvidence({ label: 'Previous period negative articles', sentiment: 'Negative', from: p.comparison.from - 86400, to: p.comparison.to - 86400 })}>Previous period articles</button>
+                        </div>
+                    </div>;
+                })()}
+            </Card>
         </>
     );
 

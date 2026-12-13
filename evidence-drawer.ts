@@ -2,7 +2,7 @@
 // A KPI tile, a chart bar or a map state opens it. Every row links to the original article. Sentiment tags are AI estimates and say so.
 import { decodeEntities } from './workspace-ui';
 
-export interface EvidenceQuery { title: string; sector?: string; sentiment?: string; state?: string; source?: string; /** where "Open in Monitor" goes */ onMonitor?: () => void }
+export interface EvidenceQuery { title: string; sector?: string; sentiment?: string; state?: string; source?: string; from?: number; to?: number; /** where "Open in Monitor" goes */ onMonitor?: () => void }
 
 let panel: HTMLElement | null = null, backdrop: HTMLElement | null = null, lastFocus: HTMLElement | null = null, token = 0;
 
@@ -39,6 +39,7 @@ export async function openEvidence(q: EvidenceQuery): Promise<void> {
     try {
         const qs = new URLSearchParams({ limit: q.source ? '200' : '30' });
         if (q.sector) qs.set('sector', q.sector); if (q.sentiment) qs.set('sentiment', q.sentiment); if (q.state) qs.set('state', q.state);
+        if (q.from !== undefined) qs.set('from', String(q.from)); if (q.to !== undefined) qs.set('to', String(q.to));
         const res = await fetch('/api/feed?' + qs, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } });
         const data = await res.json();
         if (mine !== token) return;
