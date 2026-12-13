@@ -7,12 +7,13 @@ const css = read('../index.css'), app = read('../index.tsx');
 // the last block of rules for the side navigation: the one that wins
 const block = css.slice(css.lastIndexOf('/* ==========================================================================\n   SIDEBAR: SUBTLE BLACK GLASS'));
 
-test('the sidebar is subtle black glass: a see-through black, a blur behind it, one hairline edge', () => {
-    assert.match(block, /#app-container \.sidebar \{\s*background: linear-gradient\(180deg, rgba\(24, 24, 27, 0\.82\), rgba\(9, 9, 11, 0\.72\)\) !important;/);
-    assert.match(block, /#app-container \.sidebar \{[^}]*backdrop-filter: blur\(20px\) saturate\(140%\) !important;/);
+test('the sidebar is solid ink: one colour, no glass, one hairline edge', () => {
+    assert.match(block, /#app-container \.sidebar \{\s*background: #0e1014 !important;/);
+    assert.match(block, /#app-container \.sidebar \{[^}]*backdrop-filter: none !important;/);
     assert.match(block, /#app-container \.sidebar \{[^}]*border-right: 1px solid rgba\(255, 255, 255, 0\.09\) !important/);
-    // where blur is unsupported the panel is simply dark and solid
-    assert.match(block, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*html\[data-theme\] body #app-container \.sidebar \{\s*background: linear-gradient\(180deg, #18181b, #0b0b0d\) !important;/);
+    // no glass anywhere in the rail: the same solid colour when blur is unsupported, and when it is
+    assert.match(block, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*html\[data-theme\] body #app-container \.sidebar \{\s*background: #0e1014 !important;/);
+    assert.doesNotMatch(block, /linear-gradient/);
 });
 
 test('it is responsive: 16rem, 13.5rem on a small desktop, a 4rem rail folded, and the page column follows', () => {

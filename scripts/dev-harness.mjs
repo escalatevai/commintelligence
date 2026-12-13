@@ -2,6 +2,8 @@
 //   node scripts/dev-harness.mjs            serves /api on http://127.0.0.1:8788 with an in-memory database, seeded with one organisation,
 //                                           one client and some stored headlines, and a fake AI that answers with canned JSON.
 //   Open  http://127.0.0.1:8788/__login     to get the session cookie, then run Vite with a proxy of /api to this port.
+//   Add ?admin=1 for the site admin's session (the Early-access requests card). That session is made once at boot, so
+//   repeated or parallel browser runs never spend the passcode limit of 5 attempts per 15 minutes.
 // It uses the same in-memory D1 stand-in and the same middleware and route handlers as the tests, so a screen sees real API shapes.
 import http from 'node:http';
 import { makeEnv, signUp, api, load, site } from '../tests/helpers.js';
@@ -105,6 +107,15 @@ if (process.env.HARNESS_CAMPAIGN) {
     ]) await api(env, 'content-plan', 'POST', { cookie: user.cookie, body: { title, plannedOn, channel, status, clientId, campaignId: campId } });
 }
 
+// The site admin session, made through the real route once at boot. api() gives each call its own address, so this uses the
+// passcode limit once and never competes with the browsers, which all come from 127.0.0.1.
+const adminLogin = await api(env, 'auth/admin', 'POST', { body: { passcode: 'harness-passcode-1' } });
+const adminCookie = adminLogin.cookie;
+if (!adminCookie) throw new Error('harness: admin sign-in failed: ' + JSON.stringify(adminLogin.body));
+// One person waiting for early access, so the admin card always has a row to show, in development and in the browser tests.
+env.sql.prepare('INSERT OR IGNORE INTO waitlist (id, email, role, consent_version, created_at) VALUES (?,?,?,?,?)')
+    .run('waitlist-1', 'blast@example.com', 'PR agency', 'harness', now - 7200);
+
 // a fake vector index that returns every stored headline as a close match, and a fake report store, so Claim Check can run
 env.VECTORIZE = { query: async () => ({ matches: env.sql.prepare('SELECT id FROM items').all().map((r, i) => ({ id: r.id, score: 0.9 - i * 0.05 })) }) };
 env.REPORTS = {
@@ -121,7 +132,10 @@ const handlerFor = async (route) => (cache[route] ??= await load(`functions/api/
 http.createServer(async (req, res) => {
     try {
         const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
-        if (url.pathname === '/__login') { res.writeHead(302, { 'Set-Cookie': `${user.cookie}; Path=/; HttpOnly; SameSite=Lax`, Location: process.env.HARNESS_APP || 'http://localhost:5211/' }); return res.end(); }
+        if (url.pathname === '/__login') {
+            const cookie = url.searchParams.get('admin') ? adminCookie : user.cookie;
+            res.writeHead(302, { 'Set-Cookie': `${cookie}; Path=/; HttpOnly; SameSite=Lax`, Location: process.env.HARNESS_APP || 'http://localhost:5211/' }); return res.end();
+        }
         // public pages: client report links (/r/<token>) and newsrooms (/n/...)
         const pub = url.pathname.match(/^\/r\/([^/]+)$/) ? ['functions/r/[token].js', { token: url.pathname.slice(3) }]
             : url.pathname.startsWith('/n/') ? ['functions/n/[[path]].js', { path: url.pathname.slice(3).split('/') }] : null;
