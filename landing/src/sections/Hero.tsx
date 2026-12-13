@@ -31,7 +31,7 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden">
       <Container className="relative">
-        <div className="mx-auto flex max-w-4xl flex-col items-center pt-16 pb-12 text-center sm:pt-20">
+        <div className="mx-auto flex max-w-5xl flex-col items-center pt-16 pb-12 text-center sm:pt-20">
           <motion.p
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -83,7 +83,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15, ease }}
-            className="mt-7 max-w-[620px] text-pretty text-[16px] leading-[1.65] text-muted sm:text-[17px]"
+            className="mt-7 text-pretty text-[16px] leading-[1.65] text-muted sm:text-[17px]"
           >
             {hero.description}
           </motion.p>
@@ -102,14 +102,14 @@ export function Hero() {
             </Button>
           </motion.div>
 
-          <p className="mt-5 max-w-md text-[13px] leading-relaxed text-faint">{hero.footnote}</p>
+          <p className="mt-5 max-w-xl text-[13px] leading-relaxed text-faint">{hero.footnote}</p>
         </div>
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease }}
-          className="relative mx-auto max-w-[1120px] pb-20 sm:pb-24"
+          className="relative pb-20 sm:pb-24"
         >
           <DashboardMock />
         </motion.div>

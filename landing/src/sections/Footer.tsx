@@ -5,9 +5,9 @@ import { footer } from '../content'
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-surface pb-10 pt-16">
+    <footer className="border-t border-line bg-surface/80 pb-10 pt-16 backdrop-blur-sm">
       <Container>
-        <div className="grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)] md:gap-8">
+        <div className="grid gap-10 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] sm:gap-8">
           <div>
             <Logo />
             <p className="mt-4 max-w-[24ch] text-[15px] leading-relaxed text-muted">{footer.blurb}</p>

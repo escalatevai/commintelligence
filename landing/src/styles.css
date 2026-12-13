@@ -8,12 +8,22 @@
   --font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-script: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
 
-  /* Page background: soft mint into teal. Plain fallback first, gradient on top. */
+  /*
+    Page background: soft mint into teal, laid as a light tint over the photo
+    so the photo always shows through. The tint stays weak on purpose; the
+    stops carry alpha, so nothing here is fully opaque.
+  */
   --color-bg: #e4f4ee;
-  --gradient-page: linear-gradient(160deg, #e9f8ef 0%, #d5f0e6 32%, #c4e9e6 66%, #b3e0e0 100%);
+  --gradient-page: linear-gradient(
+    160deg,
+    rgb(233 248 239 / 0.55) 0%,
+    rgb(213 240 230 / 0.42) 32%,
+    rgb(196 233 230 / 0.34) 66%,
+    rgb(179 224 224 / 0.28) 100%
+  );
   --color-surface: #fbfefd;
   --color-surface-2: #e6f1ee;
-  --color-band: rgb(255 255 255 / 0.38);
+  --color-band: rgb(255 255 255 / 0.30);
   --color-line: #cfe2dc;
   --color-line-strong: #b9d3ca;
   --color-fg: #161a18;
@@ -31,6 +41,14 @@
   --radius-window: 16px;
 
   --shadow-glow: 0 1px 2px rgb(56 44 26 / 0.05), 0 24px 60px -32px rgb(56 44 26 / 0.35);
+
+  /*
+    Optional photo behind the page. Put a file at public/background.jpg (or
+    change the path here). --image-page-strength sets how much of it shows
+    through the mint gradient: 0 hides it, 1 shows it fully.
+  */
+  --image-page: url('/background.jpg');
+  --image-page-strength: 1;
 
   --animate-marquee: marquee 60s linear infinite;
   --animate-dash: dash 2.4s linear infinite;
@@ -60,8 +78,6 @@
 
   html {
     background-color: var(--color-bg);
-    background-image: var(--gradient-page);
-    background-repeat: no-repeat;
     min-height: 100%;
     color-scheme: light;
     overscroll-behavior-y: none;
@@ -77,6 +93,40 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+  }
+  /*
+    Body text is justified so both edges line up at any width. Centred blocks
+    (the hero) stay centred, because justified centred text reads badly.
+    Hyphenation fills the gaps that justification makes on narrow screens.
+  */
+  p,
+  dd,
+  dt,
+  li {
+    text-align: justify;
+    text-wrap: pretty;
+  }
+  /*
+    A reading measure of about 75 characters. The blocks stay in the full-page
+    grid; only the line length is capped, so the eye does not lose the line.
+  */
+  main p,
+  main dd,
+  main li {
+    max-width: 38em;
+  }
+  /* On narrow screens, hyphenation stops justified lines from opening gaps. */
+  @media (max-width: 900px) {
+    p,
+    dd,
+    li {
+      hyphens: auto;
+    }
+  }
+  .text-center p,
+  .text-center dd,
+  .text-center li {
+    text-align: center;
   }
   ::selection {
     background: rgb(14 107 98 / 0.18);
@@ -103,6 +153,25 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/*
+  The optional page photo: one fixed layer behind everything, so it does not
+  scroll and does not stretch on long pages. No file at the path above means
+  no layer is painted, and the mint gradient is all you see.
+*/
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* The tint first, the photo under it. Both always paint. */
+  background-image: var(--gradient-page), var(--image-page);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  opacity: var(--image-page-strength);
 }
 
 /*
@@ -139,6 +208,43 @@
   letter-spacing: 0;
   color: var(--color-accent-3);
 }
+
+/*
+  shadcn/ui tokens. The components in src/components/ui use these names
+  (bg-background, text-muted-foreground, border-input and so on), so the
+  names are mapped onto the PRVAIL colours above. Change a colour here and
+  the shadcn components follow.
+
+  Two words already mean something here, so they are not redefined:
+  --color-accent is the action teal and --color-muted is the quiet text grey.
+  shadcn's "accent" is a hover fill, so its text on it is white, and shadcn's
+  muted text uses the new name --color-muted-foreground.
+*/
+@theme {
+  --color-background: #fbfefd;
+  --color-foreground: #161a18;
+
+  --color-card: #fbfefd;
+  --color-card-foreground: #161a18;
+  --color-popover: #fbfefd;
+  --color-popover-foreground: #161a18;
+
+  --color-primary: #0e6b62;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e6f1ee;
+  --color-secondary-foreground: #161a18;
+  --color-muted-foreground: #5b625d;
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #a32a2e;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #cfe2dc;
+  --color-input: #b9d3ca;
+  --color-ring: #0e6b62;
+}
+
+/* No dark theme on this page: .dark only applies when a class asks for it. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Hairline row dividers for the definition lists. */
 @utility rule {
