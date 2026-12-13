@@ -8930,3 +8930,364 @@ html[data-theme] body #app-container .sub-nav-item {
 html[data-theme] body #app-container .nav-pillar {
     margin-bottom: 1.25rem !important;
 }
+
+/* ==========================================================================
+   SIMPLE, CRISP LAYOUTS. One calm rhythm across every screen: a lighter page
+   header with a readable line length, cards with the same radius, padding and
+   a quiet edge, filter rows that line up in equal columns, and error or empty
+   boxes that stay at body size. Layout only: no wording, route, API or data
+   rule changes, and nothing is hidden.
+   ========================================================================== */
+html[data-theme] body #app-container .view { --stack: 1rem; }
+
+/* Page header: title, one readable subtitle, actions on the right. No rule under it. */
+html[data-theme] body #app-container .view-header {
+    padding-bottom: 0 !important;
+    margin-bottom: 1.25rem !important;
+    border-bottom: 0 !important;
+    gap: 0.5rem 1.5rem;
+    align-items: flex-start;
+}
+html[data-theme] body #app-container .view-header :is(h1, h2) {
+    font-size: clamp(1.4rem, 1.1rem + 1.4cqi, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem;
+}
+html[data-theme] body #app-container .view-header > :first-child > :is(p, .text-secondary),
+html[data-theme] body #app-container .view-header :is(h1, h2) + :is(p, .text-secondary) {
+    max-width: 68ch;
+    font-size: var(--type-small, 0.9rem);
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Cards: the same radius, padding and a quiet edge everywhere */
+html[data-theme] body #app-container :is(.card, .today-card, .client-card, .insight-card) {
+    border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+html[data-theme] body #app-container :is(.card-body, .card__body) { padding: 1.25rem; }
+html[data-theme] body #app-container :is(.card, .today-card) :is(h3, h4):first-child { margin-top: 0; }
+html[data-theme] body #app-container .view > :is(.card, details.card) + :is(.card, details.card) { margin-top: var(--stack); }
+
+/* Filter rows: equal columns that line up, instead of ragged wrapped boxes */
+html[data-theme] body #app-container .monitor-selects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 0.5rem;
+}
+html[data-theme] body #app-container .monitor-selects .select { width: 100%; max-width: none; }
+
+/* Error and empty boxes stay at body size and span the column they sit in */
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) {
+    font-size: var(--type-body, 1rem);
+    line-height: 1.5;
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+}
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) :is(h3, h4) { font-size: 1.05rem; margin: 0 0 0.35rem; }
+html[data-theme] body #app-container :is(.state-box, .empty-state, .state-box--error) p { font-size: 0.925rem; margin: 0 auto 0.75rem; max-width: 52ch; }
+
+/* Forms: one column of fields on a phone, comfortable gaps everywhere */
+html[data-theme] body #app-container .view :is(label, .label) { font-weight: 600; font-size: 0.875rem; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container .view-header { flex-direction: column; align-items: stretch; }
+    html[data-theme] body #app-container :is(.card-body, .card__body) { padding: 1rem; }
+}
+.au-how { margin: 0.25rem 0 1rem; }
+.au-how > summary { cursor: pointer; font-weight: 600; font-size: 0.875rem; color: var(--lp-teal, #0f766e); width: fit-content; }
+.au-how > p { margin: 0.5rem 0 0; max-width: 68ch; font-size: 0.875rem; line-height: 1.55; }
+html[data-theme] body #app-container details.card > summary + .card-body { padding-top: 0.25rem; }
+
+/* ==========================================================================
+   APP CANVAS: DEEP TECH BACKGROUND. The cream is gone. The canvas is a deep
+   navy-teal with a fine grid, drifting dots and a slow aurora of teal and
+   indigo light. Positions are in percent and viewport units, so it fills
+   any screen. Cards stay light glass, so text inside them keeps its colour;
+   only text that sits straight on the canvas turns light. Nothing moves when
+   the person asks for less motion.
+   ========================================================================== */
+@keyframes techAurora {
+    0%   { background-position: 0 0, 0 0, 0 0, 0 0, 8% -6%, 94% 2%, 55% 112%, 0 0; }
+    50%  { background-position: 0 0, 0 0, 28px 28px, 28px 28px, 22% 4%, 80% 12%, 40% 100%, 0 0; }
+    100% { background-position: 0 0, 0 0, 56px 56px, 56px 56px, 12% -2%, 90% 6%, 62% 108%, 0 0; }
+}
+html[data-theme] body #app-container #main-content,
+html[data-theme] body #app-container .main-content {
+    background-color: #0a111d !important;
+    background-image:
+        linear-gradient(rgba(110, 231, 216, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110, 231, 216, 0.06) 1px, transparent 1px),
+        radial-gradient(2px 2px at 28px 28px, rgba(110, 231, 216, 0.34) 50%, transparent 51%),
+        radial-gradient(2px 2px at 70px 70px, rgba(165, 180, 252, 0.28) 50%, transparent 51%),
+        radial-gradient(42vmax 30vmax at 50% 50%, rgba(20, 184, 166, 0.30), transparent 70%),
+        radial-gradient(38vmax 28vmax at 50% 50%, rgba(99, 102, 241, 0.26), transparent 70%),
+        radial-gradient(46vmax 26vmax at 50% 50%, rgba(13, 148, 136, 0.20), transparent 70%),
+        linear-gradient(160deg, #0a111d 0%, #0b1a2c 52%, #0a1e24 100%) !important;
+    background-size: 56px 56px, 56px 56px, 56px 56px, 56px 56px, 100% 100%, 100% 100%, 100% 100%, 100% 100% !important;
+    background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+    background-attachment: scroll, scroll, scroll, scroll, local, local, local, local !important;
+    animation: techAurora 36s ease-in-out infinite alternate !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body #app-container #main-content,
+    html[data-theme] body #app-container .main-content { animation: none !important; }
+}
+/* Text that sits straight on the canvas turns light through the variables below */
+html[data-theme] body #app-container :is(#main-content, .main-content) .view-header { border-bottom-color: rgba(148, 163, 184, 0.25) !important; }
+
+/* Light theme: anything that sits straight on the dark canvas reads light. Surfaces on top of it (cards, boxes, fields, tables, dialogs) keep dark text. Buttons and badges keep their own colours. */
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) {
+    --text-primary: #f1f5f9;
+    --text-secondary: #b7c6da;
+    color: var(--text-primary);
+}
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) .text-secondary { color: var(--text-secondary); }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(.card, .today-card, .kpi, .client-card, .feature-card, .trust-card, .empty-state, .insight-card, .compliance-card, .plan-stage-card, .stakeholder-node, .propagation-node, .signal-mention-card, .dash-live, .dash-strap, .glass-card, .state-box, .toggle-group, .segmented, .segment-tabs, .error-boundary-fallback, .gfb__chip, .feed-filters, .feed-inspector, table, dialog, .modal, [role="dialog"], [role="listbox"], [role="menu"], .toast, details[open] > :not(summary)) {
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    color: var(--text-primary);
+}
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) :is(input, select, textarea) { --text-primary: #0f172a; --text-secondary: #475569; color: #0f172a; }
+html[data-theme="light"] body #app-container :is(#main-content, .main-content) details > summary { color: #5eead4; }
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: TODAY. The Today head is .today-head, not .view-header,
+   so the shared header rules from round 1 do not reach it. Same rhythm:
+   one title, one short subtitle capped at about 68 characters, cards one
+   rem apart, one column on a phone. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #attention-view .today-head { margin-bottom: 1rem; }
+html[data-theme] body #app-container #attention-view .today-head h2 {
+    font-size: clamp(1.4rem, 1.1rem + 1.4cqi, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 0.25rem;
+}
+html[data-theme] body #app-container #attention-view .today-head p {
+    max-width: 68ch;
+    font-size: var(--type-small, 0.9rem);
+    line-height: 1.5;
+    margin: 0;
+}
+html[data-theme] body #app-container #attention-view .today-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    gap: 1rem;
+}
+html[data-theme] body #app-container #attention-view .today-rest { gap: 1rem; margin-top: 1rem; }
+html[data-theme] body #app-container #attention-view .today-card { padding: 1.25rem; min-width: 0; }
+html[data-theme] body #app-container #attention-view .today-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 0.5rem;
+}
+html[data-theme] body #app-container #attention-view .today-actions .btn { width: 100%; }
+html[data-theme] body #app-container #attention-view .att-list { gap: 1rem; }
+html[data-theme] body #app-container #attention-view :is(.today-note, .att-note) { max-width: 68ch; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #attention-view .today-card { padding: 1rem; }
+    html[data-theme] body #app-container #attention-view .today-grid { grid-template-columns: 1fr; }
+    html[data-theme] body #app-container #attention-view .today-spark { display: block; }
+}
+
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: CONTENT CALENDAR. The month row lines up with the
+   primary Add post at the right, the picker keeps one readable width,
+   and on a phone the seven columns become one list of days instead of
+   crushed cells. Every post chip stays, in words that wrap. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #marketing-calendar-view .mk-picker { max-width: 24rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav strong { text-align: center; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal-nav .btn-primary { margin-left: auto; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-cal { gap: 0.5rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-chip { border-radius: 4px; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-editor { width: 100%; max-width: 36rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-calendar-view .mk-editor .mk-actions .btn-primary { margin-right: auto; }
+html[data-theme] body #app-container #marketing-calendar-view > p,
+html[data-theme] body #app-container #marketing-calendar-view .text-secondary { max-width: 68ch; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal { grid-template-columns: 1fr; gap: 0.5rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-dow { display: none; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-cell { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-cal-day { flex: 0 0 auto; min-width: 2.5rem; min-height: 2.75rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-chip { flex: 1 1 10rem; white-space: normal; overflow: visible; text-overflow: clip; min-height: 2.75rem; }
+    html[data-theme] body #app-container #marketing-calendar-view .mk-picker { max-width: none; }
+}
+
+/* ==========================================================================
+   LAYOUTS ROUND 2: CAMPAIGN PERFORMANCE. The campaign picker keeps one
+   readable width, the four numbers sit one rem apart with the shared
+   card radius, section headings get one rhythm, and bars stay inside
+   the screen on a phone. Layout only.
+   ========================================================================== */
+html[data-theme] body #app-container #marketing-performance-view > .form-control { max-width: 28rem; margin-bottom: 1rem; }
+html[data-theme] body #app-container #marketing-performance-view .view-header .btn-primary { margin-left: auto; flex: none; }
+html[data-theme] body #app-container #marketing-performance-view .mk-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 1rem;
+    margin: 0 0 1rem;
+}
+html[data-theme] body #app-container #marketing-performance-view .mk-kpi { border-radius: 14px; padding: 1.25rem; min-width: 0; }
+html[data-theme] body #app-container #marketing-performance-view .mk-kpi-sub { max-width: 68ch; }
+html[data-theme] body #app-container #marketing-performance-view h3 { font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
+html[data-theme] body #app-container #marketing-performance-view .mk-spark { height: 5rem; }
+html[data-theme] body #app-container #marketing-performance-view .mk-mix-strip { max-width: 42rem; }
+
+/* Bars keep one readable width on a wide screen, so a name, its bar and its value stay close enough to compare. */
+html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-width: 42rem; }
+@media (max-width: 640px) {
+    html[data-theme] body #app-container #marketing-performance-view .mk-kpi { padding: 1rem; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-bar-row { grid-template-columns: minmax(5.5rem, 1fr) 1fr auto; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-kpis { grid-template-columns: 1fr; }
+    html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-width: none; }
+    /* On a phone the one primary action gets the whole row, so the thumb finds it. */
+    html[data-theme] body #app-container #marketing-performance-view .view-header .mk-export { margin-left: 0; align-self: stretch; }
+}
+
+/* ==========================================================================
+   SIDEBAR: SUBTLE BLACK GLASS, RESPONSIVE AND DYNAMIC.
+   The sidebar is a black glass panel: a see-through black with a blur
+   behind it, one hairline edge and a soft shadow. It follows the screen:
+   15rem on a desktop, 13.5rem on a small desktop, a 4rem icon rail when
+   folded, a drawer on a phone. Folding it gives the page the width back,
+   because the page column follows the same rail width. Layout and colour
+   only: no text, link or behaviour changes.
+   ========================================================================== */
+@media (min-width: 769px) {
+    html[data-theme] body #app-container {
+        --rail-w: 16rem;
+        grid-template-columns: var(--rail-w) minmax(0, 1fr);
+        transition: grid-template-columns 160ms ease-out;
+    }
+    html[data-theme] body.sidebar-collapsed #app-container { --rail-w: 4rem; }
+    /* The rail width drives both the column and the panel, so they never disagree. */
+    html[data-theme] body #app-container .sidebar {
+        width: var(--rail-w);
+        transition: width 160ms ease-out;
+    }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+    html[data-theme] body:not(.sidebar-collapsed) #app-container { --rail-w: 13.5rem; }
+    html[data-theme] body:not(.sidebar-collapsed) #app-container .sidebar { width: var(--rail-w); }
+}
+
+/* The glass: a see-through black, blurred behind, with a bright hairline top edge and one quiet shadow. */
+html[data-theme] body #app-container .sidebar {
+    background: linear-gradient(180deg, rgba(24, 24, 27, 0.82), rgba(9, 9, 11, 0.72)) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 14px 0 36px -28px rgba(0, 0, 0, 0.9) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-theme] body #app-container .sidebar {
+        background: linear-gradient(180deg, #18181b, #0b0b0d) !important;
+    }
+}
+/* The open section's icon stays warm on the black glass, in the rail too (the light-theme rule made it near-black on black). */
+html[data-theme] body #app-container .sidebar .nav-pillar > .nav-item.active-parent .nav-item__content > svg {
+    color: #fbbf24;
+}
+@media (max-width: 768px) {
+    /* The drawer is the same glass over a busier page: denser, with a stronger shadow, so the words stay easy to read. */
+    html[data-theme] body #app-container .sidebar {
+        background: linear-gradient(180deg, rgba(24, 24, 27, 0.96), rgba(9, 9, 11, 0.93)) !important;
+        border-right-color: rgba(255, 255, 255, 0.12) !important;
+        box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75) !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme] body #app-container,
+    html[data-theme] body #app-container .sidebar { transition: none; }
+}
+
+/* ==========================================================================
+   SIDEBAR: LOGO AND CAPTION.
+   The mark is a picture on a white ground, so it sits in a small white
+   badge with rounded corners and air around it, never as a bare white box
+   on the black glass. The caption stays on one line. The fold chevron
+   floats at the top right corner, so it no longer squeezes the logo or
+   the words. Text is unchanged.
+   ========================================================================== */
+html[data-theme] body #app-container .sidebar__header {
+    position: relative;
+    align-items: flex-start;
+    padding-right: 0.75rem !important;
+}
+html[data-theme] body:not(.sidebar-collapsed) #app-container .sidebar__logo-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.5rem;
+    background: #ffffff;
+    border-radius: 0.7rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+}
+html[data-theme] body #app-container .sidebar__logo {
+    height: 48px !important;
+    width: auto !important;
+    max-width: 100%;
+    display: block;
+}
+html[data-theme] body #app-container .sidebar__title-container { width: 100%; }
+html[data-theme] body #app-container .sidebar__tagline {
+    white-space: nowrap;
+    margin-top: 0.55rem !important;
+    /* Never smaller than 11px, so the caption stays readable where the page sets a smaller base size. */
+    font-size: max(11px, 0.72rem) !important;
+    letter-spacing: 0.07em !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+html[data-theme] body:not(.sidebar-collapsed) #app-container .sidebar__collapse {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+}
+/* Folded: a white badge holds the mark with a little air around it, instead of the picture's own hard white box. */
+body.sidebar-collapsed #app-container .sidebar__header::before {
+    background: #ffffff url('/logo.png?v=1') center / 78% no-repeat !important;
+    box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   SIGN-UP ON A PHONE. The form is taller than a phone screen. It used to sit
+   in the middle of a fixed overlay, so the top of it (the tabs and the title)
+   sat above the screen and could not be reached. On a phone the card now
+   starts at the top and the overlay scrolls. The fields are a little tighter
+   so the whole form is a shorter scroll, and the consent words stay as they
+   were. No text is changed or hidden.
+   ========================================================================== */
+@media (max-width: 640px) {
+    #auth-overlay {
+        align-items: flex-start;
+        padding: 0.75rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+    }
+    #auth-overlay .auth-card { width: 100%; }
+    #auth-overlay .auth-card .card-body { padding: 1.25rem 1.15rem 1.4rem; }
+    #auth-overlay .auth-card h2 { font-size: 1.35rem; margin: 0.35rem 0 0.15rem; }
+    #auth-overlay .card-body > p.text-secondary { margin: 0 0 0.9rem; font-size: 0.9rem; }
+    #auth-overlay .auth-card input:not([type="checkbox"]) { min-height: 46px; padding: 0 0.9rem; }
+    #auth-overlay .auth-card #auth-submit { min-height: 48px; }
+    #auth-overlay .form-control { margin-bottom: 0.7rem !important; }
+    #auth-overlay .form-control > label { margin-bottom: 0.3rem; font-size: 0.9rem; }
+    #auth-overlay .auth-consent label { font-size: 0.8125rem; line-height: 1.4; }
+    #auth-overlay .auth-consent .text-secondary[lang="ms"] { font-size: 0.75rem; line-height: 1.4; margin-top: 0.15rem; }
+    #auth-overlay .auth-links { margin-top: 0.85rem; gap: 0.35rem 0.9rem; font-size: 0.85rem; }
+    #auth-overlay .error-message { margin: 0 0 0.5rem; }
+}
+/* A short screen also starts at the top, so nothing hides above the window. */
+@media (max-height: 560px) {
+    #auth-overlay { align-items: flex-start; }
+}

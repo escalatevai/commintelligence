@@ -82,7 +82,7 @@ Monitored today
 - WhatsApp Business (client-paired)§
 - Broadcast, podcast and video clips you add‡
 
-Coming Soon
+Not monitored yet
 
 ### Coming soon
 

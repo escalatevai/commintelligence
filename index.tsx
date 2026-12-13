@@ -4320,7 +4320,8 @@ Return a single valid JSON object with these keys:
             if (!container) return;
             container.innerHTML = `<div class="view-header"><div><h2>${opts.videoOnly ? 'Video Analysis' : 'Audio Coverage'}</h2><p class="text-secondary">${opts.videoOnly ? 'Upload a video or paste a link to a video file. The app reads the sound, writes the transcript, finds every mention of a brand, and looks at six still frames for clients shown on screen but never spoken. Sentiment is an AI estimate, not a fact: listen before you rely on it.' : 'Play a broadcast or podcast clip, read the transcript, and jump to every mention of a brand. Sentiment is an AI estimate, not a fact: listen before you rely on it.'}</p></div><button type="button" id="au-pdf" class="btn btn-outline">Export PDF</button></div>
                 <details class="card pnew" id="au-add" style="margin-bottom:1rem;"><summary class="card-body pb-0"><h3>Add a clip</h3></summary><div class="card-body">
-                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
+                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'}</p>
+                    <details class="au-how"><summary>How this works</summary><p class="text-secondary">For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p></details>
                     <div class="cmp-fields">
                         <div class="form-control"><label for="au-file">${opts.videoOnly ? 'Video file' : 'Audio or video file'}</label><input id="au-file" type="file" accept="${opts.videoOnly ? 'video/*' : 'audio/*,video/*'}" class="input input-bordered w-full" /></div>
                         <div class="form-control"><label for="au-source">Where it is from</label><input id="au-source" class="input input-bordered w-full" maxlength="120" placeholder="e.g. Bernama Radio, morning news" /></div>
@@ -8730,7 +8731,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
                 if (!item.getAttribute('role')) item.setAttribute('role', 'button');
                 const label = item.querySelector('.nav-item__text')?.textContent?.trim();
-                if (label) item.setAttribute('aria-label', label);
+                if (label) { item.setAttribute('aria-label', label); item.title = label; } // the title names the icon when the sidebar is folded to its rail
                 item.setAttribute('aria-expanded', item.classList.contains('open') ? 'true' : 'false');
                 if (!item.dataset.kbd) {
                     item.dataset.kbd = '1';
@@ -9060,7 +9061,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const stored = localStorage.getItem('theme');
             // Light is the default, as in the approved design; dark only when the person chose it.
             const theme = stored === 'dark' ? 'dark' : 'light';
-            document.body.className = theme;
+            // Only the theme class changes here: a plain assignment would also drop sidebar-collapsed and nav-open.
+            document.body.classList.remove('light', 'dark');
+            document.body.classList.add(theme);
             document.documentElement.setAttribute('data-theme', theme);
             const sunIcon = document.getElementById('theme-icon-sun');
             const moonIcon = document.getElementById('theme-icon-moon');

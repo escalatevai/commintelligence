@@ -62,6 +62,49 @@ env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,
 env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,query,classified,sentiment,sector,audience,risk,risk_conf) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .run('r30', 'Maybank security guard alleges racial slur row; police report lodged and management apologises', 'https://example.com/r3-0', 'Malaysiakini', now - 5400, now, 'harness', 1, 'Negative', 'Banking & Finance', 'General public', 'none', 0);
 
+// HARNESS_CAMPAIGN=1 seeds one measured campaign (a month of coverage, a rival, and a content plan), so Campaign Performance has real numbers.
+if (process.env.HARNESS_CAMPAIGN) {
+    const clientId = env.sql.prepare('SELECT id FROM clients WHERE org_id = ?').get(user.org.id).id;
+    env.sql.prepare('UPDATE clients SET watchlist = ? WHERE id = ?').run(JSON.stringify({ include: ['Maybank'], exclude: [], competitors: [{ name: 'CIMB', terms: ['CIMB'] }] }), clientId);
+    const story = (id, title, source, daysAgo, sentiment) => env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,query,classified,sentiment,sector,audience) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id, title, 'https://example.com/' + id, source, Math.floor(Date.now() / 1000) - daysAgo * 86400, now, 'harness', 1, sentiment, 'Banking & Finance', 'General public');
+    [
+        ['c1', 'Maybank opens first-in-nation accessibility branch in Kuala Lumpur', 'The Star', 1, 'Positive'],
+        ['c2', 'Maybank and CIMB back shared fraud hotline', 'Bernama', 2, 'Positive'],
+        ['c3', 'Maybank customers report weekend app slowdown', 'Malaysiakini', 3, 'Negative'],
+        ['c4', 'Maybank pledges RM50 million for flood relief', 'NST', 5, 'Positive'],
+        ['c5', 'Maybank raises savings rate for first-time earners', 'The Edge', 6, 'Positive'],
+        ['c6', 'Maybank card campaign draws mixed response online', 'Free Malaysia Today', 8, 'Neutral'],
+        ['c7', 'Maybank steps in to help flood-hit towns', 'Malay Mail', 9, 'Positive'],
+        ['c8', 'Branch closures raise questions for rural customers', 'The Star', 11, 'Negative'],
+        ['c9', 'Maybank, CIMB among banks cutting transaction fees', 'Bernama', 12, 'Positive'],
+        ['c10', 'Maybank denies data leak claim', 'The Edge', 14, 'Negative'],
+        ['c11', 'Maybank Q3 profit meets analyst estimates', 'The Edge', 16, 'Neutral'],
+        ['c12', 'Maybank promotes Raya savings plan', 'NST', 18, 'Positive'],
+        ['c13', 'CIMB and Maybank partner on small business loans', 'Bernama', 20, 'Positive'],
+        ['c14', 'Maybank staff volunteer at coastal clean-up', 'Malay Mail', 23, 'Positive'],
+        ['c15', 'Maybank silent on service fee review', 'Malaysiakini', 26, 'Neutral'],
+        ['c16', 'Maybank welcomes new chief technology officer', 'The Star', 28, 'Neutral'],
+        ['b1', 'Maybank opens two branches in Johor', 'NST', 32, 'Positive'],
+        ['b2', 'Maybank app outage frustrates users', 'Malaysiakini', 35, 'Negative'],
+        ['b3', 'CIMB and Maybank share ATM network', 'The Star', 38, 'Positive'],
+        ['b4', 'Maybank reports steady quarter', 'Bernama', 41, 'Neutral'],
+        ['b5', 'Maybank sponsors school coding drive', 'Malay Mail', 44, 'Positive'],
+        ['b6', 'Customers question branch queue, Maybank responds', 'Free Malaysia Today', 47, 'Negative'],
+        ['b7', 'Maybank named top employer again', 'The Edge', 50, 'Positive'],
+        ['b8', 'CIMB leads on digital sign-ups, Maybank close behind', 'Bernama', 53, 'Neutral'],
+    ].forEach(([id, title, source, days, sentiment]) => story(id, title, source, days, sentiment));
+    const startsOn = new Date((Math.floor(Date.now() / 1000) - 29 * 86400) * 1000).toISOString().slice(0, 10);
+    const camp = await api(env, 'campaigns', 'POST', { cookie: user.cookie, body: { name: 'Raya savings push', clientId, startsOn, status: 'active' } });
+    const campId = camp.body.id;
+    for (const [title, plannedOn, channel, status] of [
+        ['Raya teaser film', startsOn, 'youtube', 'posted'], ['First-time saver explainer', startsOn, 'instagram', 'posted'],
+        ['Branch comeback stories', startsOn, 'facebook', 'ready'], ['Fraud hotline explainer', startsOn, 'tiktok', 'ready'],
+        ['Savings rate carousel', startsOn, 'instagram', 'drafting'], ['Flood relief recap', startsOn, 'press', 'idea'],
+        ['Raya greeting', startsOn, 'whatsapp', 'idea'],
+    ]) await api(env, 'content-plan', 'POST', { cookie: user.cookie, body: { title, plannedOn, channel, status, clientId, campaignId: campId } });
+}
+
 // a fake vector index that returns every stored headline as a close match, and a fake report store, so Claim Check can run
 env.VECTORIZE = { query: async () => ({ matches: env.sql.prepare('SELECT id FROM items').all().map((r, i) => ({ id: r.id, score: 0.9 - i * 0.05 })) }) };
 env.REPORTS = {
