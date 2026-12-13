@@ -188,6 +188,9 @@ test('the landing page says what is covered now: Telegram is live; WhatsApp and 
     assert.match(text, /Instagram/);
     assert.match(text, /Live broadcast capture/);
     assert.match(cov, /Anything under <em>Coming soon<\/em> is being built and is not monitored today\./, '"soon" never reads as "today"');
+    // The status pill and the heading say different things: they used to both read "Coming soon" in one column.
+    assert.match(cov, /<span class="cov__pill cov__pill--soon">Not monitored yet<\/span><h3>Coming soon<\/h3>/);
+    assert.match(cov, /<span class="cov__pill cov__pill--yes">Monitored today<\/span><h3>Covered<\/h3>/, 'the first column reads the same way: a status, then a heading');
     assert.match(cov, /a small local brand may show little or nothing/);
     assert.match(cov, /PRVAIL does not record live broadcasts/);
 });
