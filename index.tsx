@@ -8731,7 +8731,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
                 if (!item.getAttribute('role')) item.setAttribute('role', 'button');
                 const label = item.querySelector('.nav-item__text')?.textContent?.trim();
-                if (label) item.setAttribute('aria-label', label);
+                if (label) { item.setAttribute('aria-label', label); item.title = label; } // the title names the icon when the sidebar is folded to its rail
                 item.setAttribute('aria-expanded', item.classList.contains('open') ? 'true' : 'false');
                 if (!item.dataset.kbd) {
                     item.dataset.kbd = '1';
@@ -9061,7 +9061,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const stored = localStorage.getItem('theme');
             // Light is the default, as in the approved design; dark only when the person chose it.
             const theme = stored === 'dark' ? 'dark' : 'light';
-            document.body.className = theme;
+            // Only the theme class changes here: a plain assignment would also drop sidebar-collapsed and nav-open.
+            document.body.classList.remove('light', 'dark');
+            document.body.classList.add(theme);
             document.documentElement.setAttribute('data-theme', theme);
             const sunIcon = document.getElementById('theme-icon-sun');
             const moonIcon = document.getElementById('theme-icon-moon');
