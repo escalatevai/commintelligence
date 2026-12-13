@@ -9261,3 +9261,33 @@ body.sidebar-collapsed #app-container .sidebar__header::before {
     box-shadow: 0 6px 16px -12px rgba(0, 0, 0, 0.9);
 }
 
+/* ==========================================================================
+   SIGN-UP ON A PHONE. The form is taller than a phone screen. It used to sit
+   in the middle of a fixed overlay, so the top of it (the tabs and the title)
+   sat above the screen and could not be reached. On a phone the card now
+   starts at the top and the overlay scrolls. The fields are a little tighter
+   so the whole form is a shorter scroll, and the consent words stay as they
+   were. No text is changed or hidden.
+   ========================================================================== */
+@media (max-width: 640px) {
+    #auth-overlay {
+        align-items: flex-start;
+        padding: 0.75rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+    }
+    #auth-overlay .auth-card { width: 100%; }
+    #auth-overlay .auth-card .card-body { padding: 1.25rem 1.15rem 1.4rem; }
+    #auth-overlay .auth-card h2 { font-size: 1.35rem; margin: 0.35rem 0 0.15rem; }
+    #auth-overlay .card-body > p.text-secondary { margin: 0 0 0.9rem; font-size: 0.9rem; }
+    #auth-overlay .auth-card input:not([type="checkbox"]) { min-height: 46px; padding: 0 0.9rem; }
+    #auth-overlay .auth-card #auth-submit { min-height: 48px; }
+    #auth-overlay .form-control { margin-bottom: 0.7rem !important; }
+    #auth-overlay .form-control > label { margin-bottom: 0.3rem; font-size: 0.9rem; }
+    #auth-overlay .auth-consent label { font-size: 0.8125rem; line-height: 1.4; }
+    #auth-overlay .auth-consent .text-secondary[lang="ms"] { font-size: 0.75rem; line-height: 1.4; margin-top: 0.15rem; }
+    #auth-overlay .auth-links { margin-top: 0.85rem; gap: 0.35rem 0.9rem; font-size: 0.85rem; }
+    #auth-overlay .error-message { margin: 0 0 0.5rem; }
+}
+/* A short screen also starts at the top, so nothing hides above the window. */
+@media (max-height: 560px) {
+    #auth-overlay { align-items: flex-start; }
+}
