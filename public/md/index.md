@@ -2,13 +2,17 @@ PRAi
 
 Early access open · for Malaysian comms teams
 
-# Turn noise into proof and verify your work’s real impact.
+# See what Malaysia is saying, and prove what your work did.
 
-We capture Malaysian news in four languages every five minutes, plus your clients’ own talks on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source, every race, religion and royalty risk is flagged, and every report rests on evidence you can open.
+PRVAIL reads Malaysian news in four languages every five minutes, and follows your clients on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source. Every race, religion and royalty risk is flagged. You open the story behind every number.
 
 By invitation, for beta testers. Every figure links to its source, and every AI estimate is labelled as one.
 
-The Executive Briefing for a demo client: net sentiment, articles, negative share and top sector, each with its recommended action and the coverage behind it
+- Every 5 minutes
+- 4 languages
+- Source behind every number
+
+The PRVAIL Executive Briefing: net sentiment, articles in the last 24 hours and negative share, each with a chart, a note and a link to the coverage behind it
 
 ## What it does
 

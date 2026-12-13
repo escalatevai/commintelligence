@@ -37,7 +37,7 @@ export const hero = {
   languages: [
     {
       code: 'EN',
-      lines: ['Turn noise', 'into proof and verify', 'your work’s real impact.'],
+      lines: ['See what Malaysia', 'is saying, and prove', 'what your work did.'],
     },
     {
       code: 'BM',
@@ -52,9 +52,9 @@ export const hero = {
       lines: ['இரைச்சலை சான்றாக மாற்றி,', 'உங்கள் வேலையின்', 'உண்மையான தாக்கத்தைச் சரிபாருங்கள்.'],
     },
   ],
-  scriptWord: 'verify',
+  scriptWord: 'prove',
   description:
-    'We capture Malaysian news in four languages every five minutes, plus your clients’ own talks on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source, every race, religion and royalty risk is flagged, and every report rests on evidence you can open.',
+    'PRVAIL reads Malaysian news in four languages every five minutes, and follows your clients on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source. Every race, religion and royalty risk is flagged. You open the story behind every number.',
   primary: { label: 'Request early access', href: '#beta' },
   secondary: { label: 'See it in action', href: '#what-it-does' },
   footnote: 'By invitation, for beta testers. Every figure links to its source, and every AI estimate is labelled as one.',

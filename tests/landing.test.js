@@ -178,9 +178,9 @@ test('the hero body runs in a wide block, and the signature style outranks the e
     assert.match(last, /\.lp-hero \.hero-subheadline \{\s*max-width: 60rem !important;/);
     assert.match(last, /\.lp-hero \.hero-headline \.ai-highlight\.signature \{[^}]*font-family: "Caveat"[^}]*!important/);
     assert.match(last, /\.hl-pair \{ white-space: nowrap; \}/, '"verify your" cannot be split across lines');
-    assert.match(html, /<span class="hl-pair"><span class="ai-highlight signature">verify<\/span> your<\/span>/, 'the page groups the two words');
+    assert.match(html, /<span class="hl-pair"><span class="ai-highlight signature">prove<\/span> what<\/span>/, 'the page groups the two words');
     assert.doesNotMatch(html.match(/<h1 class="hero-headline[\s\S]*?<\/h1>/)[0], /—/, 'no long dash in the headline');
-    assert.match(html, /Turn noise <br class="hl-br">into proof and/, 'the middle line starts at "into proof"');
+    assert.match(html, /See what Malaysia <br class="hl-br">is saying, and/, 'the middle line starts at "is saying"');
     assert.match(css, /max-width: 600px\) \{[^}]*\.hl-br \{ display: none; \}/, 'and the forced break is off on a phone');
     assert.match(landingSrc, /split\('\\n'\)/, 'the toggle keeps the break');
 });
