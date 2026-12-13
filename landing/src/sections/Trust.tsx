@@ -8,22 +8,22 @@ export function Trust() {
   return (
     <section id="trust" className="scroll-mt-24 py-20 sm:py-28">
       <Container>
-        <Reveal className="max-w-[820px]">
+        <Reveal>
           <h2 className="text-balance text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[44px]">{trust.title}</h2>
         </Reveal>
 
         <dl className="mt-12">
           {trust.items.map((item, i) => (
             <Reveal key={item.term} delay={Math.min(i, 3) * 0.04}>
-              <div className="grid gap-2 border-t border-line-strong/60 py-6 sm:grid-cols-[220px_1fr] sm:gap-10">
+              <div className="grid gap-2 border-t border-line-strong/60 py-6 md:grid-cols-[200px_1fr] md:gap-10 lg:grid-cols-[260px_1fr] lg:gap-12">
                 <dt className="text-[15px] font-semibold leading-relaxed text-fg">{item.term}</dt>
-                <dd className="max-w-[720px] text-pretty text-[15px] leading-[1.7] text-fg/75">{item.body}</dd>
+                <dd className="prose-measure text-[15px] leading-[1.7] text-fg/75">{item.body}</dd>
               </div>
             </Reveal>
           ))}
         </dl>
 
-        <div className="mt-14 grid gap-4 md:grid-cols-2">
+        <div className="mt-14 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))]">
           <Reveal>
             <div className="depth relative h-full rounded-card bg-surface p-6 shadow-[0_1px_2px_rgb(56_44_26/0.05)]">
               <p className="text-[12px] uppercase tracking-[0.08em] text-faint">Monitored today</p>
@@ -43,7 +43,11 @@ export function Trust() {
 
           <Reveal delay={0.08}>
             <div className="depth relative h-full rounded-card bg-surface-2 p-6 [--depth-edge:var(--color-line)]">
-              <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-muted">Coming soon</h3>
+              {/* Empty kicker line, so both cards start their heading at the same height. */}
+              <p aria-hidden className="hidden text-[12px] uppercase tracking-[0.08em] text-faint md:block">
+                &nbsp;
+              </p>
+              <h3 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-muted">Coming soon</h3>
               <ul className="mt-5 flex flex-col gap-3">
                 {trust.coverage.coming.map((line) => (
                   <li key={line} className="flex items-start gap-3 text-[15px] leading-snug text-muted">

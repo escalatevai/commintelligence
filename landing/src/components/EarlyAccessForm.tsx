@@ -69,7 +69,7 @@ export function EarlyAccessForm({ withInvite = false }: { withInvite?: boolean }
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-8">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
         <div>
           <label htmlFor="ea-name" className="mb-2 block text-[13px] font-medium text-fg/80">
             {betaForm.fields.name.label}{' '}

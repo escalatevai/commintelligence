@@ -71,7 +71,7 @@ export function DashboardMock() {
         </div>
       </div>
 
-      <div className="grid gap-3 p-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
+      <div className="grid gap-3 p-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))] sm:px-5">
         {measures.map((m, i) => (
           <motion.article
             key={m.label}
@@ -137,7 +137,7 @@ export function DashboardMock() {
         ))}
       </div>
 
-      <div className="grid gap-3 px-4 pb-5 sm:grid-cols-2 sm:px-5">
+      <div className="grid gap-3 px-4 pb-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))] sm:px-5">
         <div className="depth relative rounded-[12px] bg-surface p-4 shadow-[0_1px_2px_rgb(56_44_26/0.05)]">
           <div className="flex items-center gap-2">
             <p className="text-[12px] font-medium">AI summary of the day</p>
