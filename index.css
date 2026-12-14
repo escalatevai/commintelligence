@@ -7490,7 +7490,7 @@ html[data-theme] body #app-container :is(.btn, button, select, input, textarea, 
     transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 html[data-theme] body #app-container .btn { border-radius: 8px; font-weight: var(--w-semibold); font-size: var(--type-small); padding: 0.5rem 0.9rem; gap: var(--sp-2); min-height: 36px; }
-html[data-theme] body #app-container .btn-primary { background: var(--teal); border: 1px solid var(--teal); color: #ffffff; box-shadow: none; }
+html[data-theme] body #app-container .btn-primary { background: var(--app-accent); border: 1px solid var(--app-accent); color: var(--app-accent-text); box-shadow: none; }
 html[data-theme] body #app-container .btn-primary:not(:disabled):hover { background: var(--teal-deep); border-color: var(--teal-deep); filter: none; }
 html[data-theme] body #app-container .btn-outline { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); }
 html[data-theme] body #app-container .btn-outline:not(:disabled):hover { background: var(--surface-light); border-color: var(--ink-3); }
@@ -9489,14 +9489,15 @@ html[data-theme] body #app-container #marketing-performance-view .mk-bars { max-
 
 /* ==========================================================================
    TIDE DESIGN LAYER
-   The app's look from the Tide theme file (docs/tide-custom-theme.json): the
-   lagoon surface #0c1f1e, one green action colour, soft 14px cards, and a
-   lagoon wallpaper under the dark side. The landing page stays light.
+   The app's look: the lagoon surface #0c1f1e, one green action colour, soft
+   14px cards, and a lagoon wallpaper under the dark side. The landing page
+   stays light.
    Every colour here comes from a --ds-* token, so one value changes the app.
    ========================================================================== */
 
 /* The dark side shows the wallpaper, so the canvas and the content column step
-   out of the way. The dither and the bottom gradient sit on top of the photo. */
+   out of the way. A bottom gradient sits on top of the photo, so text stays
+   readable on the lower part of the screen. */
 body.dark { background-color: var(--ds-canvas); }
 body.dark::before,
 body.dark::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
@@ -9507,11 +9508,7 @@ body.dark::before {
   transform: scale(1.08);
 }
 body.dark::after {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23101820' fill-opacity='0.18'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23c8d8c0' fill-opacity='0.07'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23c8d8c0' fill-opacity='0.05'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23f6eee0' fill-opacity='0.05'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23c8d8c0' fill-opacity='0.04'/%3E%3C/svg%3E"),
-    linear-gradient(to bottom, rgba(12, 31, 30, 0) 0%, rgba(12, 31, 30, 0.12) 54%, rgba(12, 31, 30, 0.9) 100%);
-  background-size: 4.5px 4.5px, 100% 100%;
-  background-repeat: repeat, no-repeat;
+  background-image: linear-gradient(to bottom, rgba(12, 31, 30, 0) 0%, rgba(12, 31, 30, 0.12) 54%, rgba(12, 31, 30, 0.9) 100%);
 }
 body.dark #app-container,
 body.dark #landing-page { position: relative; z-index: 1; }
@@ -9520,10 +9517,6 @@ body.dark #landing-page { position: relative; z-index: 1; }
 html[data-theme] body.dark #app-container { background: transparent !important; }
 html[data-theme] body.dark #app-container #main-content,
 html[data-theme] body.dark #app-container .main-wrapper { background: transparent !important; background-image: none !important; }
-/* Text links and marks read as the lifted mint on the dark side; the deep accent
-   stays for filled buttons, where white text sits on it. */
-html[data-theme] body.dark #app-container { --primary: var(--ds-brand); --primary-hover: var(--ds-brand-hover); --app-ink: var(--ds-brand); --teal: var(--ds-brand); }
-
 /* Cards, panels and the header sit as glass over the lagoon, not as flat boxes. */
 body.dark #app-container .card,
 body.dark #app-container .glass-card,
@@ -9540,10 +9533,7 @@ body.dark #app-container .header {
   backdrop-filter: blur(14px) saturate(125%);
 }
 
-/* One action colour: filled buttons carry the deep accent with white text, links
-   and marks use the lifted mint so they read on the dark surface. */
-html[data-theme] #app-container .btn-primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-accent-text); }
-html[data-theme] #app-container .btn-primary:hover { background: var(--ds-brand-hover); border-color: var(--ds-brand-hover); }
+/* The one action colour, for the controls that carry it as a filled mark. */
 body.dark #app-container .toggle-btn.active,
 body.dark #app-container .segment-tab.active,
 body.dark #app-container .how-step__num { background-color: var(--ds-brand-strong); border-color: var(--ds-brand-strong); color: var(--ds-on-brand); }
