@@ -4690,7 +4690,7 @@ dialog.wizard::backdrop { background: rgba(15, 23, 42, 0.55); }
 .wizard__actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
 dialog.wizard { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 2rem); overflow: auto; }
 dialog.wizard .btn { font: inherit; font-size: 0.9rem; padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer; }
-dialog.wizard .btn-primary { background: #fbbf24; color: #111; border: 0; font-weight: 650; }
+dialog.wizard .btn-primary { background: var(--ds-brand-strong); color: var(--ds-on-brand); border: 1px solid var(--ds-brand-strong); font-weight: 650; }
 dialog.wizard .btn-primary:disabled { opacity: 0.6; cursor: progress; }
 dialog.wizard .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--ps-line); }
 dialog.wizard :is(input, select, textarea) { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-canvas); color: var(--text-primary); }
@@ -9137,10 +9137,11 @@ html[data-theme] body #app-container .kpi--alive {
 }
 
 /* --- Buttons ------------------------------------------------------------
-   One height, one radius, one weight. Primary is amber with white text; the
-   outline button is a hairline on the card; ghost is text only. Nothing lifts
-   on hover: the colour changes, quietly. */
-html[data-theme] body #app-container .btn {
+   One height, one radius, one weight. Primary is the Tide action green with
+   white text; the outline button is a hairline on the card; ghost is text only.
+   Nothing lifts on hover: the colour changes, quietly. Dialogs sit outside
+   #app-container, so they are matched here too. */
+html[data-theme] body :is(#app-container, dialog) .btn {
     min-height: var(--ds-control-h);
     height: auto;
     padding: 0.5rem 0.875rem;
@@ -9153,41 +9154,41 @@ html[data-theme] body #app-container .btn {
     transform: none;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-html[data-theme] body #app-container .btn:hover,
-html[data-theme] body #app-container .btn:active { transform: none; }
-html[data-theme] body #app-container :is(.btn-primary, .btn--primary) {
+html[data-theme] body :is(#app-container, dialog) .btn:hover,
+html[data-theme] body :is(#app-container, dialog) .btn:active { transform: none; }
+html[data-theme] body :is(#app-container, dialog) :is(.btn-primary, .btn--primary) {
     background: var(--ds-brand-strong) !important;
     border: 1px solid var(--ds-brand-strong) !important;
     color: #ffffff !important;
     box-shadow: var(--ds-shadow-xs);
 }
-html[data-theme] body #app-container :is(.btn-primary, .btn--primary):hover {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-primary, .btn--primary):hover {
     background: var(--ds-brand-hover) !important;
     border-color: var(--ds-brand-hover) !important;
     box-shadow: var(--ds-shadow-sm);
 }
-html[data-theme] body #app-container :is(.btn-outline, .btn--secondary) {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-outline, .btn--secondary) {
     background: var(--ds-surface);
     border: 1px solid var(--ds-line-strong);
     color: var(--ds-ink);
     box-shadow: none;
 }
-html[data-theme] body #app-container :is(.btn-outline, .btn--secondary):hover {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-outline, .btn--secondary):hover {
     background: var(--ds-surface-2);
     border-color: var(--ds-ink-3);
     color: var(--ds-ink);
 }
-html[data-theme] body #app-container :is(.btn-ghost, .btn--icon) {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-ghost, .btn--icon) {
     background: transparent;
     border: 1px solid transparent;
     color: var(--ds-ink-2);
     box-shadow: none;
 }
-html[data-theme] body #app-container :is(.btn-ghost, .btn--icon):hover { background: var(--ds-surface-2); color: var(--ds-ink); }
-html[data-theme] body #app-container .btn:disabled { opacity: 0.55; box-shadow: none; }
-html[data-theme] body #app-container .btn-sm { min-height: 2rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
-html[data-theme] body #app-container .btn-lg { min-height: 2.75rem; padding: 0.6875rem 1.25rem; font-size: 0.9375rem; }
-html[data-theme] body #app-container .btn-square { padding: 0.4375rem; aspect-ratio: 1; }
+html[data-theme] body :is(#app-container, dialog) :is(.btn-ghost, .btn--icon):hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+html[data-theme] body :is(#app-container, dialog) .btn:disabled { opacity: 0.55; box-shadow: none; }
+html[data-theme] body :is(#app-container, dialog) .btn-sm { min-height: 2rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+html[data-theme] body :is(#app-container, dialog) .btn-lg { min-height: 2.75rem; padding: 0.6875rem 1.25rem; font-size: 0.9375rem; }
+html[data-theme] body :is(#app-container, dialog) .btn-square { padding: 0.4375rem; aspect-ratio: 1; }
 
 /* --- Fields ------------------------------------------------------------ */
 html[data-theme] body #app-container :is(input.form-input, select.form-select, textarea.form-textarea, .form-input, .form-select, .form-textarea, .input, .select, .textarea, .input-bordered) {

@@ -213,6 +213,13 @@ test.describe('Brand', () => {
     const objective = page.getByRole('button', { name: 'Set an objective' });
     await expect(objective).toBeVisible();
     expect(await objective.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    // A dialog is appended to <body>, outside #app-container, and must take the same fill and text.
+    await page.locator('#feedback-open').first().click();
+    const send = page.getByRole('button', { name: 'Send feedback' });
+    await expect(send).toBeVisible();
+    expect(await send.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    expect(await send.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    await page.keyboard.press('Escape');
     // Tailwind v4 serialises indigo-500 as oklch; older builds as rgb. Both are #6366F1.
     const aiBorder = await page.locator('.dash-ai-card').evaluate((el) => getComputedStyle(el).borderTopColor);
     expect(['rgb(99, 102, 241)', 'oklch(0.585 0.233 277.117)']).toContain(aiBorder);

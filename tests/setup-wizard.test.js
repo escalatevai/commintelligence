@@ -26,6 +26,10 @@ test('guided setup opens once for a new workspace with no clients, can be reopen
     assert.match(wiz, /id="wz-skip">Not now/);
     assert.match(wiz, /localStorage\.setItem\('prvail\.wizard\.done', '1'\)/);
     assert.match(css, /dialog\.wizard \{ border: 0;/);
+    // The wizard lives outside #app-container, so it takes the same button rules there and must not keep the old amber fill.
+    assert.match(css, /dialog\.wizard \.btn-primary \{ background: var\(--ds-brand-strong\); color: var\(--ds-on-brand\);/);
+    assert.doesNotMatch(css, /dialog\.wizard \.btn-primary \{[^}]*#fbbf24/);
+    assert.match(css, /html\[data-theme\] body :is\(#app-container, dialog\) :is\(\.btn-primary, \.btn--primary\) \{/);
 });
 
 test('the collapsed sidebar shows the brand mark, not a letter tile', () => {
