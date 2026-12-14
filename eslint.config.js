@@ -10,6 +10,7 @@ export default tseslint.config(
         ignores: [
             'node_modules/**',
             'dist/**',
+            'landing/dist/**', // built landing bundles; landing/.gitignore keeps them out of git
             'public/**',
             'migrations/**',
             'eval/**',
