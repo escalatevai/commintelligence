@@ -9166,7 +9166,6 @@ html[data-theme] body #app-container :is(.btn-primary, .btn--primary):hover {
     border-color: var(--ds-brand-hover) !important;
     box-shadow: var(--ds-shadow-sm);
 }
-html[data-theme="dark"] body #app-container :is(.btn-primary, .btn--primary) { color: #0b0d10 !important; }
 html[data-theme] body #app-container :is(.btn-outline, .btn--secondary) {
     background: var(--ds-surface);
     border: 1px solid var(--ds-line-strong);
