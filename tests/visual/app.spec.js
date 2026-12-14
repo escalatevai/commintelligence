@@ -138,12 +138,61 @@ test.describe('Boot', () => {
   });
 });
 
+test.describe('Dashboard evidence handoff', () => {
+  test('date-filtered negative evidence keeps the exact range and sentiment in Monitor', async ({ page, context }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('prvail.dash.start.tour', '1'); } catch { /* storage blocked */ } });
+    await signIn(page, context);
+
+    let comparisonEnd;
+    await page.route('**/api/overview*', async (route) => {
+      const response = await route.fetch();
+      const overview = await response.json();
+      comparisonEnd = overview.generatedAt;
+      overview.sentimentComparison = {
+        current: { tagged: 10, negative: 7 },
+        previous: { tagged: 10, negative: 1 },
+      };
+      await route.fulfill({ response, json: overview });
+    });
+
+    await page.getByRole('tab', { name: 'This week' }).click();
+    await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText(/Negative share rose 60 percentage points/)).toBeVisible();
+
+    const expectedFrom = comparisonEnd - 86400;
+    const expectedTo = comparisonEnd;
+    const evidenceRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '30'
+        && url.searchParams.get('sentiment') === 'Negative';
+    });
+    await page.getByRole('button', { name: 'Current period articles' }).click();
+    const evidenceUrl = new URL((await evidenceRequest).url());
+    expect(evidenceUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(evidenceUrl.searchParams.get('to')).toBe(String(expectedTo));
+
+    await expect(page.getByRole('heading', { name: 'Current period negative articles' })).toBeVisible();
+    const monitorRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '60';
+    });
+    await page.getByRole('button', { name: 'Open all in Monitor' }).click();
+    const monitorUrl = new URL((await monitorRequest).url());
+    expect(monitorUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(monitorUrl.searchParams.get('to')).toBe(String(expectedTo));
+    expect(monitorUrl.searchParams.get('sentiment')).toBe('Negative');
+    await expect(page.locator('#feed-period-filter')).toContainText('Date range:');
+    await expect(page.locator('#feed-filter-sentiment')).toHaveValue('Negative');
+  });
+});
+
 test.describe('Brand', () => {
-  // The app has one action colour: amber #92400E with white text (7:1). The landing keeps its own bright amber
-  // call to action with near-black text. Indigo #6366F1 stays reserved for AI-assisted content.
-  test('the app primary is the enterprise amber, the landing call to action stays amber, and AI keeps indigo', async ({ page, context }) => {
-    const AMBER = 'rgb(146, 64, 14)'; // #92400E, the app primary in light mode
-    const MENU_WORD = 'rgb(252, 211, 77)'; // amber words on the ink rail
+  // The app has one action colour: Tide green #0C5D24 with white text, in light and dark mode. The landing keeps its own
+  // bright amber call to action with near-black text. Indigo #6366F1 stays reserved for AI-assisted content.
+  test('the app primary is Tide green in both themes, the landing call to action stays amber, and AI keeps indigo', async ({ page, context }) => {
+    const GREEN = 'rgb(12, 93, 36)'; // #0C5D24, the app primary
+    const ON_FILL = 'rgb(255, 255, 255)'; // .btn-primary text
+    const MENU_WORD = 'rgb(138, 231, 178)'; // mint words on the ink rail
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     expect(await page.locator('.nav-request').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(234, 179, 8)');
@@ -152,9 +201,25 @@ test.describe('Brand', () => {
     await signIn(page, context);
     await page.getByRole('tab', { name: 'This week' }).click();
     await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
-    expect(await page.locator('#dash-weekly-report').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(AMBER);
-    // The row for the open screen is a quiet amber wash with amber words, not a solid block.
+    const report = page.locator('#dash-weekly-report');
+    expect(await report.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    // The row for the open screen is a quiet wash with mint words, not a solid block.
     expect(await page.locator('.sub-nav-item.active').first().evaluate((el) => getComputedStyle(el).color)).toBe(MENU_WORD);
+    // The filled buttons read white on green in dark mode too, not near-black on the deep green.
+    await page.locator('#theme-toggle-button').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await report.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    expect(await report.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(254, 255, 255)');
+    const objective = page.getByRole('button', { name: 'Set an objective' });
+    await expect(objective).toBeVisible();
+    expect(await objective.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    // A dialog is appended to <body>, outside #app-container, and must take the same fill and text.
+    await page.locator('#feedback-open').first().click();
+    const send = page.getByRole('button', { name: 'Send feedback' });
+    await expect(send).toBeVisible();
+    expect(await send.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    expect(await send.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    await page.keyboard.press('Escape');
     // Tailwind v4 serialises indigo-500 as oklch; older builds as rgb. Both are #6366F1.
     const aiBorder = await page.locator('.dash-ai-card').evaluate((el) => getComputedStyle(el).borderTopColor);
     expect(['rgb(99, 102, 241)', 'oklch(0.585 0.233 277.117)']).toContain(aiBorder);

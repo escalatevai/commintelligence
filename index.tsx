@@ -987,6 +987,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const stampOf = (unixSeconds: number) => `${new Date(unixSeconds * 1000).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' })} MYT`;
 
         const feedFilters = { sector: '', sentiment: '', audience: '', risk: '', state: '' };
+        const feedPeriod = { from: '', to: '' };
+        const syncFeedPeriodBadge = () => {
+            const badge = document.getElementById('feed-period-filter');
+            if (!badge) return;
+            const active = !!feedPeriod.from && !!feedPeriod.to;
+            badge.hidden = !active;
+            if (active) {
+                const from = new Date(Number(feedPeriod.from) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                const to = new Date((Number(feedPeriod.to) - 1) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                badge.querySelector('span')!.textContent = `Date range: ${from} to ${to}`;
+            }
+        };
         let feedStateTouched = false; // until the user picks a state, the feed opens on the current client's home state
         let feedChannel: 'news' | 'social' | 'whatsapp' | 'facebook' | 'threads' | 'telegram' = 'news';
         // The feed opens on every article (broad) with routine weather and traffic bulletins left out. Both choices are remembered on this device.
@@ -1354,6 +1366,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const status = document.getElementById('intel-feed-status');
             if (!list || !status) return null;
             const qs = new URLSearchParams({ limit: '60' });
+            if (feedPeriod.from) qs.set('from', feedPeriod.from);
+            if (feedPeriod.to) qs.set('to', feedPeriod.to);
             (Object.keys(feedFilters) as (keyof typeof feedFilters)[]).forEach(k => { if (feedFilters[k]) qs.set(k, feedFilters[k]); });
             try {
                 const res = await apiFetch(`/api/feed?${qs}`);
@@ -1366,6 +1380,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         : `<div class="empty-state"><h3>No articles yet</h3><p>Malaysian headlines appear here as the app collects them, every 5 minutes.</p></div>`;
                     list.querySelector('[data-clear-feed-filters]')?.addEventListener('click', () => {
                         (['sector', 'sentiment', 'audience', 'risk', 'state'] as const).forEach((k) => { feedFilters[k] = ''; const el = document.getElementById(`feed-filter-${k}`) as HTMLSelectElement | null; if (el) el.value = ''; });
+                        feedPeriod.from = ''; feedPeriod.to = ''; syncFeedPeriodBadge();
                         feedStateTouched = true; loadFeed();
                     });
                 } else {
@@ -1499,6 +1514,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <select id="feed-filter-state" aria-label="Filter news by state" class="select select-bordered w-full" title="Applies to news: headlines that name the state.">${stateOptionsHtml('', 'All Malaysia')}</select>
                     <select id="feed-filter-audience" aria-label="Filter by stakeholder audience" class="select select-bordered w-full">${opt(INTEL_AUDIENCES, 'All stakeholder audiences')}</select>
                 </div>
+                <div id="feed-period-filter" class="flex flex-wrap items-center gap-2 text-sm text-secondary" hidden><span></span><button type="button" class="link-button" aria-label="Clear date range">Clear date range</button></div>
                 <p class="text-secondary" style="margin:0 0 0.6rem;font-size:0.8rem;">Sentiment tags are AI estimates from the headline. Check the story before you act on one. A tag marked <em>reviewed</em> was checked by a person.</p>
                 <div class="feed-split">
                     <div class="signal-feed-column" id="intel-feed-list"></div>
@@ -1506,6 +1522,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
             wireNlSearch(container);
+            syncFeedPeriodBadge();
+            container.querySelector('#feed-period-filter button')?.addEventListener('click', () => { feedPeriod.from = ''; feedPeriod.to = ''; syncFeedPeriodBadge(); loadFeed(); });
             // Article inspector (wide screens): choosing a story shows it large on the right. The panel is a copy, and every control in it hands its
             // action to the same control on the story itself, so tagging, correcting and sending to Verify or a report work exactly as in the list.
             (() => {
@@ -7181,14 +7199,16 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const headlines = headlineHtml(hideOther);
             // Every number on this page stands on coverage a person can read. `openEvidence` opens the feed showing exactly that coverage:
             // the dashboard counts national news, so the client's home state is cleared, and the channel is set back to news.
-            const openEvidence = (e: { sentiment?: string; sector?: string }) => {
-                void openEvidenceDrawer({ title: [e.sentiment, e.sector].filter(Boolean).join(' · ') + (e.sentiment || e.sector ? ' coverage' : 'Newest coverage'), sector: e.sector, sentiment: e.sentiment, onMonitor: () => goFeedEvidence(e) });
+            const openEvidence = (e: { sentiment?: string; sector?: string; from?: number; to?: number; label?: string }) => {
+                void openEvidenceDrawer({ title: e.label || ([e.sentiment, e.sector].filter(Boolean).join(' · ') + (e.sentiment || e.sector ? ' coverage' : 'Newest coverage')), sector: e.sector, sentiment: e.sentiment, from: e.from, to: e.to, onMonitor: () => goFeedEvidence(e) });
             };
-            const goFeedEvidence = (e: { sentiment?: string; sector?: string }) => {
+            const goFeedEvidence = (e: { sentiment?: string; sector?: string; from?: number; to?: number }) => {
                 feedChannel = 'news';
                 feedFilters.sector = e.sector || '';
                 feedFilters.sentiment = e.sentiment || '';
                 feedFilters.audience = ''; feedFilters.risk = '';
+                feedPeriod.from = e.from === undefined ? '' : String(e.from);
+                feedPeriod.to = e.to === undefined ? '' : String(e.to);
                 feedFilters.state = ''; feedStateTouched = true; // the figures above are national, so the evidence must be too
                 switchView('signal-feed-view');
             };
@@ -7237,6 +7257,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 ],
                 watchHtml, otherCount,
                 headlinesHtml: headlines, hideOther, estimateBadgeHtml: estimateBadge(), verifiedBadgeHtml: verifiedBadge(),
+                comparison: { current: d.articles24h, previous: d.articlesPrev24h, from: d.generatedAt - 86400, to: d.generatedAt, sentiment: d.sentimentComparison },
                 socialClientName: socialClient ? socialClient.name : null,
                 taggedPct: d.quality.total ? Math.round((d.quality.tagged / d.quality.total) * 100) : 0,
                 sourcesText: d.sources.map((s: any) => `${s.source} (${s.n})`).join(', '),

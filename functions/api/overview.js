@@ -24,10 +24,12 @@ async function computeShared(env) {
     const all = (sql, ...a) => env.DB.prepare(sql).bind(...a).all().then((r) => r.results);
 
     const since = await one('SELECT MIN(fetched_at) AS t FROM items');
-    const [last24, prev24, mix, trend, sectors, latest, sources, lastPull, quality, topVoices] = await Promise.all([
+    const [last24, prev24, mix, currentSentiment, previousSentiment, trend, sectors, latest, sources, lastPull, quality, topVoices] = await Promise.all([
         one('SELECT COUNT(*) AS n FROM items WHERE published_at >= ?', d1),
         one('SELECT COUNT(*) AS n FROM items WHERE published_at >= ? AND published_at < ?', d2, d1),
         all("SELECT sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 GROUP BY sentiment", d7),
+        one("SELECT COUNT(*) AS tagged, SUM(CASE WHEN sentiment = 'Negative' THEN 1 ELSE 0 END) AS negative FROM items WHERE published_at >= ? AND published_at < ? AND classified = 1 AND sentiment IN ('Positive','Neutral','Negative')", d1, now),
+        one("SELECT COUNT(*) AS tagged, SUM(CASE WHEN sentiment = 'Negative' THEN 1 ELSE 0 END) AS negative FROM items WHERE published_at >= ? AND published_at < ? AND classified = 1 AND sentiment IN ('Positive','Neutral','Negative')", d2, d1),
         all("SELECT date(published_at, 'unixepoch') AS day, COUNT(*) AS n, SUM(CASE WHEN sentiment='Positive' THEN 1 ELSE 0 END) AS pos, SUM(CASE WHEN sentiment='Negative' THEN 1 ELSE 0 END) AS neg FROM items WHERE published_at >= ? AND classified = 1 GROUP BY day ORDER BY day", d7),
         all("SELECT sector, sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 AND sector IS NOT NULL GROUP BY sector, sentiment", d7),
         // Fetch a generous slice so near-duplicate wire stories can be grouped before we keep the newest ten.
@@ -43,6 +45,10 @@ async function computeShared(env) {
         collectingSince: since && since.t ? since.t : null,
         articles24h: last24.n,
         articlesPrev24h: prev24.n,
+        sentimentComparison: {
+            current: { tagged: currentSentiment.tagged || 0, negative: currentSentiment.negative || 0 },
+            previous: { tagged: previousSentiment.tagged || 0, negative: previousSentiment.negative || 0 },
+        },
         sentimentMix: Object.fromEntries(['Positive', 'Neutral', 'Negative'].map((s) => [s, (mix.find((r) => r.sentiment === s) || {}).n || 0])),
         trendDays: 7, // the trend chart and the sentiment numbers both cover this many days, so the screen's "last 7 days" label is honest
         trend, sectors, sources, topVoices,

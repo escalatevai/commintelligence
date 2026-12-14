@@ -53,6 +53,19 @@ test('/api/feed: routine bulletins are hidden on request and counted, grouping i
     assert.equal((await api(env, 'feed', 'GET', { cookie: other.cookie, qs: '?clientId=c1' })).status, 404, 'not their client');
 });
 
+test('/api/feed: date filters include from, exclude to, and reject invalid ranges', async () => {
+    const env = makeEnv();
+    const owner = await signUp(env, { orgName: 'Date filter test' });
+    const now = Math.floor(Date.now() / 1000);
+    const put = (id, publishedAt) => env.sql.prepare('INSERT INTO items (id, title, url, source, published_at, fetched_at, classified) VALUES (?,?,?,?,?,?,0)').run(id, `Story ${id}`, `https://x.my/${id}`, `Source ${id}`, publishedAt, now);
+    put('date-before', now - 301); put('date-start', now - 300); put('date-middle', now - 150); put('date-end', now - 100);
+
+    const result = await api(env, 'feed', 'GET', { cookie: owner.cookie, qs: `?from=${now - 300}&to=${now - 100}&raw=1` });
+    assert.deepEqual(result.body.items.map((item) => item.id), ['date-middle', 'date-start']);
+    assert.equal((await api(env, 'feed', 'GET', { cookie: owner.cookie, qs: '?from=invalid' })).status, 400);
+    assert.equal((await api(env, 'feed', 'GET', { cookie: owner.cookie, qs: `?to=${now + 86401}` })).status, 400);
+});
+
 test('the Monitor feed screen: one compact top bar, a single search line with inline voice, a scope toggle, an exclude pill and three-zone cards that open a slide-over', async () => {
     const fs = await import('node:fs');
     const app = fs.readFileSync(new URL('../index.tsx', import.meta.url), 'utf8');
@@ -60,6 +73,7 @@ test('the Monitor feed screen: one compact top bar, a single search line with in
         'data-open-claim', 'data-open-draft', 'data-related-toggle', 'Ask in plain words across EN, BM, 中文, தமிழ்', 'routine weather hidden', 'duplicate'])
         assert.ok(app.includes(s), s);
     assert.ok(app.includes('id="nl-query" data-voice'), 'the search box is still a voice field');
+    for (const s of ["feedPeriod.from = e.from === undefined ? '' : String(e.from)", "if (feedPeriod.from) qs.set('from', feedPeriod.from)", 'id="feed-period-filter"', 'Clear date range']) assert.ok(app.includes(s), s);
     const drawer = fs.readFileSync(new URL('../evidence-drawer.ts', import.meta.url), 'utf8');
     for (const s of ['openActionDrawer', 'Check as claim', 'Draft response', '/api/claim', '/api/draft']) assert.ok(drawer.includes(s), s);
     assert.ok(!/innerHTML/.test(drawer), 'the drawer is built with DOM calls only');

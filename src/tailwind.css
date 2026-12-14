@@ -10,18 +10,18 @@
 @plugin "daisyui/theme" {
   name: "light";
   default: true;
-  --color-primary: #92400e;
+  --color-primary: #0c5d24;
   --color-primary-content: #ffffff;
-  --color-secondary: #475467;
+  --color-secondary: #35514c;
   --color-secondary-content: #ffffff;
-  --color-accent: #18181b;
+  --color-accent: #0c1f1e;
   --color-accent-content: #ffffff;
-  --color-neutral: #667085;
+  --color-neutral: #5a736d;
   --color-neutral-content: #ffffff;
   --color-base-100: #ffffff;
-  --color-base-200: #f5f6f8;
-  --color-base-300: #e3e6eb;
-  --color-base-content: #101828;
+  --color-base-200: #eef3ee;
+  --color-base-300: #d7e3d9;
+  --color-base-content: #0c1f1e;
   --color-info: #175cd3;
   --color-info-content: #ffffff;
   --color-success: #067647;
@@ -30,39 +30,39 @@
   --color-warning-content: #ffffff;
   --color-error: #b42318;
   --color-error-content: #ffffff;
-  --radius-box: 10px;
-  --radius-btn: 6px;
-  --radius-field: 6px;
-  --radius-selector: 6px;
+  --radius-box: 14px;
+  --radius-btn: 8px;
+  --radius-field: 8px;
+  --radius-selector: 8px;
   --border: 1px;
 }
 
 @plugin "daisyui/theme" {
   name: "dark";
-  --color-primary: #facc15;
-  --color-primary-content: #0b0d10;
-  --color-secondary: #a9b1bd;
-  --color-secondary-content: #0b0d10;
-  --color-accent: #f2f4f7;
-  --color-accent-content: #0b0d10;
-  --color-neutral: #98a2b3;
-  --color-neutral-content: #0b0d10;
-  --color-base-100: #14171c;
-  --color-base-200: #0b0d10;
-  --color-base-300: #262b33;
-  --color-base-content: #f2f4f7;
-  --color-info: #53b1fd;
-  --color-info-content: #0b0d10;
-  --color-success: #32d583;
-  --color-success-content: #0b0d10;
-  --color-warning: #fdb022;
-  --color-warning-content: #0b0d10;
-  --color-error: #f97066;
-  --color-error-content: #0b0d10;
-  --radius-box: 10px;
-  --radius-btn: 6px;
-  --radius-field: 6px;
-  --radius-selector: 6px;
+  --color-primary: #0c5d24;
+  --color-primary-content: #feffff;
+  --color-secondary: #b9d0ca;
+  --color-secondary-content: #0c1f1e;
+  --color-accent: #feffff;
+  --color-accent-content: #0c1f1e;
+  --color-neutral: #92ada7;
+  --color-neutral-content: #0c1f1e;
+  --color-base-100: #102a28;
+  --color-base-200: #0c1f1e;
+  --color-base-300: #1f413d;
+  --color-base-content: #feffff;
+  --color-info: #7cc7f5;
+  --color-info-content: #0c1f1e;
+  --color-success: #5fd08a;
+  --color-success-content: #0c1f1e;
+  --color-warning: #e6b45a;
+  --color-warning-content: #0c1f1e;
+  --color-error: #f28b82;
+  --color-error-content: #0c1f1e;
+  --radius-box: 14px;
+  --radius-btn: 8px;
+  --radius-field: 8px;
+  --radius-selector: 8px;
   --border: 1px;
 }
 
@@ -76,45 +76,45 @@
   --font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --color-canvas: #f5f6f8;
+  --color-canvas: #eef3ee;
   --color-surface: #ffffff;
-  --color-surface-2: #f0f2f5;
-  --color-line: #e3e6eb;
-  --color-line-strong: #cfd4dc;
-  --color-ink: #101828;
-  --color-ink-muted: #475467;
-  --color-ink-faint: #667085;
-  --color-brand: #a16207;
-  --color-brand-strong: #92400e;
-  --color-brand-soft: #fdf4e3;
+  --color-surface-2: #e6eee7;
+  --color-line: #d7e3d9;
+  --color-line-strong: #b9ccbd;
+  --color-ink: #0c1f1e;
+  --color-ink-muted: #35514c;
+  --color-ink-faint: #5a736d;
+  --color-brand: #0c5d24;
+  --color-brand-strong: #0c5d24;
+  --color-brand-soft: #e4f1e7;
   --color-ok: #067647;
   --color-warn: #b54708;
   --color-danger: #b42318;
 
-  --radius-control: 6px;
-  --radius-card: 10px;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-pop: 0 12px 32px -12px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.06);
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(9 40 33 / 0.06);
+  --shadow-pop: 0 14px 34px -14px rgb(9 40 33 / 0.28), 0 2px 6px rgb(9 40 33 / 0.07);
   --ease-quiet: cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
 /* Dark mode values for the same tokens. */
 [data-theme="dark"],
 .dark {
-  --color-canvas: #0b0d10;
-  --color-surface: #14171c;
-  --color-surface-2: #1c2027;
-  --color-line: #262b33;
-  --color-line-strong: #363c46;
-  --color-ink: #f2f4f7;
-  --color-ink-muted: #a9b1bd;
-  --color-ink-faint: #8a93a1;
-  --color-brand: #facc15;
-  --color-brand-strong: #fde047;
-  --color-brand-soft: rgb(250 204 21 / 0.12);
-  --color-ok: #32d583;
-  --color-warn: #fdb022;
-  --color-danger: #f97066;
+  --color-canvas: #0c1f1e;
+  --color-surface: #102a28;
+  --color-surface-2: #16342f;
+  --color-line: #1f413d;
+  --color-line-strong: #2d5a54;
+  --color-ink: #feffff;
+  --color-ink-muted: #b9d0ca;
+  --color-ink-faint: #92ada7;
+  --color-brand: #6fd79c;
+  --color-brand-strong: #0c5d24;
+  --color-brand-soft: rgb(111 215 156 / 0.14);
+  --color-ok: #5fd08a;
+  --color-warn: #e6b45a;
+  --color-danger: #f28b82;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-pop: 0 16px 40px -16px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4);
 }
@@ -135,40 +135,41 @@
   }
 }
 
-/* Light gray glass boxes. Class: glass-card. One class styles every card and box:
-   a light gray wash (slate-100), a blur of the moving background, a soft edge,
-   a light top line and a soft shadow. Dark mode uses a dark gray wash, so text
-   stays readable. Use it next to the size, radius and padding classes. */
+/* Tide glass boxes. Class: glass-card. One class styles every card and box:
+   a pale sea-green wash, a blur of what is behind it, a hairline edge and a soft
+   shadow. On the dark side the card is the lagoon surface, so the wallpaper reads
+   through it. Use it next to the size, radius and padding classes. */
 @utility glass-card {
-  background-color: color-mix(in oklab, var(--color-slate-100) 58%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgb(255 255 255 / 0.65);
-  box-shadow: 0 8px 28px -12px rgb(15 23 42 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.75);
+  background-color: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
   @variant app-dark {
-    background-color: color-mix(in oklab, var(--color-slate-800) 62%, transparent);
-    border-color: rgb(255 255 255 / 0.14);
-    box-shadow: 0 8px 28px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.10);
+    background-color: color-mix(in oklab, var(--color-surface) 84%, transparent);
+    border-color: color-mix(in oklab, var(--color-line-strong) 72%, transparent);
+    box-shadow: 0 8px 28px -14px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
 }
 @utility glass-card-lift {
-  transition: box-shadow 160ms ease-out, background-color 160ms ease-out;
+  transition: box-shadow 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
   &:hover {
-    background-color: color-mix(in oklab, var(--color-slate-100) 74%, transparent);
-    box-shadow: 0 14px 36px -14px rgb(15 118 110 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.85);
+    background-color: color-mix(in oklab, var(--color-surface) 96%, transparent);
+    border-color: var(--color-line-strong);
+    box-shadow: 0 14px 36px -14px rgb(12 93 36 / 0.24);
   }
   @variant app-dark {
     &:hover {
-      background-color: color-mix(in oklab, var(--color-slate-800) 76%, transparent);
-      box-shadow: 0 14px 36px -14px rgb(45 212 191 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.14);
+      background-color: color-mix(in oklab, var(--color-surface-2) 86%, transparent);
+      box-shadow: 0 14px 36px -14px rgb(111 215 156 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.10);
     }
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-card {
-    background-color: var(--color-slate-100);
+    background-color: var(--color-surface);
   }
   [data-theme="dark"] .glass-card {
-    background-color: var(--color-slate-800);
+    background-color: var(--color-surface);
   }
 }

@@ -26,28 +26,29 @@
     --font-family-brand: var(--font-sans);
 
     /* --- Enterprise tokens. Colours, radii, shadows and control height are set here only. --- */
-    --ds-canvas: #f5f6f8;
+    /* Tide, light side: a warm sea-green canvas and one green action colour. */
+    --ds-canvas: #eef3ee;
     --ds-surface: #ffffff;
-    --ds-surface-2: #f0f2f5;
-    --ds-line: #e3e6eb;
-    --ds-line-strong: #cfd4dc;
-    --ds-ink: #101828;
-    --ds-ink-2: #3f4d5f;
-    --ds-ink-3: #667085;
-    --ds-brand: #a16207;
-    --ds-brand-strong: #92400e;
-    --ds-brand-hover: #7c340c;
-    --ds-brand-soft: #fdf4e3;
+    --ds-surface-2: #e6eee7;
+    --ds-line: #d7e3d9;
+    --ds-line-strong: #b9ccbd;
+    --ds-ink: #0c1f1e;
+    --ds-ink-2: #35514c;
+    --ds-ink-3: #5a736d;
+    --ds-brand: #0c5d24;
+    --ds-brand-strong: #0c5d24;
+    --ds-brand-hover: #0e7230;
+    --ds-brand-soft: #e4f1e7;
     --ds-on-brand: #ffffff;
-    --ds-focus: #a16207;
+    --ds-focus: #0c5d24;
     --ds-ok: #067647;
     --ds-warn: #b54708;
     --ds-bad: #b42318;
-    --ds-radius-control: 6px;
-    --ds-radius-card: 10px;
-    --ds-shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-    --ds-shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-    --ds-shadow-md: 0 12px 32px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.06);
+    --ds-radius-control: 8px;
+    --ds-radius-card: 14px;
+    --ds-shadow-xs: 0 1px 2px rgba(9, 40, 33, 0.06);
+    --ds-shadow-sm: 0 1px 3px rgba(9, 40, 33, 0.08), 0 1px 2px rgba(9, 40, 33, 0.05);
+    --ds-shadow-md: 0 14px 34px -14px rgba(9, 40, 33, 0.28), 0 2px 6px rgba(9, 40, 33, 0.07);
     --ds-control-h: 2.375rem;
 
     /* The names the rest of the file already uses point at the tokens above, so older rules follow the same values. */
@@ -124,23 +125,25 @@
 }
 
 body.dark {
-    --ds-canvas: #0b0d10;
-    --ds-surface: #14171c;
-    --ds-surface-2: #1c2027;
-    --ds-line: #262b33;
-    --ds-line-strong: #363c46;
-    --ds-ink: #f2f4f7;
-    --ds-ink-2: #a9b1bd;
-    --ds-ink-3: #8a93a1;
-    --ds-brand: #facc15;
-    --ds-brand-strong: #facc15;
-    --ds-brand-hover: #fde047;
-    --ds-brand-soft: rgba(250, 204, 21, 0.12);
-    --ds-on-brand: #0b0d10;
-    --ds-focus: #facc15;
-    --ds-ok: #32d583;
-    --ds-warn: #fdb022;
-    --ds-bad: #f97066;
+    /* Tide, dark side: the lagoon surface #0c1f1e with the accent read as a lifted mint for text and marks.
+       Filled actions keep the deep accent (#0c5d24) with white text, as in the design file. */
+    --ds-canvas: #0c1f1e;
+    --ds-surface: #102a28;
+    --ds-surface-2: #16342f;
+    --ds-line: #1f413d;
+    --ds-line-strong: #2d5a54;
+    --ds-ink: #feffff;
+    --ds-ink-2: #b9d0ca;
+    --ds-ink-3: #92ada7;
+    --ds-brand: #6fd79c;
+    --ds-brand-strong: #0c5d24;
+    --ds-brand-hover: #0e6f2b;
+    --ds-brand-soft: rgba(111, 215, 156, 0.14);
+    --ds-on-brand: #feffff;
+    --ds-focus: #6fd79c;
+    --ds-ok: #5fd08a;
+    --ds-warn: #e6b45a;
+    --ds-bad: #f28b82;
     --ds-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
     --ds-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
     --ds-shadow-md: 0 16px 40px -16px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -158,17 +161,17 @@ body.dark {
     --border-color: var(--ds-line);
     --text-primary: var(--ds-ink);
     --text-secondary: var(--ds-ink-2);
-    --primary: var(--ds-brand-strong);
+    --primary: var(--ds-brand);
     --primary-hover: var(--ds-brand-hover);
-    --text-on-primary: #0b0d10;
+    --text-on-primary: var(--ds-on-brand);
     --shadow-sm: var(--ds-shadow-xs);
     --shadow-md: var(--ds-shadow-sm);
     --shadow-lg: var(--ds-shadow-md);
     --kpi-1: var(--ds-brand);
     --kpi-7: var(--ds-brand-hover);
 
-    --app-accent: var(--ds-brand);
-    --app-accent-text: #0b0d10;
+    --app-accent: var(--ds-brand-strong);
+    --app-accent-text: var(--ds-on-brand);
     --app-ink: var(--ds-brand);
     --app-ok: var(--ds-ok);
     --app-bad: var(--ds-bad);
@@ -4687,7 +4690,7 @@ dialog.wizard::backdrop { background: rgba(15, 23, 42, 0.55); }
 .wizard__actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
 dialog.wizard { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 2rem); overflow: auto; }
 dialog.wizard .btn { font: inherit; font-size: 0.9rem; padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer; }
-dialog.wizard .btn-primary { background: #fbbf24; color: #111; border: 0; font-weight: 650; }
+dialog.wizard .btn-primary { background: var(--ds-brand-strong); color: var(--ds-on-brand); border: 1px solid var(--ds-brand-strong); font-weight: 650; }
 dialog.wizard .btn-primary:disabled { opacity: 0.6; cursor: progress; }
 dialog.wizard .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--ps-line); }
 dialog.wizard :is(input, select, textarea) { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--ps-line); border-radius: 8px; background: var(--ps-canvas); color: var(--text-primary); }
@@ -7512,7 +7515,7 @@ html[data-theme] body #app-container :is(.btn, button, select, input, textarea, 
     transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
 html[data-theme] body #app-container .btn { border-radius: 8px; font-weight: var(--w-semibold); font-size: var(--type-small); padding: 0.5rem 0.9rem; gap: var(--sp-2); min-height: 36px; }
-html[data-theme] body #app-container .btn-primary { background: var(--teal); border: 1px solid var(--teal); color: #ffffff; box-shadow: none; }
+html[data-theme] body #app-container .btn-primary { background: var(--app-accent); border: 1px solid var(--app-accent); color: var(--app-accent-text); box-shadow: none; }
 html[data-theme] body #app-container .btn-primary:not(:disabled):hover { background: var(--teal-deep); border-color: var(--teal-deep); filter: none; }
 html[data-theme] body #app-container .btn-outline { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); }
 html[data-theme] body #app-container .btn-outline:not(:disabled):hover { background: var(--surface-light); border-color: var(--ink-3); }
@@ -9159,10 +9162,11 @@ html[data-theme] body #app-container .kpi--alive {
 }
 
 /* --- Buttons ------------------------------------------------------------
-   One height, one radius, one weight. Primary is amber with white text; the
-   outline button is a hairline on the card; ghost is text only. Nothing lifts
-   on hover: the colour changes, quietly. */
-html[data-theme] body #app-container .btn {
+   One height, one radius, one weight. Primary is the Tide action green with
+   white text; the outline button is a hairline on the card; ghost is text only.
+   Nothing lifts on hover: the colour changes, quietly. Dialogs sit outside
+   #app-container, so they are matched here too. */
+html[data-theme] body :is(#app-container, dialog) .btn {
     min-height: var(--ds-control-h);
     height: auto;
     padding: 0.5rem 0.875rem;
@@ -9175,42 +9179,41 @@ html[data-theme] body #app-container .btn {
     transform: none;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-html[data-theme] body #app-container .btn:hover,
-html[data-theme] body #app-container .btn:active { transform: none; }
-html[data-theme] body #app-container :is(.btn-primary, .btn--primary) {
+html[data-theme] body :is(#app-container, dialog) .btn:hover,
+html[data-theme] body :is(#app-container, dialog) .btn:active { transform: none; }
+html[data-theme] body :is(#app-container, dialog) :is(.btn-primary, .btn--primary) {
     background: var(--ds-brand-strong) !important;
     border: 1px solid var(--ds-brand-strong) !important;
     color: #ffffff !important;
     box-shadow: var(--ds-shadow-xs);
 }
-html[data-theme] body #app-container :is(.btn-primary, .btn--primary):hover {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-primary, .btn--primary):hover {
     background: var(--ds-brand-hover) !important;
     border-color: var(--ds-brand-hover) !important;
     box-shadow: var(--ds-shadow-sm);
 }
-html[data-theme="dark"] body #app-container :is(.btn-primary, .btn--primary) { color: #0b0d10 !important; }
-html[data-theme] body #app-container :is(.btn-outline, .btn--secondary) {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-outline, .btn--secondary) {
     background: var(--ds-surface);
     border: 1px solid var(--ds-line-strong);
     color: var(--ds-ink);
     box-shadow: none;
 }
-html[data-theme] body #app-container :is(.btn-outline, .btn--secondary):hover {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-outline, .btn--secondary):hover {
     background: var(--ds-surface-2);
     border-color: var(--ds-ink-3);
     color: var(--ds-ink);
 }
-html[data-theme] body #app-container :is(.btn-ghost, .btn--icon) {
+html[data-theme] body :is(#app-container, dialog) :is(.btn-ghost, .btn--icon) {
     background: transparent;
     border: 1px solid transparent;
     color: var(--ds-ink-2);
     box-shadow: none;
 }
-html[data-theme] body #app-container :is(.btn-ghost, .btn--icon):hover { background: var(--ds-surface-2); color: var(--ds-ink); }
-html[data-theme] body #app-container .btn:disabled { opacity: 0.55; box-shadow: none; }
-html[data-theme] body #app-container .btn-sm { min-height: 2rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
-html[data-theme] body #app-container .btn-lg { min-height: 2.75rem; padding: 0.6875rem 1.25rem; font-size: 0.9375rem; }
-html[data-theme] body #app-container .btn-square { padding: 0.4375rem; aspect-ratio: 1; }
+html[data-theme] body :is(#app-container, dialog) :is(.btn-ghost, .btn--icon):hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+html[data-theme] body :is(#app-container, dialog) .btn:disabled { opacity: 0.55; box-shadow: none; }
+html[data-theme] body :is(#app-container, dialog) .btn-sm { min-height: 2rem; padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+html[data-theme] body :is(#app-container, dialog) .btn-lg { min-height: 2.75rem; padding: 0.6875rem 1.25rem; font-size: 0.9375rem; }
+html[data-theme] body :is(#app-container, dialog) .btn-square { padding: 0.4375rem; aspect-ratio: 1; }
 
 /* --- Fields ------------------------------------------------------------ */
 html[data-theme] body #app-container :is(input.form-input, select.form-select, textarea.form-textarea, .form-input, .form-select, .form-textarea, .input, .select, .textarea, .input-bordered) {
@@ -9574,6 +9577,80 @@ body.dark::after {
 }
 body.dark #app-container,
 body.dark #landing-page { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   TIDE DESIGN LAYER
+   The app's look: the lagoon surface #0c1f1e, one green action colour, soft
+   14px cards, and a lagoon wallpaper under the dark side. The landing page
+   stays light.
+   Every colour here comes from a --ds-* token, so one value changes the app.
+   ========================================================================== */
+
+/* The dark side shows the wallpaper, so the canvas and the content column step
+   out of the way. A bottom gradient sits on top of the photo, so text stays
+   readable on the lower part of the screen. */
+body.dark { background-color: var(--ds-canvas); }
+body.dark::before,
+body.dark::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+body.dark::before {
+  background: url("/wallpapers/lagoon.webp") center / cover no-repeat;
+  opacity: 0.57;
+  filter: blur(18px) saturate(1.04);
+  transform: scale(1.08);
+}
+body.dark::after {
+  background-image: linear-gradient(to bottom, rgba(12, 31, 30, 0) 0%, rgba(12, 31, 30, 0.12) 54%, rgba(12, 31, 30, 0.9) 100%);
+}
+body.dark #app-container,
+body.dark #landing-page { position: relative; z-index: 1; }
+/* The app column clears the way for the photo. The older rules set the canvas
+   here with !important, so the same weight is needed to lift it. */
+html[data-theme] body.dark #app-container { background: transparent !important; }
+html[data-theme] body.dark #app-container #main-content,
+html[data-theme] body.dark #app-container .main-wrapper { background: transparent !important; background-image: none !important; }
+/* Cards, panels and the header sit as glass over the lagoon, not as flat boxes. */
+body.dark #app-container .card,
+body.dark #app-container .glass-card,
+body.dark #app-container .dash-hero {
+  background-color: color-mix(in oklab, var(--ds-surface) 84%, transparent) !important;
+  border-color: color-mix(in oklab, var(--ds-line-strong) 72%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+}
+body.dark #app-container .header {
+  background-color: color-mix(in oklab, var(--ds-canvas) 72%, transparent) !important;
+  border-bottom-color: color-mix(in oklab, var(--ds-line-strong) 70%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
+}
+
+/* The one action colour, for the controls that carry it as a filled mark. */
+body.dark #app-container .toggle-btn.active,
+body.dark #app-container .segment-tab.active,
+body.dark #app-container .how-step__num { background-color: var(--ds-brand-strong); border-color: var(--ds-brand-strong); color: var(--ds-on-brand); }
+
+/* Softer corners and a quiet green glow on the cards that can lift. */
+html[data-theme] #app-container :is(.card, .glass-card) { border-radius: var(--ds-radius-card); }
+html[data-theme] #app-container :is(.btn, .input, .select, .textarea, .form-control) { border-radius: var(--ds-radius-control); }
+html[data-theme] #app-container .card { box-shadow: var(--ds-shadow-xs); }
+
+/* ---- Tide chrome: one deep rail, and marks in the lifted mint ----
+   The rail reads as the same lagoon the cards sit on, so the app looks like one piece, in both themes. */
+html[data-theme] body #app-container .sidebar {
+  background: #08211f !important;
+  border-right: 1px solid #1a3a36 !important;
+}
+html[data-theme] body #app-container :is(.nav-item.active-parent, .nav-item.open) {
+  background: rgba(111, 215, 156, 0.14) !important;
+  color: var(--ds-ink) !important;
+}
+html[data-theme] body #app-container .sidebar .sub-nav-item.active {
+  background: rgba(111, 215, 156, 0.18) !important;
+  color: #8ae7b2 !important;
+}
+html[data-theme] body #app-container .sub-nav-item.active::before { background-color: #6fd79c; }
+html[data-theme] body #app-container .nav-item.active { box-shadow: inset 4px 0 0 #6fd79c !important; }
+html[data-theme] body #app-container .view-header { border-bottom-color: #1f413d !important; }
 
 /* ==========================================================================
    SIDEBAR: SUBTLE BLACK GLASS, RESPONSIVE AND DYNAMIC.
