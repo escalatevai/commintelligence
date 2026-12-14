@@ -138,6 +138,54 @@ test.describe('Boot', () => {
   });
 });
 
+test.describe('Dashboard evidence handoff', () => {
+  test('date-filtered negative evidence keeps the exact range and sentiment in Monitor', async ({ page, context }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('prvail.dash.start.tour', '1'); } catch { /* storage blocked */ } });
+    await signIn(page, context);
+
+    let comparisonEnd;
+    await page.route('**/api/overview*', async (route) => {
+      const response = await route.fetch();
+      const overview = await response.json();
+      comparisonEnd = overview.generatedAt;
+      overview.sentimentComparison = {
+        current: { tagged: 10, negative: 7 },
+        previous: { tagged: 10, negative: 1 },
+      };
+      await route.fulfill({ response, json: overview });
+    });
+
+    await page.getByRole('tab', { name: 'This week' }).click();
+    await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText(/Negative share rose 60 percentage points/)).toBeVisible();
+
+    const expectedFrom = comparisonEnd - 86400;
+    const expectedTo = comparisonEnd;
+    const evidenceRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '30'
+        && url.searchParams.get('sentiment') === 'Negative';
+    });
+    await page.getByRole('button', { name: 'Current period articles' }).click();
+    const evidenceUrl = new URL((await evidenceRequest).url());
+    expect(evidenceUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(evidenceUrl.searchParams.get('to')).toBe(String(expectedTo));
+
+    await expect(page.getByRole('heading', { name: 'Current period negative articles' })).toBeVisible();
+    const monitorRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '60';
+    });
+    await page.getByRole('button', { name: 'Open all in Monitor' }).click();
+    const monitorUrl = new URL((await monitorRequest).url());
+    expect(monitorUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(monitorUrl.searchParams.get('to')).toBe(String(expectedTo));
+    expect(monitorUrl.searchParams.get('sentiment')).toBe('Negative');
+    await expect(page.locator('#feed-period-filter')).toContainText('Date range:');
+    await expect(page.locator('#feed-filter-sentiment')).toHaveValue('Negative');
+  });
+});
+
 test.describe('Brand', () => {
   // The app has one action colour: amber #92400E with white text (7:1). The landing keeps its own bright amber
   // call to action with near-black text. Indigo #6366F1 stays reserved for AI-assisted content.
