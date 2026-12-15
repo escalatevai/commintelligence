@@ -38,7 +38,7 @@ export function Regions() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Stories scanned" value={data ? data.totalArticles : '—'} note={`Last ${days} days`} />
         <StatCard label="Located" value={data ? data.matched : '—'} note="Stories with a place" />
         <StatCard label="States" value={data ? regions.length : '—'} note="With at least one story" />

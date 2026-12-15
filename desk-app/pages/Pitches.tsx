@@ -85,7 +85,7 @@ export function Pitches() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Sent" value={s ? s.sent : '—'} note="Pitches that went out" />
         <StatCard label="Coverage rate" value={s?.coverageRate != null ? `${s.coverageRate}%` : '—'} note="Covered as a share of sent" />
         <StatCard label="Reply rate" value={s?.replyRate != null ? `${s.replyRate}%` : '—'} note="Replied or covered" />

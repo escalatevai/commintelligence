@@ -92,7 +92,7 @@ export function Newsroom() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Drafts" value={data ? posts.filter((p) => p.status === 'draft').length : '—'} note="Being written" />
         <StatCard label="Waiting approval" value={data ? posts.filter((p) => p.status === 'pending').length : '—'} note="Owner to review" />
         <StatCard label="Published" value={data ? posts.filter((p) => p.status === 'published').length : '—'} note="Visible on the public page" />

@@ -66,7 +66,7 @@ export function Today() {
 
       <ErrorNote message={attention.error || overview.error} />
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Stories · 24h" value={o?.articles24h ?? '—'} note={change === null ? 'Stored news coverage' : `${change >= 0 ? '+' : ''}${change}% on the day before`} />
         <StatCard label="Negative share" value={negNow === null ? '—' : `${negNow}%`} note={negBefore === null ? 'Tagged stories' : `Was ${negBefore}% the day before`} />
         <StatCard label="Open alerts" value={attention.data ? attention.data.count : '—'} note="Items for review" />

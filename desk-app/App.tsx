@@ -384,7 +384,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setMenu((v) => !v)}
-              className="inline-flex h-9 items-center rounded-control border border-line bg-surface px-3 text-[13.5px] text-fg"
+              className="inline-flex h-11 items-center rounded-control border border-line bg-surface px-4 text-[14px] text-fg"
               aria-expanded={menu}
             >
               {active.label}
@@ -401,8 +401,8 @@ export function App() {
                     }}
                     className={
                       item.key === section
-                        ? 'rounded-control border border-brand/40 bg-brand/12 px-2.5 py-1.5 text-[12.5px] text-brand-text'
-                        : 'rounded-control border border-line px-2.5 py-1.5 text-[12.5px] text-muted'
+                        ? 'rounded-control border border-brand/40 bg-brand/12 px-3 py-2.5 text-[13px] text-brand-text'
+                        : 'rounded-control border border-line px-3 py-2.5 text-[13px] text-muted'
                     }
                   >
                     {item.label}

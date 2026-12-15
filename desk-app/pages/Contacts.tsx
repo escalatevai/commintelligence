@@ -77,7 +77,7 @@ export function Contacts() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Contacts" value={data ? contacts.length : '—'} note={data ? `Limit ${data.max}` : undefined} />
         <StatCard label="Do not contact" value={contacts.length ? dnc : '—'} note="Respect this flag" />
         <StatCard label="With email" value={contacts.length ? contacts.filter((c) => c.email).length : '—'} note="Reachable by email" />

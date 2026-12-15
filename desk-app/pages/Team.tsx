@@ -71,7 +71,7 @@ export function Team() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Members" value={data ? members.length : '—'} note={data ? `Limit ${data.maxMembers}` : undefined} />
         <StatCard label="Owners" value={data ? members.filter((m) => m.role === 'owner').length : '—'} note="Full control" />
         <StatCard label="Open invites" value={data ? invites.length : '—'} note="Waiting to join" />

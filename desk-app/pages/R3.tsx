@@ -44,7 +44,7 @@ export function R3() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Issues" value={s ? s.issues : '—'} note={`Last ${days} days`} />
         <StatCard label="Mentions" value={s ? s.mentions : '—'} note="Matched stories" />
         <StatCard label="New · 24h" value={s ? s.issuesLast24h : '—'} note="Issues first seen today" />

@@ -82,7 +82,7 @@ export function Feeds() {
         </Button>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Sources" value={totals ? totals.sources : '—'} note="Active in the last 30 days" />
         <StatCard label="Stories" value={totals ? stories30 : '—'} note="Same count as the 30 day report" />
         <StatCard label="Quiet sources" value={rows.length ? quiet : '—'} note="No story for 2 days or more" />

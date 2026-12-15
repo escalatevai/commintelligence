@@ -95,7 +95,7 @@ export function Objectives() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Objectives" value={data ? objectives.length : '—'} note={clientId === 'all' ? 'All stored coverage' : 'For the chosen client'} />
         <StatCard label="Met" value={data ? met : '—'} note="Targets met now" />
         <StatCard label="Not met" value={data ? objectives.length - met : '—'} note="Targets to watch" />

@@ -111,7 +111,7 @@ export function Calendar() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Planned items" value={data ? items.length : '—'} note={monthLabel(month)} />
         {STATUSES.map((st) => (
           <StatCard key={st} label={st} value={data ? items.filter((i) => i.status === st).length : '—'} note="Items with this status" />
