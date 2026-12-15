@@ -13,7 +13,7 @@ test('install state: nothing to offer once installed, the real prompt where ther
 });
 test('the manifest, icons, service worker and offline page are all there and agree', () => {
     const m = JSON.parse(read('../public/manifest.webmanifest'));
-    assert.equal(m.display, 'standalone'); assert.equal(m.scope, '/'); assert.ok(m.start_url.startsWith('/'));
+    assert.equal(m.display, 'standalone'); assert.equal(m.scope, '/workspace/'); assert.ok(m.start_url.startsWith('/workspace/'));
     assert.ok(m.icons.some((i) => i.sizes === '192x192') && m.icons.some((i) => i.sizes === '512x512') && m.icons.some((i) => i.purpose === 'maskable'));
     for (const i of m.icons) { const b = fs.readFileSync(new URL('../public' + i.src, import.meta.url)); assert.equal(b.subarray(1, 4).toString(), 'PNG', i.src); assert.equal(b.readUInt32BE(16), parseInt(i.sizes), i.src + ' is the size it claims'); }
     const html = read('../index.html');

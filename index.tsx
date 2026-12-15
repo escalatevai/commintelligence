@@ -6155,6 +6155,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const insights = cov && cov.mentions > 0 ? coverageInsights(cov, client.name) : [];
             const insightsHtml = !insights.length ? '' : `<div class="card cc-insights" style="margin-bottom:1.5rem;"><div class="card-body pb-0"><h3>What changed</h3><span class="text-secondary">${prev ? `Compared with ${escapeHtml(prev.from)} to ${escapeHtml(prev.to)}` : 'This period'}. Worked out from the numbers on this page, with no AI.</span></div>
                 <div class="card-body"><ul class="cc-insights__list">${insights.map((i) => `<li class="cc-insight cc-insight--${i.tone}"><span class="cc-insight__tag">${i.tone === 'bad' ? 'Watch' : i.tone === 'good' ? 'Good' : 'Note'}</span><span>${escapeHtml(i.text)}</span></li>`).join('')}</ul></div></div>`;
+            const linkedinRelevance = cov?.linkedinRelevance;
+            const linkedinRelevanceHtml = !linkedinRelevance ? '' : `<div class="card" style="margin-bottom:1.5rem;"><div class="card-body"><h3>Bluesky matches for LinkedIn</h3><p class="text-secondary">${linkedinRelevance.company} company-related post${linkedinRelevance.company === 1 ? '' : 's'} count as LinkedIn coverage. Excluded from coverage: ${linkedinRelevance.link_only} link-only, ${linkedinRelevance.platform} platform-use and ${linkedinRelevance.incidental} incidental match${linkedinRelevance.incidental === 1 ? '' : 'es'}.${linkedinRelevance.capped ? ' The candidate scan reached its limit, so these counts may be partial.' : ''}</p></div></div>`;
             const periodLabel = coverageRange ? `${coverageRange.from} to ${coverageRange.to}` : (COVERAGE_PERIODS.find(([d]) => d === r.days) || [0, `Last ${r.days} days`])[1] as string;
             const mentionLi = (m: any) => `
                 <li class="mention-card" data-sent="${escapeHtml(String(m.sentiment || ''))}"><div class="mention-card-body">
@@ -6219,6 +6221,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 ${cov && cov.truncated ? `<div class="card" style="margin-bottom:1rem;" role="status"><div class="card-body"><strong>More stories match than can be read at once.</strong> This view covers the newest ones, back to ${new Date((cov.coveredFrom || 0) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. To see older ones, choose <em>Custom dates…</em> and pick the dates you want.</div></div>` : ''}
                 ${form}
                 ${zeroState}
+                ${linkedinRelevanceHtml}
                 ${zero ? termsCard : ''}
                 ${cov && !zero ? `
                 ${insightsHtml}
@@ -9323,6 +9326,17 @@ const AUDIT_LABELS: { [k: string]: string } = {
         setupEventListeners();
         initInstall((m) => showToast(m));
         initAccess(document.getElementById('landing-page') || document);
+        if (location.pathname.startsWith('/workspace')) {
+            const access = new URLSearchParams(location.search).get('access');
+            if (access) {
+                setTimeout(() => {
+                    document.querySelector<HTMLElement>('[data-request-access]')?.click();
+                    if (access === 'invite') setTimeout(() => document.getElementById('access-tab-code')?.click(), 0);
+                }, 0);
+            } else if (new URLSearchParams(location.search).has('signin')) {
+                setTimeout(() => document.querySelector<HTMLElement>('[data-launch]')?.click(), 0);
+            }
+        }
         initTableSort(); // click-to-sort on every analysis table
         // Particle background disabled for enterprise aesthetic
         initVoice(async (clip, language) => { // voice typing: PRVAiL's own transcription; the recording is not kept

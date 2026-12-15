@@ -2,7 +2,10 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+    // The app is served under /workspace/ behind the public landing, so a
+    // production build must resolve its own assets from that path.
+    base: command === 'build' ? '/workspace/' : '/',
     plugins: [tailwindcss()],
     resolve: {
         alias: {
@@ -31,4 +34,4 @@ export default defineConfig({
             '/__login': 'http://127.0.0.1:8788',
         },
     },
-});
+}));

@@ -46,7 +46,8 @@
     {
       "binding": "DB",
       "database_name": "commet-intel",
-      "database_id": "cc47c154-7607-47a5-b3b2-17ad89b26373"
+      "database_id": "cc47c154-7607-47a5-b3b2-17ad89b26373",
+      "migrations_dir": "./migrations"
     }
   ],
 

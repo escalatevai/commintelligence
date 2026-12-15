@@ -8,6 +8,7 @@
 // bodies: the feeds only give headlines, so a brand named only in the body text is missed.
 
 import { containsAny } from './sqltext.js';
+import { classifyLinkedInPost } from './linkedin-relevance.js';
 
 export const LIMITS = { include: 20, exclude: 10, competitors: 5, competitorTerms: 5, termMin: 2, termMax: 60, nameMax: 60 };
 const MAX_CANDIDATES = 5000; // rows examined per source in one request
@@ -112,26 +113,39 @@ export function candidateStatements(db, wl, sinceTs, orgId, untilTs = null) {
 }
 
 /** Turns the rows the two queries returned into candidate stories, newest first, with the row-cap bookkeeping below. */
-export function shapeCandidates(newsResults, socialResults) {
+export function shapeCandidates(newsResults, socialResults, { clientName = '', watchlist = null } = {}) {
     const news = newsResults.map((x) => ({ ...x, kind: 'news', reviewed: !!x.reviewed }));
-    const social = socialResults.map((x) => ({ ...x, kind: 'social', reviewed: !!x.reviewed }));
+    const socialAll = socialResults.map((x) => ({ ...x, kind: 'social', reviewed: !!x.reviewed }));
+    const relevance = { company: 0, link_only: 0, platform: 0, incidental: 0, capped: socialAll.length >= MAX_CANDIDATES };
+    let social = socialAll;
+    if (/^linkedin(?:\s+(?:inc\.?|corporation))?$/i.test(String(clientName).trim()) && watchlist) {
+        const compiled = compile(watchlist);
+        social = socialAll.filter((row) => {
+            const ownMatch = compiled.include && compiled.include.test(row.title) && !(compiled.exclude && compiled.exclude.test(row.title));
+            if (!ownMatch) return true; // competitor-only candidates are not LinkedIn mentions
+            const category = classifyLinkedInPost(row.title);
+            relevance[category]++;
+            return category === 'company';
+        });
+    }
     let rows = [...news, ...social].sort((a, b) => b.publishedAt - a.publishedAt);
     // The newest MAX_CANDIDATES rows per source are examined. If a source hit that cap, its older rows in the period were not looked at, and
     // callers must say so instead of presenting a partial list as complete. The period really covered is only as far back as the source that
     // was cut reaches (the more recent of the cut sources' oldest rows). Older rows from a source that was NOT cut are left out, so every
     // number on the screen describes the same stretch of time and "covered back to" tells the truth.
-    const cut = [news, social].filter((l) => l.length >= MAX_CANDIDATES).map((l) => Math.min(...l.map((x) => x.publishedAt)));
+    const cut = [news, socialAll].filter((l) => l.length >= MAX_CANDIDATES).map((l) => Math.min(...l.map((x) => x.publishedAt)));
     const coveredFrom = cut.length ? Math.max(...cut) : null;
     if (coveredFrom !== null) rows = rows.filter((r) => r.publishedAt >= coveredFrom);
     rows.truncated = coveredFrom !== null;
     rows.coveredFrom = coveredFrom;
+    if (/^linkedin(?:\s+(?:inc\.?|corporation))?$/i.test(String(clientName).trim())) rows.linkedinRelevance = relevance;
     return rows;
 }
 
-export async function fetchCandidates(db, wl, sinceTs, orgId, untilTs = null) {
+export async function fetchCandidates(db, wl, sinceTs, orgId, untilTs = null, options = {}) {
     const [ns, ss] = candidateStatements(db, wl, sinceTs, orgId, untilTs);
     const [news, social] = await Promise.all([ns.all(), ss.all()]);
-    return shapeCandidates(news.results, social.results);
+    return shapeCandidates(news.results, social.results, { ...options, watchlist: options.watchlist || wl });
 }
 
 const dayKey = (ts) => new Date(ts * 1000).toISOString().slice(0, 10);

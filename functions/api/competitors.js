@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env, data }) {
     const saved = parseStored(client.watchlist);
     const wl = withClientName(saved, client.name);
     const now = Math.floor(Date.now() / 1000);
-    const rows = await fetchCandidates(env.DB, wl, now - days * DAY, orgId, null);
+    const rows = await fetchCandidates(env.DB, wl, now - days * DAY, orgId, null, { clientName: client.name });
     const board = competitorBoard(rows, wl);
     return json({ client: { id: client.id, name: client.name }, days, ...board, hasRivals: board.rivals.length > 0 }, 200, { 'Cache-Control': 'no-store' });
 }

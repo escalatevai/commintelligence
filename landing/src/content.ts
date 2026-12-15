@@ -13,8 +13,8 @@ export const nav = {
     { label: 'Trust', href: '#trust' },
     { label: 'Beta tester', href: '#beta' },
   ],
-  signIn: { label: 'Sign in', href: '#' },
-  cta: { label: 'Request early access', href: '#beta' },
+  signIn: { label: 'Sign in', href: '/workspace/?signin=1' },
+  cta: { label: 'Open the app', href: '/workspace/?signin=1' },
 }
 
 export const ticker = {
@@ -54,8 +54,8 @@ export const hero = {
   ],
   scriptWord: 'prove',
   description:
-    'PRVAIL reads Malaysian news in four languages every five minutes, and follows your clients on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source. Every race, religion and royalty risk is flagged. You open the story behind every number.',
-  primary: { label: 'Request early access', href: '#beta' },
+    'PRVAIL tracks Malaysian news in four languages, public Bluesky posts, client-paired WhatsApp and Telegram channels. Every mention keeps its source. LinkedIn coverage counts posts about LinkedIn the company, not links or platform use.',
+  primary: { label: 'Open the app', href: '/workspace/?signin=1' },
   secondary: { label: 'See it in action', href: '#what-it-does' },
   footnote: 'By invitation, for beta testers. Every figure links to its source, and every AI estimate is labelled as one.',
 }
@@ -63,7 +63,7 @@ export const hero = {
 export const whatItDoes = {
   title: 'What it does',
   description:
-    'Start each day with what needs your attention, with the source behind every line. Built for Malaysian corporate-affairs teams and PR agencies. Measurement is structured around the AMEC Integrated Evaluation Framework.',
+    'Start each day with what needs your attention, with the source behind every line. Built for Malaysian corporate-affairs teams and PR agencies.',
   items: [
     {
       term: 'Today',
@@ -75,7 +75,7 @@ export const whatItDoes = {
     },
     {
       term: 'Channels',
-      body: 'Go beyond the news. Connect a client’s own WhatsApp Business number, Facebook Page or Threads profile, or connect Telegram (public channels and groups with the bot). Telegram updates arrive as they are posted and are AI-tagged immediately. Only the text, link and time are kept: no names, no phone numbers.',
+      body: 'Go beyond news coverage. Public Bluesky posts keep their Bluesky source label. A client can pair its own WhatsApp Business number or connect Telegram public channels and groups with the bot. For LinkedIn, only posts about the company count as company coverage; link-only and platform-use posts stay out. Only the text, link and time are kept: no names, no phone numbers.',
     },
     {
       term: 'Protect',
@@ -119,6 +119,7 @@ export const trust = {
     covered: [
       'Malaysian news outlets',
       'Google News Malaysia',
+      'Public Bluesky posts, labelled Bluesky',
       'Telegram public channels and bot groups (live)',
       'WhatsApp Business (client-paired)§',
       'Broadcast, podcast and video clips you add‡',
@@ -204,7 +205,7 @@ export const betaForm = {
 
 export const footer = {
   blurb: 'Know what Malaysia is saying about you, intercept before it spreads.',
-  cta: { label: 'Request early access', href: '#beta' },
+  cta: { label: 'Open the app', href: '/workspace/?signin=1' },
   columns: [
     {
       title: 'Explore',
@@ -217,7 +218,7 @@ export const footer = {
     {
       title: 'Connect',
       links: [
-        { label: 'Muhammad Khaliff on LinkedIn', href: '#' },
+        { label: 'Muhammad Khaliff on LinkedIn', href: 'https://www.linkedin.com/' },
         { label: 'YouTube @mkh5839', href: '#' },
         { label: 'hello@prvail.my', href: 'mailto:hello@prvail.my' },
         { label: '+60 17-236 2137', href: 'tel:+60172362137' },
@@ -226,9 +227,9 @@ export const footer = {
     {
       title: 'Legal',
       links: [
-        { label: 'Terms of Service', href: '#' },
-        { label: 'Privacy Policy', href: '#' },
-        { label: 'Responsible AI and Legal Notice', href: '#' },
+        { label: 'Terms of Service', href: '/terms' },
+        { label: 'Privacy Policy', href: '/privacy' },
+        { label: 'Responsible AI and Legal Notice', href: '/responsible-ai.html' },
       ],
     },
   ],
@@ -243,5 +244,5 @@ export const footer = {
   },
   disclaimer:
     'AI results can be wrong and are not legal, financial or forensic advice. Product names and logos belong to their owners; no endorsement is implied. Read the full notice.',
-  legal: '© 2026 MetiKulos. All Rights Reserved.',
+  legal: '© 2026 M. Khaliff. All rights reserved.',
 }

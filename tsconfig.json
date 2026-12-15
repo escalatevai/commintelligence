@@ -28,6 +28,18 @@
   },
   "exclude": [
     "node_modules",
-    "landing"
+    "landing",
+    "src/App.tsx",
+    "src/components",
+    "src/content.ts",
+    "src/data.ts",
+    "src/lib",
+    "src/main.tsx",
+    "src/pages",
+    "src/sections",
+    "src/shared",
+    "src/styles.css",
+    "src/worker",
+    "tests/**/*.ts"
   ]
 }

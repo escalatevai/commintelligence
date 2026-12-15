@@ -9,12 +9,14 @@ hello@prvail.my. Built on Cloudflare (Pages, Workers AI, D1, Vectorize, R2).
 - **Coverage** — Malaysian news in English, Bahasa Melayu, 中文 and தமிழ், pulled
 every five minutes from configurable RSS sources and Google News Malaysia. Every
 mention is clipped with a link to the original article. Semantic search through
-Vectorize; measurement follows the AMEC Integrated Evaluation Framework
+Vectorize; coverage and sentiment link to source stories
 (volume, sentiment shares, net sentiment, share of voice).
-- **Channels** — beyond the news: a client's own WhatsApp Business number, the
+- **Channels** — beyond the news: public Bluesky posts, a client's own WhatsApp Business number, the
 Facebook Page or Threads profile the organisation owns, and Telegram public
 channels or groups with the bot. Text, link and time only: no names, no phone
-numbers. Social buzz counts on demand are labelled as social buzz.
+  numbers. Bluesky keeps its own source label. LinkedIn matches count as company
+  coverage only when the post is about the company; link-only and platform-use
+  posts stay out of its coverage totals. Social buzz counts on demand are labelled as social buzz.
 - **3R Watch** — headlines on race, religion and royalty are flagged, with the
 clients they name. It is a keyword reading, not a finding: review the story
 before acting. A holding-statement draft is one click away, and on a live alert
@@ -22,8 +24,8 @@ owners can have a WhatsApp message sent to the people named.
 - **Verify** — check a claim against the coverage behind it. Results are leads,
 not verdicts, and each one links to its source.
 - **Report** — a daily AI summary, plus weekly and monthly reports with a written
-summary and PDF export. Approved reports can be shared with a client through a
-private link that can be revoked. No AVEs, ever.
+  summary and PDF export. Approved reports can be shared with a client through a
+  private link that can be revoked.
 - **Respond** — draft statements and pitches, identify journalists from their
 bylines, track follow-ups and route drafts through approvals. In the Newsroom,
 pick a client, give the AI a brief and get a press release draft to edit,
@@ -38,7 +40,7 @@ that public tools cannot.
 - **Bayesian signal fusion** — public news, client WhatsApp and social evidence
 are combined by a Beta-Binomial model into a posterior net sentiment with a
 credible interval and a per-channel breakdown. Channel weights reflect source
-reliability. Exposed as `fused` on client objectives and via the
+reliability. Exposed as `fused` on client coverage and via the
 `fused_sentiment` metric.
 - **Compliance posture** — PDPA 2010 data minimisation, audit log, owner-only
 export and organisation deletion, advisory-only risk flags, and 14-day retention
@@ -47,13 +49,27 @@ scrape private groups and does not store phone numbers or WhatsApp IDs.
 
 ## What is monitored, and what is next
 
-Monitored today: Malaysian news outlets, Google News Malaysia, Telegram public
+Monitored today: Malaysian news outlets, Google News Malaysia, public Bluesky posts, Telegram public
 channels and bot groups, client-paired WhatsApp Business, and broadcast, podcast
 or video clips you upload for transcription.
 
 Coming soon: Facebook Page mentions, Threads mentions, YouTube comments, Reddit
 posts, Instagram, X/TikTok social buzz and live broadcast capture. Anything listed
 as coming soon is not monitored today; the site says so plainly.
+
+## Public site and the app
+
+The public landing page is the React app in `landing/`; it is built and copied to
+`dist/` by `npm run build`. The full commintelligence app is served at
+`/workspace/`. The new desk design is built from `desk-app/` and served at
+`/workspace/desk/`. The desk has eight screens: Clients, Coverage, Clippings,
+Drafts, Campaigns, Approvals, Feeds and Reports, all reading the same Pages
+Functions. Clippings can be added, campaigns opened and approval steps decided
+from the desk. Adding or removing a news feed stays in the full app, because the
+feed list is shared by every organisation. Campaign tasks and notes stay in the
+full app too. The Pages Functions stay at the domain
+root (`/api/*`, `/webhooks/*`, `/n/*`, `/r/*`), so every screen calls the same
+backend. The landing's Sign in link opens `/workspace/?signin=1`.
 
 ## Run locally (full stack, Cloudflare)
 

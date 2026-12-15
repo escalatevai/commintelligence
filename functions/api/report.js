@@ -2,7 +2,7 @@ import { AUDIENCES, json } from '../_lib/intel.js';
 import { loadClient } from '../_lib/clientaccess.js';
 import { computeObjective } from '../_lib/measure.js';
 import { outreachSummary } from './pitches.js';
-import { ALL_TIME_DAYS, analyze, fetchCandidates, parseStored } from '../_lib/watchlist.js';
+import { ALL_TIME_DAYS, analyze, fetchCandidates, parseStored, withClientName } from '../_lib/watchlist.js';
 import { buildChain, loadIndicators } from '../_lib/indicators.js';
 import { reviewSummary } from '../_lib/tags.js';
 
@@ -34,6 +34,7 @@ function derivedItems({ outreach, mentions, news, social, sources, sentiment, ne
 // Without clientId this covers all stored coverage and the organisation-level objectives and indicators. With a clientId it covers
 // that client's own mentions (its watchlist, with this organisation's reviewed tags applied) and its objectives and indicators.
 // `chain` lays the result out as the AMEC evaluation chain; every item says whether it was measured or entered by a person.
+// Social posts retain their actual channel, and LinkedIn link/platform chatter is excluded by the shared watchlist matcher.
 export async function onRequestGet({ request, env, data }) {
     if (!env.DB) return json({ error: 'Missing D1 (DB) binding.' }, 500);
     const orgId = data.auth.org.id;
@@ -62,13 +63,14 @@ export async function onRequestGet({ request, env, data }) {
 
     // ---- one client ----
     if (clientId) {
-        const wl = parseStored(client.watchlist);
-        if (!wl) {
+        const stored = parseStored(client.watchlist);
+        if (!stored) {
             return json({ days, scope, needsWatchlist: true, outreach, impact, indicators, tagReview,
                 chain: buildChain({ objectives, indicators, derived: derivedItems({ outreach, mentions: 0, news: 0, social: 0, sources: 0, sentiment: { Positive: 0, Neutral: 0, Negative: 0 }, netSentiment: null }) }) }, 200, { 'Cache-Control': 'no-store' });
         }
-        const rows = await fetchCandidates(env.DB, wl, since, orgId);
-        const cov = analyze(rows, wl, { days, now, latest: 0 });
+        const watchlist = withClientName(stored, client.name);
+        const rows = await fetchCandidates(env.DB, watchlist, since, orgId, null, { clientName: client.name, watchlist });
+        const cov = analyze(rows, watchlist, { days, now, latest: 0 });
         const mix = { Positive: cov.sentiment.Positive, Neutral: cov.sentiment.Neutral, Negative: cov.sentiment.Negative };
         const sourceCount = cov.topSources.length;
         return json({
@@ -78,20 +80,21 @@ export async function onRequestGet({ request, env, data }) {
             impact, indicators, tagReview,
             dataQuality: { total: cov.mentions, tagged: cov.tagged, withAudience: cov.byAudience.reduce((s, a) => s + a.articles, 0), reviewed: cov.reviewed },
             chain: buildChain({ objectives, indicators, derived: derivedItems({ outreach, mentions: cov.mentions, news: cov.news, social: cov.social, sources: sourceCount, sentiment: mix, netSentiment: cov.netSentiment, shareOfVoice: cov.shareOfVoice }) }),
+            ...(rows.linkedinRelevance ? { linkedinRelevance: rows.linkedinRelevance } : {}),
         }, 200, { 'Cache-Control': 'no-store' });
     }
 
     // ---- all stored coverage ----
-    const q = (sql, ...a) => env.DB.prepare(sql).bind(since, ...a).all().then((r) => r.results);
-    const [totals, bySource, bySentiment, byAudience, quality, social] = await Promise.all([
-        q('SELECT COUNT(*) AS articles, COUNT(DISTINCT source) AS sources FROM items WHERE published_at >= ?'),
-        q('SELECT source, COUNT(*) AS n FROM items WHERE published_at >= ? GROUP BY source ORDER BY n DESC'),
-        q("SELECT sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 GROUP BY sentiment"),
-        q("SELECT audience, sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 AND audience IS NOT NULL GROUP BY audience, sentiment"),
-        q('SELECT SUM(classified) AS tagged, COUNT(*) AS total, SUM(CASE WHEN audience IS NOT NULL THEN 1 ELSE 0 END) AS withAudience FROM items WHERE published_at >= ?'),
-        q('SELECT channel, COUNT(*) AS n FROM social_posts WHERE published_at >= ? GROUP BY channel'),
+    const all = (sql, ...a) => env.DB.prepare(sql).bind(since, ...a).all().then((r) => r.results);
+    const [totals, bySource, bySentiment, byAudience, quality, socials] = await Promise.all([
+        all('SELECT COUNT(*) AS articles, COUNT(DISTINCT source) AS sources FROM items WHERE published_at >= ?'),
+        all('SELECT source, COUNT(*) AS n FROM items WHERE published_at >= ? GROUP BY source ORDER BY n DESC'),
+        all("SELECT sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 GROUP BY sentiment"),
+        all("SELECT audience, sentiment, COUNT(*) AS n FROM items WHERE published_at >= ? AND classified = 1 AND audience IS NOT NULL GROUP BY audience, sentiment"),
+        all('SELECT SUM(classified) AS tagged, COUNT(*) AS total, SUM(CASE WHEN audience IS NOT NULL THEN 1 ELSE 0 END) AS withAudience FROM items WHERE published_at >= ?'),
+        all('SELECT channel, COUNT(*) AS n FROM social_posts WHERE published_at >= ? GROUP BY channel'),
     ]);
-    const channels = ['Online news', ...social.filter((s) => s.n > 0).map((s) => (s.channel === 'youtube' ? 'YouTube comments' : 'Reddit'))];
+    const channels = ['Online news', ...socials.filter((r) => r.n).map((r) => ({ youtube: 'YouTube comments', reddit: 'Reddit', bluesky: 'Bluesky', telegram: 'Telegram', threads: 'Threads', instagram: 'Instagram' }[r.channel] || r.channel))];
     const mix = Object.fromEntries(['Positive', 'Neutral', 'Negative'].map((s) => [s, (bySentiment.find((r) => r.sentiment === s) || {}).n || 0]));
     const tagged = mix.Positive + mix.Neutral + mix.Negative;
     const netSentiment = tagged ? Math.round(((mix.Positive - mix.Negative) / tagged) * 100) : null;
@@ -109,6 +112,6 @@ export async function onRequestGet({ request, env, data }) {
         outcomes: { sentimentMix: mix, netSentiment, byAudience: audienceRows },
         impact, indicators, tagReview,
         dataQuality: { total: quality[0].total, tagged: quality[0].tagged || 0, withAudience: quality[0].withAudience || 0 },
-        chain: buildChain({ objectives, indicators, derived: derivedItems({ outreach, mentions: totals[0].articles, news: totals[0].articles, social: social.reduce((s, x) => s + x.n, 0), sources: totals[0].sources, sentiment: mix, netSentiment }) }),
+        chain: buildChain({ objectives, indicators, derived: derivedItems({ outreach, mentions: totals[0].articles, news: totals[0].articles, social: socials.reduce((s, x) => s + x.n, 0), sources: totals[0].sources, sentiment: mix, netSentiment }) }),
     }, 200, { 'Cache-Control': 'no-store' });
 }

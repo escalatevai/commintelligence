@@ -9,7 +9,7 @@ import http from 'node:http';
 import { makeEnv, signUp, api, load, site } from '../tests/helpers.js';
 
 const PORT = Number(process.env.HARNESS_PORT || 8788);
-const env = makeEnv({ extra: { ADMIN_PASSCODE: 'harness-passcode-1', MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY || 'harness-dev-key-for-local-checks-only-0123456789' } });
+const env = makeEnv({ extra: { ADMIN_PASSCODE: '888', MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY || 'harness-dev-key-for-local-checks-only-0123456789' } });
 
 // ---- a fake AI: vision gets a reviewer-style JSON answer, text gets a plain JSON object ----
 let aiCalls = 0;
@@ -107,9 +107,20 @@ if (process.env.HARNESS_CAMPAIGN) {
     ]) await api(env, 'content-plan', 'POST', { cookie: user.cookie, body: { title, plannedOn, channel, status, clientId, campaignId: campId } });
 }
 
+// Dev fixtures for the Clippings and Approvals screens, so each one has a row to show.
+{
+    const clientRow = env.sql.prepare('SELECT id FROM clients WHERE org_id = ?').get(user.org.id);
+    const me = env.sql.prepare('SELECT id FROM users WHERE email = ?').get(user.email);
+    if (clientRow && me) {
+        await api(env, 'clippings', 'POST', { cookie: user.cookie, body: { kind: 'print', title: 'Maybank opens an accessibility branch in Kuala Lumpur', outlet: 'The Star', airedAt: '2026-12-10', sentiment: 'Positive', clientId: clientRow.id } });
+        await api(env, 'clippings', 'POST', { cookie: user.cookie, body: { kind: 'tv', title: 'Maybank interview on the evening news', programme: 'Buletin Utama', airedAt: '2026-12-09', sentiment: 'Neutral', clientId: clientRow.id, audienceFigure: 450000, audienceSource: 'Nielsen, November' } });
+        await api(env, 'approvals', 'POST', { cookie: user.cookie, body: { title: 'Approve the Raya press note', body: 'The draft is ready for a second read.', approverIds: [me.id] } });
+    }
+}
+
 // The site admin session, made through the real route once at boot. api() gives each call its own address, so this uses the
 // passcode limit once and never competes with the browsers, which all come from 127.0.0.1.
-const adminLogin = await api(env, 'auth/admin', 'POST', { body: { passcode: 'harness-passcode-1' } });
+const adminLogin = await api(env, 'auth/admin', 'POST', { body: { passcode: '888' } });
 const adminCookie = adminLogin.cookie;
 if (!adminCookie) throw new Error('harness: admin sign-in failed: ' + JSON.stringify(adminLogin.body));
 // One person waiting for early access, so the admin card always has a row to show, in development and in the browser tests.

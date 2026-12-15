@@ -123,7 +123,7 @@ test('AMEC guide: a dedicated model answers from the empty stages, steps are cle
     const u = await bizSignUp(env, { orgName: 'Alpha Comms' });
     const r = await api(env, 'amec-guide', 'POST', { cookie: u.cookie, body: { question: 'How do I show outcomes?', stages: [{ key: 'outputs', items: 12 }, { key: 'outcomes', items: 0 }], objectives: 1 } });
     assert.equal(r.status, 200); assert.equal(r.body.steps.length, 1); assert.equal(r.body.steps[0].where, 'Objectives & Report');
-    assert.match(prompts.join(' '), /deepseek/); assert.match(prompts.join(' '), /Empty stages: objectives, inputs, activities, outtakes, outcomes, impact/); assert.match(prompts.join(' '), /never recommend advertising value equivalents/);
+    assert.match(prompts.join(' '), /llama-3\.3-70b/); assert.match(prompts.join(' '), /Empty stages: objectives, inputs, activities, outtakes, outcomes, impact/); assert.match(prompts.join(' '), /never recommend advertising value equivalents/);
     assert.equal((await api(env, 'amec-guide', 'POST', { cookie: u.cookie, body: { clientId: 'nope' } })).status, 404);
     assert.equal((await api(env, 'amec-guide', 'POST', { cookie: '', body: {} })).status, 401);
     const none = makeEnv({}); const n = await bizSignUp(none, { orgName: 'Beta Comms' });

@@ -42,7 +42,7 @@ export async function buildBriefFromCoverage(env, auth, coverage) {
 
         const wl = parseStored(client.watchlist);
         const effective = withClientName(wl, client.name);
-        const rows = await fetchCandidates(env.DB, effective, since, orgId);
+        const rows = await fetchCandidates(env.DB, effective, since, orgId, null, { clientName: client.name });
         mentions = findMentions(rows, effective).mentions;
     } else if (Array.isArray(coverage.itemIds) && coverage.itemIds.length) {
         // Explicit item list (news or social). Limited and scoped to the organisation's reviewed view where possible.

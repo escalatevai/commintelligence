@@ -196,7 +196,7 @@ export async function produceDataEvents(env, { fetchFn, now = Math.floor(Date.no
         const digest = [];
         for (const c of clients) {
             const wl = withClientName(parseStored(c.watchlist), c.name);
-            const rows = await fetchCandidates(env.DB, wl, Math.min(dayAgo, cursor || dayAgo), orgId);
+            const rows = await fetchCandidates(env.DB, wl, Math.min(dayAgo, cursor || dayAgo), orgId, null, { clientName: c.name });
             const { mentions } = findMentions(rows, wl);
             if (wantMatch && cursor) {
                 const fresh = mentions.filter((m) => m.publishedAt > cursor);
