@@ -1,18 +1,49 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BarChart3, Building2, ClipboardCheck, FileText, FolderKanban, LogOut, Newspaper, Rss, Scissors, ShieldCheck } from 'lucide-react'
+import {
+  Activity, BarChart3, BellRing, BookOpen, Building2, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, FolderOpen, ImageOff, Layers, Lightbulb,
+  LogOut, MapPin, Megaphone, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Send, Settings as SettingsIcon, ShieldAlert, ShieldCheck,
+  Siren, Sparkles, Target, TrendingUp, UserPlus, Users,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 import { ApiError, get, post } from './lib/api'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import { Approvals } from './pages/Approvals'
+import { Audio } from './pages/Audio'
+import { Audit } from './pages/Audit'
+import { Calendar } from './pages/Calendar'
+import { CampaignPerf } from './pages/CampaignPerf'
 import { Campaigns } from './pages/Campaigns'
+import { Cases } from './pages/Cases'
+import { ClaimCheck } from './pages/ClaimCheck'
 import { Clients } from './pages/Clients'
 import { Clippings } from './pages/Clippings'
+import { Competitors } from './pages/Competitors'
+import { Contacts } from './pages/Contacts'
 import { Coverage } from './pages/Coverage'
 import { Drafts } from './pages/Drafts'
 import { Feeds } from './pages/Feeds'
+import { Guide } from './pages/Guide'
+import { Ideas } from './pages/Ideas'
+import { ImageCheck } from './pages/ImageCheck'
+import { Indicators } from './pages/Indicators'
+import { LiveFeed } from './pages/LiveFeed'
+import { Methodology } from './pages/Methodology'
+import { Newsroom } from './pages/Newsroom'
+import { Objectives } from './pages/Objectives'
+import { Pitches } from './pages/Pitches'
+import { R3 } from './pages/R3'
+import { Regions } from './pages/Regions'
 import { Reports } from './pages/Reports'
+import { Reputation } from './pages/Reputation'
+import { Risk } from './pages/Risk'
+import { Scenario } from './pages/Scenario'
+import { Sectors } from './pages/Sectors'
+import { Settings } from './pages/Settings'
+import { Team } from './pages/Team'
+import { Today } from './pages/Today'
 
 /* The desk shell: header, sidebar, content. Every screen reads the
    commintelligence Pages Functions with the signed-in session cookie. */
@@ -21,18 +52,78 @@ type Me =
   | { authenticated: false }
   | { authenticated: true; user: { id: string; name?: string | null; email: string }; org: { id: string; name: string }; role: string }
 
-type Section = 'clients' | 'coverage' | 'clippings' | 'drafts' | 'campaigns' | 'approvals' | 'feeds' | 'reports'
+type Section =
+  | 'today' | 'livefeed' | 'coverage' | 'clippings' | 'feeds' | 'reports'
+  | 'clients' | 'drafts' | 'campaigns' | 'approvals' | 'calendar' | 'campaignperf' | 'competitors' | 'ideas' | 'pitches' | 'contacts' | 'newsroom'
+  | 'regions' | 'sectors' | 'audio' | 'imagecheck' | 'claim' | 'cases' | 'risk' | 'scenario' | 'r3' | 'reputation'
+  | 'objectives' | 'indicators' | 'guide' | 'methodology'
+  | 'team' | 'settings' | 'audit'
 
-const NAV = [
-  { key: 'clients', label: 'Clients', icon: Building2 },
-  { key: 'coverage', label: 'Coverage', icon: Newspaper },
-  { key: 'clippings', label: 'Clippings', icon: Scissors },
-  { key: 'drafts', label: 'Drafts', icon: FileText },
-  { key: 'campaigns', label: 'Campaigns', icon: FolderKanban },
-  { key: 'approvals', label: 'Approvals', icon: ClipboardCheck },
-  { key: 'feeds', label: 'Feeds', icon: Rss },
-  { key: 'reports', label: 'Reports', icon: BarChart3 },
-] as const satisfies readonly { key: Section; label: string; icon: unknown }[]
+type NavItem = { key: Section; label: string; icon: LucideIcon }
+
+const NAV: { group: string; items: NavItem[] }[] = [
+  {
+    group: 'Monitor',
+    items: [
+      { key: 'today', label: 'Today', icon: BellRing },
+      { key: 'livefeed', label: 'Real-Time Feed', icon: Radio },
+      { key: 'coverage', label: 'Coverage', icon: Newspaper },
+      { key: 'clippings', label: 'Clippings', icon: Scissors },
+      { key: 'feeds', label: 'Feeds', icon: Rss },
+      { key: 'reports', label: 'Reports', icon: BarChart3 },
+    ],
+  },
+  {
+    group: 'Plan & Create',
+    items: [
+      { key: 'clients', label: 'Clients', icon: Building2 },
+      { key: 'drafts', label: 'Drafts', icon: FileText },
+      { key: 'campaigns', label: 'Campaigns', icon: FolderKanban },
+      { key: 'approvals', label: 'Approvals', icon: ClipboardCheck },
+      { key: 'calendar', label: 'Content Calendar', icon: CalendarDays },
+      { key: 'campaignperf', label: 'Campaign Performance', icon: TrendingUp },
+      { key: 'competitors', label: 'Competitors', icon: Users },
+      { key: 'ideas', label: 'Audience & Ideas', icon: Lightbulb },
+      { key: 'pitches', label: 'Pitch Board', icon: Send },
+      { key: 'contacts', label: 'Media List', icon: Contact },
+      { key: 'newsroom', label: 'Newsroom', icon: Megaphone },
+    ],
+  },
+  {
+    group: 'Analyse & Verify',
+    items: [
+      { key: 'regions', label: 'Regional Map', icon: MapPin },
+      { key: 'sectors', label: 'Sector Analysis', icon: Layers },
+      { key: 'audio', label: 'Audio Coverage', icon: Mic },
+      { key: 'imagecheck', label: 'Image Check', icon: ImageOff },
+      { key: 'claim', label: 'Claim Check', icon: SearchCheck },
+      { key: 'cases', label: 'Case Files', icon: FolderOpen },
+      { key: 'risk', label: 'Risk Summary', icon: ShieldAlert },
+      { key: 'scenario', label: 'Scenario Planner', icon: Siren },
+      { key: 'r3', label: '3R Watch', icon: Scale },
+      { key: 'reputation', label: 'Reputation Monitor', icon: ShieldCheck },
+    ],
+  },
+  {
+    group: 'Measure',
+    items: [
+      { key: 'objectives', label: 'Objectives & Report', icon: Target },
+      { key: 'indicators', label: 'Outcomes & Impact', icon: Activity },
+      { key: 'guide', label: 'AMEC Guide', icon: Sparkles },
+      { key: 'methodology', label: 'Methodology', icon: BookOpen },
+    ],
+  },
+  {
+    group: 'Workspace',
+    items: [
+      { key: 'team', label: 'Members & Invites', icon: UserPlus },
+      { key: 'settings', label: 'Settings', icon: SettingsIcon },
+      { key: 'audit', label: 'Audit Log', icon: ScrollText },
+    ],
+  },
+]
+
+const ALL_NAV: NavItem[] = NAV.flatMap((g) => g.items)
 
 function Wordmark() {
   return (
@@ -161,24 +252,76 @@ export function App() {
     }
   }
 
-  const active = NAV.find((n) => n.key === section)!
+  const active = ALL_NAV.find((n) => n.key === section)!
 
   const screen = () => {
     switch (section) {
+      case 'today':
+        return <Today />
+      case 'livefeed':
+        return <LiveFeed />
       case 'coverage':
         return <Coverage />
       case 'clippings':
         return <Clippings />
+      case 'feeds':
+        return <Feeds />
+      case 'reports':
+        return <Reports />
       case 'drafts':
         return <Drafts />
       case 'campaigns':
         return <Campaigns />
       case 'approvals':
         return <Approvals />
-      case 'feeds':
-        return <Feeds />
-      case 'reports':
-        return <Reports />
+      case 'calendar':
+        return <Calendar />
+      case 'campaignperf':
+        return <CampaignPerf />
+      case 'competitors':
+        return <Competitors />
+      case 'ideas':
+        return <Ideas />
+      case 'pitches':
+        return <Pitches />
+      case 'contacts':
+        return <Contacts />
+      case 'newsroom':
+        return <Newsroom />
+      case 'regions':
+        return <Regions />
+      case 'sectors':
+        return <Sectors />
+      case 'audio':
+        return <Audio />
+      case 'imagecheck':
+        return <ImageCheck />
+      case 'claim':
+        return <ClaimCheck />
+      case 'cases':
+        return <Cases />
+      case 'risk':
+        return <Risk />
+      case 'scenario':
+        return <Scenario />
+      case 'r3':
+        return <R3 />
+      case 'reputation':
+        return <Reputation />
+      case 'objectives':
+        return <Objectives />
+      case 'indicators':
+        return <Indicators />
+      case 'guide':
+        return <Guide />
+      case 'methodology':
+        return <Methodology />
+      case 'team':
+        return <Team />
+      case 'settings':
+        return <Settings />
+      case 'audit':
+        return <Audit />
       default:
         return <Clients />
     }
@@ -205,27 +348,34 @@ export function App() {
       </header>
 
       <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-6 sm:px-6">
-        <aside className="hidden w-[212px] shrink-0 lg:block">
-          <nav aria-label="Desk" className="sticky top-[88px] flex flex-col gap-1">
-            {NAV.map((item) => {
-              const on = item.key === section
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setSection(item.key)}
-                  aria-current={on ? 'page' : undefined}
-                  className={
-                    on
-                      ? 'flex h-10 items-center gap-2.5 rounded-control bg-brand/12 px-3 text-[14.5px] text-fg'
-                      : 'flex h-10 items-center gap-2.5 rounded-control px-3 text-[14.5px] text-muted transition-colors hover:bg-white/5 hover:text-fg'
-                  }
-                >
-                  <item.icon className={on ? 'size-4 text-brand-text' : 'size-4'} aria-hidden />
-                  {item.label}
-                </button>
-              )
-            })}
+        <aside className="hidden w-[224px] shrink-0 lg:block">
+          <nav aria-label="Desk" className="sticky top-[88px] max-h-[calc(100vh-108px)] overflow-y-auto pb-6 pr-1">
+            {NAV.map((group) => (
+              <div key={group.group}>
+                <p className="px-3 pb-1 pt-4 text-[10.5px] font-medium uppercase tracking-[0.1em] text-faint first:pt-0">{group.group}</p>
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => {
+                    const on = item.key === section
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => setSection(item.key)}
+                        aria-current={on ? 'page' : undefined}
+                        className={
+                          on
+                            ? 'flex h-9 items-center gap-2.5 rounded-control bg-brand/12 px-3 text-left text-[13.5px] text-fg'
+                            : 'flex h-9 items-center gap-2.5 rounded-control px-3 text-left text-[13.5px] text-muted transition-colors hover:bg-white/5 hover:text-fg'
+                        }
+                      >
+                        <item.icon className={on ? 'size-4 shrink-0 text-brand-text' : 'size-4 shrink-0'} aria-hidden />
+                        {item.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
         </aside>
 
@@ -241,7 +391,7 @@ export function App() {
             </button>
             {menu && (
               <div className="flex flex-wrap gap-1">
-                {NAV.map((item) => (
+                {ALL_NAV.map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -249,7 +399,11 @@ export function App() {
                       setSection(item.key)
                       setMenu(false)
                     }}
-                    className="rounded-control border border-line px-2.5 py-1.5 text-[12.5px] text-muted"
+                    className={
+                      item.key === section
+                        ? 'rounded-control border border-brand/40 bg-brand/12 px-2.5 py-1.5 text-[12.5px] text-brand-text'
+                        : 'rounded-control border border-line px-2.5 py-1.5 text-[12.5px] text-muted'
+                    }
                   >
                     {item.label}
                   </button>
