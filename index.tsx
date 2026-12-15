@@ -1499,6 +1499,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span id="nl-status" class="text-secondary" role="status" aria-live="polite"></span>
                 </div>
                 <div id="nl-results" class="monitor-nl-results"></div>
+                <button type="button" class="btn btn-outline feed-filters-toggle" id="feed-filters-toggle" aria-expanded="false" aria-controls="feed-filters-panel">Filters</button>
+                <div class="feed-filters-panel" id="feed-filters-panel">
                 <div class="monitor-filter-row">
                     <div class="segmented" role="group" aria-label="Which articles">
                         <button type="button" class="segmented__btn" data-scope="client" aria-pressed="false" title="Only articles that name the client or its watchlist terms">Direct Client Mentions</button>
@@ -1514,6 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <select id="feed-filter-state" aria-label="Filter news by state" class="select select-bordered w-full" title="Applies to news: headlines that name the state.">${stateOptionsHtml('', 'All Malaysia')}</select>
                     <select id="feed-filter-audience" aria-label="Filter by stakeholder audience" class="select select-bordered w-full">${opt(INTEL_AUDIENCES, 'All stakeholder audiences')}</select>
                 </div>
+                </div>
                 <div id="feed-period-filter" class="flex flex-wrap items-center gap-2 text-sm text-secondary" hidden><span></span><button type="button" class="link-button" aria-label="Clear date range">Clear date range</button></div>
                 <p class="text-secondary" style="margin:0 0 0.6rem;font-size:0.8rem;">Sentiment tags are AI estimates from the headline. Check the story before you act on one. A tag marked <em>reviewed</em> was checked by a person.</p>
                 <div class="feed-split">
@@ -1521,6 +1524,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     <aside class="feed-inspector" id="feed-inspector" aria-label="Article inspector" aria-live="polite"><p class="text-secondary">Choose a story on the left to read it here, correct its tags and act on it.</p></aside>
                 </div>
             `;
+            const ftog = container.querySelector<HTMLButtonElement>('#feed-filters-toggle');
+            ftog?.addEventListener('click', () => {
+                const open = container.classList.toggle('feed-filters-open');
+                ftog.setAttribute('aria-expanded', String(open));
+            });
             wireNlSearch(container);
             syncFeedPeriodBadge();
             container.querySelector('#feed-period-filter button')?.addEventListener('click', () => { feedPeriod.from = ''; feedPeriod.to = ''; syncFeedPeriodBadge(); loadFeed(); });

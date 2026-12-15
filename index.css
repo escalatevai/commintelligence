@@ -9789,3 +9789,41 @@ body.sidebar-collapsed #app-container .sidebar__header::before {
 @media (max-height: 560px) {
     #auth-overlay { align-items: flex-start; }
 }
+
+/* ==========================================================================
+   PHONE: Real-Time Feed. One row of source tabs that scrolls sideways, a search
+   box that keeps its mic and language buttons inside it, and compact filters.
+   ========================================================================== */
+@media (max-width: 768px) {
+  #signal-feed-view .monitor-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  #signal-feed-view #feed-channel-toggle { display: flex; flex-wrap: nowrap; width: 100%; overflow-x: auto; gap: 0.35rem; padding: 0.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #signal-feed-view #feed-channel-toggle::-webkit-scrollbar { display: none; }
+  #signal-feed-view #feed-channel-toggle .toggle-btn { flex: 0 0 auto; min-height: 40px; padding: 0 0.9rem; white-space: nowrap; font-size: 0.9rem; }
+  #signal-feed-view .monitor-search-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  #signal-feed-view .monitor-search-row .monitor-search { grid-column: 1 / -1; min-width: 0; }
+  #signal-feed-view .monitor-search-row > .btn { min-height: 44px; width: 100%; }
+  #signal-feed-view .monitor-search-row #nl-status { grid-column: 1 / -1; }
+  #signal-feed-view .monitor-filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  #signal-feed-view .monitor-filter-row .segmented { width: 100%; }
+  #signal-feed-view .monitor-filter-row .segmented__btn { flex: 1 1 0; min-height: 40px; padding: 0 0.5rem; font-size: 0.85rem; white-space: normal; line-height: 1.2; }
+  #signal-feed-view .monitor-filter-row .gfb__chip { min-height: 36px; padding: 0 0.75rem; font-size: 0.85rem; }
+  #signal-feed-view .feed-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  #signal-feed-view .feed-filters select { min-height: 44px; font-size: 0.9rem; }
+  #signal-feed-view .feed-filters select:last-child { grid-column: 1 / -1; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search { display: flex !important; flex-direction: column; gap: 0.4rem; height: auto !important; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search .input, html[data-theme] body #app-container #signal-feed-view .monitor-search input.input { padding-right: 0.75rem !important; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search .voice { position: static !important; top: auto !important; right: auto !important; transform: none !important; width: 100%; height: auto !important; flex-wrap: nowrap; gap: 0.5rem; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search .voice select { flex: 1; min-width: 0; height: 44px !important; min-height: 44px !important; max-height: 44px !important; font-size: 0.9rem; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search .voice__btn { height: 44px !important; min-height: 44px !important; max-height: 44px !important; min-width: 44px; }
+  html[data-theme] body #app-container #signal-feed-view .monitor-search .voice__status { position: static !important; }
+}
+
+/* The Filters button exists for phones only; elsewhere the filters stay in view. */
+.feed-filters-toggle { display: none; }
+.feed-filters-panel { display: contents; }
+@media (max-width: 768px) {
+  #signal-feed-view .feed-filters-toggle { display: block; width: 100%; min-height: 44px; margin: 0 0 0.5rem; }
+  #signal-feed-view .feed-filters-toggle[aria-expanded="true"]::after { content: " (hide)"; }
+  #signal-feed-view .feed-filters-panel { display: none; }
+  #signal-feed-view.feed-filters-open .feed-filters-panel { display: block; }
+}
