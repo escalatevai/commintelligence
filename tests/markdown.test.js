@@ -116,8 +116,46 @@ test('the committed Markdown files are up to date with the HTML pages, and match
     assert.ok(read('public/md/privacy.md').includes('| Data | Why |'), 'the privacy table survives');
 });
 
-test('_routes.json sends the pages, the API and the webhook to the function, and nothing else', () => {
+test('middleware: a missing app asset is a 404 with no-store, not the app HTML', async () => {
+    const { onRequest } = await load('functions/_middleware.js');
+    const run = async (pathname, method = 'GET') => {
+        let nextCalled = 0;
+        const res = await onRequest({
+            request: new Request('https://prvail.my' + pathname, { method }),
+            env: {},
+            next: async () => {
+                nextCalled++;
+                // The host serves the app HTML with status 200 for a missing asset.
+                return new Response('<!doctype html><title>app</title>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=14400, must-revalidate' } });
+            },
+        });
+        return { res, nextCalled, body: method === 'HEAD' ? '' : await res.text() };
+    };
+
+    const miss = await run('/workspace/assets/index-old.js');
+    assert.equal(miss.res.status, 404);
+    assert.equal(miss.res.headers.get('Cache-Control'), 'no-store');
+    assert.equal(miss.res.headers.get('Content-Type'), 'text/plain; charset=utf-8');
+    assert.equal(miss.body, 'Not found');
+
+    const head = await run('/workspace/assets/index-old.js', 'HEAD');
+    assert.equal(head.res.status, 404);
+    assert.equal(head.res.headers.get('Cache-Control'), 'no-store');
+    assert.equal(head.body, '');
+
+    // A real asset passes through with its own headers.
+    const real = await onRequest({
+        request: new Request('https://prvail.my/workspace/assets/index-abc.js'),
+        env: {},
+        next: async () => new Response('console.log(1)', { headers: { 'Content-Type': 'application/javascript', 'Cache-Control': 'public, max-age=14400, must-revalidate' } }),
+    });
+    assert.equal(real.status, 200);
+    assert.equal(real.headers.get('Content-Type'), 'application/javascript');
+    assert.equal(real.headers.get('Cache-Control'), 'public, max-age=14400, must-revalidate');
+});
+
+test('_routes.json sends the pages, the app assets, the API and the webhook to the function, and nothing else', () => {
     const r = JSON.parse(read('public/_routes.json'));
     assert.equal(r.version, 1);
-    assert.deepEqual([...r.include].sort(), ['/', '/api/*', '/n/*', '/privacy', '/privacy.html', '/r/*', '/terms','/terms.html', '/webhooks/*']);
+    assert.deepEqual([...r.include].sort(), ['/', '/api/*', '/n/*', '/privacy', '/privacy.html', '/r/*', '/terms','/terms.html', '/webhooks/*', '/workspace/assets/*']);
 });
