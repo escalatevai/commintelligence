@@ -30,7 +30,7 @@ import { initTopbar } from './topbar';
 import { initMediaFallbacks } from './media-preview';
 import { renderKeysCard, renderSpikesCard } from './settings-cards';
 import { renderCasesView } from './cases-view';
-import { renderMarketingView, type MarketingTab } from './marketing-view';
+import { renderMarketingView as renderMarketingInsightsView, type MarketingTab } from './marketing-view';
 import { renderClippingsView } from './clippings-view';
 import { renderAttentionView } from './attention-view';
 import { renderR3View } from './r3-view';
@@ -209,8 +209,13 @@ function aiFailure(what: string, e: any): string {
  * UX pass 2 helpers: one clear way to say loading, empty, and error-with-retry,
  * and one way to link a form error to its field. Keep wording plain.
  */
+/** A loading skeleton led by the spinning gasing: the top, a short label, then the grey shapes of what is coming. */
+function gasingSkeleton(label: string, shapes = '<div class="skeleton skeleton--title"></div><div class="skeleton skeleton--chart"></div><div class="skeleton skeleton--row"></div>'): string {
+    return `<div class="gasing-skeleton" role="status" aria-busy="true" aria-live="polite"><div class="spinner" aria-hidden="true"></div><p class="gasing-skeleton__label">${escapeAiStrings(label)}</p>${shapes}</div>`;
+}
 function stateLoading(msg: string): string {
-    return `<div class="state-box" role="status" aria-live="polite"><div class="spinner" aria-hidden="true"></div><p>${escapeAiStrings(msg)}</p></div>`;
+    const safe = escapeAiStrings(msg);
+    return `<div class="state-box state-box--loading" role="status" aria-live="polite"><p>${safe}</p><div class="skeleton-block" aria-hidden="true"><span class="skel skel--title"></span><span class="skel skel--line"></span><span class="skel skel--short"></span><span class="skel skel--kpi"></span><span class="skel skel--card"></span></div></div>`;
 }
 function stateEmpty(title: string, body: string, actionHtml = ''): string {
     return `<div class="state-box state-box--empty"><h3>${escapeAiStrings(title)}</h3><p>${escapeAiStrings(body)}</p>${actionHtml}</div>`;
@@ -253,6 +258,42 @@ function escapeAiStrings(v: any): any {
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, escapeAiStrings(x)]));
     return v;
 }
+
+/** Small chart for a KPI card: columns for a count over time or a split by status, a donut for a
+ *  mix, a share bar for of-total values, a gauge for a negative-to-positive score. Values go in
+ *  as data only; the label handed to screen readers is built from them, and no text the user typed
+ *  reaches the markup unescaped. `kind` picks the shape; `tone` picks the colour class. */
+type KpiSeg = { label: string; n: number; cls?: string };
+function kpiChart(kind: 'bars' | 'donut' | 'share' | 'gauge', segs: KpiSeg[], label: string, opts: { pct?: number; tone?: string } = {}): string {
+    const clean = segs.filter((s) => Number.isFinite(s.n) && s.n > 0);
+    const aria = ` role="img" aria-label="${escapeAiStrings(label)}"`;
+    if (kind === 'bars') {
+        if (!clean.length) return '';
+        const max = Math.max(...clean.map((s) => s.n), 1);
+        const bars = clean.map((s) => `<i${s.cls ? ` class="${s.cls}"` : ''} style="height:${Math.max(8, Math.round((s.n / max) * 100))}%" title="${escapeAiStrings(s.label)}: ${s.n}"></i>`).join('');
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__bars">${bars}</div></div>`;
+    }
+    if (kind === 'donut') {
+        const total = clean.reduce((a, s) => a + s.n, 0);
+        if (!total) return `<div class="kpi-chart"${aria}><div class="kpi-chart__donut"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--surface-light)" stroke-width="7"/></svg><span class="kpi-chart__legend"><span class="kpi-chart__legend-row"><i style="background:var(--surface-light)"></i>${escapeAiStrings(label)}</span></span></div></div>`;
+        const R = 15.9, C = 100;
+        let acc = 0;
+        const arcs = clean.map((s) => {
+            const len = (s.n / total) * C, off = -acc;
+            acc += len;
+            return `<circle cx="21" cy="21" r="${R}" fill="none" stroke-width="7" stroke="${s.cls || 'var(--brand-teal, #0f766e)'}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" opacity="0.92"><title>${escapeAiStrings(s.label)}: ${s.n}</title></circle>`;
+        }).join('');
+        const legend = clean.map((s) => `<span class="kpi-chart__legend-row"><i style="background:${s.cls || 'var(--brand-teal, #0f766e)'}"></i>${escapeAiStrings(s.label)} ${Math.round((s.n / total) * 100)}%</span>`).join('');
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__donut"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--surface-light)" stroke-width="7"/>${arcs}</svg><span class="kpi-chart__legend">${legend}</span></div></div>`;
+    }
+    if (kind === 'share') {
+        const p = Math.max(0, Math.min(100, opts.pct ?? 0));
+        return `<div class="kpi-chart"${aria}><div class="kpi-chart__share"><i style="width:${p}%"></i></div></div>`;
+    }
+    const p = Math.max(0, Math.min(100, ((opts.pct ?? 0) + 100) / 2));
+    return `<div class="kpi-chart"${aria}><div class="kpi-chart__gauge"><i style="left:${p}%"></i></div></div>`;
+}
+
 
 declare let L: any;
 declare let ApexCharts: any;
@@ -903,6 +944,24 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- LIVE INTEL FEED (real articles from /api/feed, pulled via /api/pull) ---
         const escapeHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) =>
             ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+        /** The last social buzz check that produced results, kept so the PDF reports carry the exact posts. Set only from a real check; cleared when the screen changes client. */
+        const lastSocialBuzz: { clientId: string | null; term: string; mentions: number | null; interactions: number | null; contributors: number | null; sentiment: number | null; byNetwork: { network: string; n: number }[]; posts: any[] } = { clientId: null, term: '', mentions: null, interactions: null, contributors: null, sentiment: null, byNetwork: [], posts: [] };
+        /** True when a value is a web address the screen may turn into a link. The server sends only http(s) links, so other values stay plain text. */
+        const isWebUrl = (v: unknown) => /^https?:\/\//i.test(String(v || ''));
+        /** One exact pulled post as a list item: its words, and its link when it has one. Used by every social buzz card, so they all show the same thing. */
+        const socialPostLi = (p: any) => `<li><div>${isWebUrl(p.url) ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title || 'Open the post')}</a>` : escapeHtml(p.title || 'Open the post')}
+            <div class="text-secondary au-list__ctx">${[p.network, p.creator, p.interactions != null ? p.interactions.toLocaleString('en-GB') + ' engagements' : '', p.at ? new Date(p.at * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).map((x: any) => escapeHtml(String(x))).join(' · ')}</div></div></li>`;
+        /** The exact posts pulled for a topic, as a list. Empty when the service sent none. */
+        const socialPostsListHtml = (posts: any[], term: string, cached?: boolean) => posts.length ? `<ul class="au-list">${posts.map(socialPostLi).join('')}</ul>
+            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">${cached ? 'Reused from a check in the last 30 minutes. ' : ''}Worldwide posts that mention “${escapeHtml(term)}”: check each one is really about this client.</p>`
+            : `<p class="text-secondary">No posts were found for “${escapeHtml(term)}”.</p>`;
+        /** Keeps a finished social buzz check for the PDF reports. Only a check that produced posts is kept, and only for the client it was run for. */
+        const rememberSocialBuzz = (clientId: string, s: any, posts: any[]) => {
+            if (!posts.length) { if (lastSocialBuzz.clientId === clientId) { lastSocialBuzz.mentions = lastSocialBuzz.interactions = lastSocialBuzz.contributors = lastSocialBuzz.sentiment = null; lastSocialBuzz.byNetwork = []; lastSocialBuzz.posts = []; lastSocialBuzz.term = ''; } return; }
+            lastSocialBuzz.clientId = clientId; lastSocialBuzz.term = String(s.term || ''); lastSocialBuzz.mentions = s.mentions ?? null; lastSocialBuzz.interactions = s.interactions ?? null; lastSocialBuzz.contributors = s.contributors ?? null; lastSocialBuzz.sentiment = s.sentiment ?? null; lastSocialBuzz.byNetwork = Array.isArray(s.byNetwork) ? s.byNetwork : []; lastSocialBuzz.posts = posts;
+        };
+        /** The remembered social buzz for one client, in the shape the PDF reports take. Null when no check produced results for that client. */
+        const socialForReport = (clientId: string | null | undefined) => clientId && lastSocialBuzz.clientId === clientId && lastSocialBuzz.posts.length ? { term: lastSocialBuzz.term, mentions: lastSocialBuzz.mentions, interactions: lastSocialBuzz.interactions, contributors: lastSocialBuzz.contributors, sentiment: lastSocialBuzz.sentiment, byNetwork: lastSocialBuzz.byNetwork, posts: lastSocialBuzz.posts.map((p: any) => ({ title: String(p.title || ''), url: isWebUrl(p.url) ? String(p.url) : '', network: String(p.network || ''), creator: p.creator ?? null, interactions: p.interactions ?? null, at: p.at ?? null })) } : null;
 
         const INTEL_SECTORS = ['Banking & Finance', 'Energy & Utilities', 'Plantation & Agriculture', 'Technology & Digital',
             'Telecom & Media', 'Property & Construction', 'Manufacturing & Trade', 'Healthcare', 'Education',
@@ -4218,12 +4277,50 @@ Return a single valid JSON object with these keys:
         let audioPdfClip: { t: any; segs: AudioSegment[]; mentions: AudioMention[] } | null = null; // the clip on screen, for Export PDF
         let audioCurrentId: string | null = null;
 
+        /** The type the server accepts for a video, from the file's own type or, when the browser leaves it blank, its extension. Empty when it is not one we can keep. */
+        function videoMime(file: File): string {
+            const t = (file.type || '').toLowerCase(), ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'].includes(t)) return t;
+            return ({ mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm' } as Record<string, string>)[ext] || '';
+        }
+
+        /** Keeps the picture of a video clip so it plays on the clip page: through Stream when it is set up (any size), otherwise up to 50 MB in our own storage.
+         *  Returns an empty string when it was kept, or a short plain reason when it was not (the clip then stands with its sound only). */
+        async function saveClipVideo(file: File, clipId: string): Promise<string> {
+            let why = '';
+            try {
+                const cfg = await readApiJson(await apiFetch('/api/stream'));
+                if (cfg.enabled) {
+                    const up = await readApiJson(await apiFetch('/api/stream', { method: 'POST' }));
+                    if (up.error) why = up.error;
+                    else {
+                        const fd = new FormData(); fd.append('file', file);
+                        const sent = await fetch(up.uploadURL, { method: 'POST', body: fd });
+                        if (sent.ok) {
+                            const ln = await readApiJson(await apiFetch('/api/stream', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clipId, uid: up.uid }) }));
+                            if (!ln.error) return '';
+                            why = ln.error;
+                        } else why = 'The video could not be sent for storage.';
+                    }
+                }
+            } catch { /* fall back below */ }
+            const type = videoMime(file);
+            if (!type) return 'Only its sound was kept, because the video is not MP4, WebM or MOV.';
+            if (file.size > 50 * 1024 * 1024) return `Only its sound was kept, because the video is over 50 MB.${why ? '' : ' Large video storage is not set up yet.'}`;
+            try {
+                const res = await apiFetch(`/api/audio-file?id=${encodeURIComponent(clipId)}`, { method: 'POST', headers: { 'Content-Type': type }, body: file });
+                const o = await readApiJson(res);
+                if (!res.ok || o.error) return `Only its sound was kept. ${o.error || 'The video could not be saved.'}`;
+                return '';
+            } catch (e: any) { return `Only its sound was kept. ${e && e.message ? e.message : 'The video could not be saved.'}`; }
+        }
+
         async function renderAudioView(opts: { containerId?: string; videoOnly?: boolean } = {}) {
             const container = document.getElementById(opts.containerId || 'signal-audio-view');
             if (!container) return;
             container.innerHTML = `<div class="view-header"><div><h2>${opts.videoOnly ? 'Video Analysis' : 'Audio Coverage'}</h2><p class="text-secondary">${opts.videoOnly ? 'Upload a video or paste a link to a video file. The app reads the sound, writes the transcript, finds every mention of a brand, and looks at six still frames for clients shown on screen but never spoken. Sentiment is an AI estimate, not a fact: listen before you rely on it.' : 'Play a broadcast or podcast clip, read the transcript, and jump to every mention of a brand. Sentiment is an AI estimate, not a fact: listen before you rely on it.'}</p></div><button type="button" id="au-pdf" class="btn btn-outline">Export PDF</button></div>
                 <details class="card pnew" id="au-add" style="margin-bottom:1rem;"><summary class="card-body pb-0"><h3>Add a clip</h3></summary><div class="card-body">
-                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video itself is not uploaded. AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
+                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
                     <div class="cmp-fields">
                         <div class="form-control"><label for="au-file">${opts.videoOnly ? 'Video file' : 'Audio or video file'}</label><input id="au-file" type="file" accept="${opts.videoOnly ? 'video/*' : 'audio/*,video/*'}" class="input input-bordered w-full" /></div>
                         <div class="form-control"><label for="au-source">Where it is from</label><input id="au-source" class="input input-bordered w-full" maxlength="120" placeholder="e.g. Bernama Radio, morning news" /></div>
@@ -4233,7 +4330,7 @@ Return a single valid JSON object with these keys:
                     <div class="form-control" style="margin-top:1rem;"><label for="au-link">Or a link to the file</label><input id="au-link" type="url" class="input input-bordered w-full" placeholder="https://example.com/episode.mp3" /><p class="text-secondary" style="font-size:.85rem;margin:.25rem 0 0;">${opts.videoOnly ? 'A direct link to a video file, up to 8 MB. A page on YouTube, Facebook, TikTok or similar is not a file: save the video and upload it above.' : 'A direct link to an audio or video file, up to 8 MB. A page on YouTube, Facebook, TikTok or similar is not a file: save the video and upload it above.'}</p></div>
                     <button id="au-link-go" class="btn btn-outline" type="button">Fetch and transcribe</button> <span id="au-link-msg" class="text-secondary" role="status"></span>
                 </div></details>
-                <div id="au-body"><div class="card"><div class="card-body"><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--chart"></div><div class="skeleton skeleton--row"></div></div></div></div>`;
+                <div id="au-body"><div class="card"><div class="card-body">${gasingSkeleton(opts.videoOnly ? 'Loading your videos…' : 'Loading your clips…')}</div></div></div>`;
             // Export PDF: a written report of the clip on screen (summary, next step for the client, mentions, chapters, quotes, transcript), not a picture of the player.
             document.getElementById('au-pdf')?.addEventListener('click', (ev) => runDataReport(ev.currentTarget as HTMLButtonElement, async () => {
                 const c = audioPdfClip;
@@ -4274,23 +4371,10 @@ Return a single valid JSON object with these keys:
                     if (out.error) throw new Error(out.error);
                     audioCurrentId = out.id;
                     let screen = '';
-                    if (video) { // keep the picture too: through Stream when it is set up (any size), otherwise up to 50 MB in our own storage
+                    let keptNote = '';
+                    if (video) { // keep the picture too, so it plays on the clip page
                         msg.textContent = 'Saving the video…';
-                        let saved = false;
-                        try {
-                            const cfg = await readApiJson(await apiFetch('/api/stream'));
-                            if (cfg.enabled) {
-                                const up = await readApiJson(await apiFetch('/api/stream', { method: 'POST' }));
-                                if (!up.error) {
-                                    const fd = new FormData(); fd.append('file', file);
-                                    const sent = await fetch(up.uploadURL, { method: 'POST', body: fd });
-                                    if (sent.ok) { const ln = await readApiJson(await apiFetch('/api/stream', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clipId: out.id, uid: up.uid }) })); saved = !ln.error; }
-                                }
-                            }
-                        } catch { /* fall back below */ }
-                        if (!saved && file.size <= 50 * 1024 * 1024) {
-                            try { await apiFetch(`/api/audio-file?id=${encodeURIComponent(out.id)}`, { method: 'POST', headers: { 'Content-Type': file.type || 'video/mp4' }, body: file }); } catch { /* the clip stands with its sound only */ }
-                        }
+                        keptNote = await saveClipVideo(file, out.id);
                     }
                     if (video) { // a few frames, to find a client shown or named on screen but never spoken
                         msg.textContent = 'Looking at the video…';
@@ -4302,7 +4386,7 @@ Return a single valid JSON object with these keys:
                             } catch { /* the speech analysis stands without it */ }
                         }
                     }
-                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}`);
+                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}${keptNote ? ` ${keptNote}` : ''}`);
                     renderAudioView(opts);
                 } catch (e: any) { msg.className = 'error-message'; msg.textContent = e.message || 'Could not add the clip.'; btn.disabled = false; }
             });
@@ -4343,7 +4427,7 @@ Return a single valid JSON object with these keys:
             const lvl = (x: string) => (x === 'High' ? 3 : x === 'Medium' ? 2 : x === 'Low' ? 1 : 0);
             const checks: any[] = Array.isArray(v.riskChecks) ? v.riskChecks : [];
             const frames: any[] = v.frames;
-            const bars = checks.map((c) => `<div class="vv-bar"><span class="vv-bar__name">${escapeHtml(P(c.check))}</span><span class="vv-bar__track" aria-hidden="true"><i class="vv-bar__fill vv-bar__fill--${sev(c.severity)}" style="width:${Math.round(lvl(c.severity) / 3 * 100)}%"></i></span><strong class="vv-bar__val vv-bar__val--${sev(c.severity)}">${c.severity === 'None' ? 'Clear' : escapeHtml(String(c.severity))}</strong></div>${c.severity !== 'None' ? `<p class="text-secondary vv-bar__note">${escapeHtml(P(c.details))} (seen at ${fmtAudioTime(Number(c.t) || 0)})</p>` : ''}`).join('');
+            const bars = checks.map((c) => `<div class="vv-item"><div class="vv-bar"><span class="vv-bar__name">${escapeHtml(P(c.check))}</span><span class="vv-bar__track" aria-hidden="true"><i class="vv-bar__fill vv-bar__fill--${sev(c.severity)}" style="width:${Math.round(lvl(c.severity) / 3 * 100)}%"></i></span><strong class="vv-bar__val vv-bar__val--${sev(c.severity)}">${c.severity === 'None' ? 'Clear' : escapeHtml(String(c.severity))}</strong></div>${c.severity !== 'None' ? `<p class="text-secondary vv-bar__note">${escapeHtml(P(c.details))} (seen at ${fmtAudioTime(Number(c.t) || 0)})</p>` : ''}</div>`).join('');
             const strip = frames.map((f) => `<figure class="vv-frame vv-frame--${sev(f.worst)}">${f.thumb ? `<img src="data:image/jpeg;base64,${escapeHtml(String(f.thumb))}" alt="Frame at ${fmtAudioTime(Number(f.t) || 0)}" loading="lazy" />` : ''}<figcaption><button type="button" class="link-button" data-seek="${Number(f.t) || 0}">${fmtAudioTime(Number(f.t) || 0)}</button> <span class="vv-bar__val vv-bar__val--${sev(f.worst)}">${f.worst === 'None' ? 'Clear' : escapeHtml(String(f.worst))}</span><br>${escapeHtml(P(f.description))}</figcaption></figure>`).join('');
             const chips = (a: any[]) => (a || []).map((x) => `<span class="au-chip au-chip--neu">${escapeHtml(P(x))}</span>`).join(' ');
             return `<div class="card"><div class="card-body pb-0"><h3>Visual analysis ${estimateBadge()}</h3></div><div class="card-body">
@@ -4378,7 +4462,7 @@ Return a single valid JSON object with these keys:
                 <div class="au-layout" id="au-root" tabindex="0" aria-label="Audio player. Space plays or pauses, left and right arrows move 5 seconds.">
                     <div class="au-left">
                         ${t.summary || (t.topics || []).length || t.kind === 'video' ? `<div class="card"><div class="card-body pb-0"><h3>About this clip</h3></div><div class="card-body">
-                            ${t.kind === 'video' ? `<p class="text-secondary" style="margin-top:0;">A video clip, analysed through what is said, plus on-screen text and logos in six frames. ${t.hasVideo ? 'The video plays below.' : 'Only its sound was kept, so playback is of the sound.'}</p>` : ''}
+                            ${t.kind === 'video' ? `<p class="text-secondary" style="margin-top:0;">A video clip, analysed through what is said, plus on-screen text and logos in six frames. ${t.hasVideo || t.hasStream ? 'The video plays below.' : 'Only its sound was kept, so playback is of the sound.'}</p>${t.hasVideo || t.hasStream ? '' : `<div class="au-attach"><label for="au-attach-file">Add the video to this clip</label><div class="au-attach__row"><input id="au-attach-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm" class="input input-bordered w-full" /><button type="button" id="au-attach-go" class="btn btn-outline">Attach video</button></div><p class="text-secondary" id="au-attach-msg" role="status" style="margin:.35rem 0 0;font-size:.85rem;">MP4, WebM or MOV, up to 50 MB.</p></div>`}` : ''}
                             ${t.summary ? `<p>${escapeHtml(t.summary)}</p>` : ''}
                             ${(t.topics || []).length ? `<ul class="pf-flags">${(t.topics as string[]).map((x) => `<li class="pf-flag">${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
                             <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">${estimateBadge()} The summary and topics are written by AI from the transcript. Check them before you use them.</p>
@@ -4391,14 +4475,25 @@ Return a single valid JSON object with these keys:
                                 <span class="au-speeds" role="group" aria-label="Speed">${[1, 1.5, 2].map((s) => `<button type="button" class="btn btn-outline" data-speed="${s}" aria-pressed="${s === 1}">${s}×</button>`).join('')}</span></div>
                             <p class="text-secondary au-legend">The ribbon shows where the brand is mentioned: <span class="au-chip au-chip--pos">▲ positive</span> <span class="au-chip au-chip--neu">● neutral</span> <span class="au-chip au-chip--neg">▼ negative</span>. Sentiment is an AI estimate.</p>
                         </div></div>
-                        ${visualCardHtml(t.visual)}
                         <div class="card"><div class="card-body pb-0"><h3>Mentions (${mentions.length})</h3></div><div class="card-body">
                             ${mentions.length ? `<div class="segment-tabs" role="group" aria-label="Filter mentions">${(['all', 'Positive', 'Negative'] as const).map((f) => `<button type="button" class="segment-tab ${audioFilter === f ? 'active' : ''}" data-filter="${f}" aria-pressed="${audioFilter === f}">${f === 'all' ? 'All' : f}</button>`).join('')}</div><div id="au-mlist">${listHtml()}</div>` : '<p class="text-secondary">No brand mentions detected in this clip.</p>'}
                         </div></div>
                     </div>
                     <div class="card au-right"><div class="card-body pb-0"><h3>Transcript</h3><span class="text-secondary">${escapeHtml(t.source)} · ${escapeHtml(t.language)}</span></div><div class="card-body" id="au-transcript">${transcript}</div></div>
-                </div>`;
+                </div>
+                ${t.visual ? `<div class="au-visual">${visualCardHtml(t.visual)}</div>` : ''}`;
 
+            document.getElementById('au-attach-go')?.addEventListener('click', async (ev) => {
+                const btn = ev.currentTarget as HTMLButtonElement, note = document.getElementById('au-attach-msg')!;
+                const file = (document.getElementById('au-attach-file') as HTMLInputElement).files?.[0];
+                note.className = 'error-message';
+                if (!file) { note.textContent = 'Choose the video file.'; return; }
+                btn.disabled = true; note.className = 'text-secondary'; note.textContent = 'Saving the video…';
+                const why = await saveClipVideo(file, id);
+                if (why) { note.className = 'error-message'; note.textContent = why.replace(/^Only its sound was kept[.,]?\s*(because )?/i, (m, b) => (b ? 'Not saved, because ' : 'Not saved. ')); btn.disabled = false; return; }
+                showToast('The video is saved with this clip.');
+                void showAudioClip(body, list, fail);
+            });
             const el = document.getElementById('au-el') as HTMLAudioElement | null;
             const play = document.getElementById('au-play') as HTMLButtonElement, seek = document.getElementById('au-seek') as HTMLInputElement, timeEl = document.getElementById('au-time')!;
             // A video kept in Stream plays in its own private player. Clicking a mention or the transcript reloads it at that second.
@@ -4987,7 +5082,7 @@ Return a single valid JSON object with these keys:
             const cols = engageBoardColumns(pitches, nowSec);
             const attention = engageAttention(pitches, nowSec);
             const dueCount = pitches.filter((p: any) => p.status === 'Sent' && p.followupAt && p.followupAt <= nowSec).length;
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const pct = (v: number | null) => v === null ? '—' : `${v}%`;
             const clientName = (id: string | null) => (appState.clients.find(c => c.id === id) || { name: '' }).name;
             const statusOptions = (cur: string, all = false) => body.statuses.filter((x: string) => all || x !== 'Covered' || cur === 'Covered')
@@ -5071,10 +5166,10 @@ Return a single valid JSON object with these keys:
                     <p class="text-secondary">Move each pitch from draft to coverage, follow up on time, and link the published article. Linked articles show their source and sentiment, and the figures feed the Measure report.</p>
                 </div></div>
                 <div class="kpi-grid">
-                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`)}
-                    ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered')}
-                    ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`)}
-                    ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue')}
+                    ${kpi('Pitches sent', String(f.sent), `${f.drafted} still in draft`, kpiChart('donut', f.sent + f.drafted > 0 ? [{ label: 'Sent', n: f.sent, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Drafted', n: f.drafted, cls: 'var(--neutral, #94a3b8)' }] : [{ label: 'None yet', n: 0 }], `Sent ${f.sent} of ${f.sent + f.drafted} pitches`))}
+                    ${kpi('Reply rate', pct(f.repliedRate), 'replied or covered', kpiChart('share', [], `Reply rate ${f.repliedRate ?? 0} percent`, { pct: f.repliedRate ?? 0 }))}
+                    ${kpi('Coverage rate', pct(f.coveredRate), `${f.covered} pitches led to coverage`, kpiChart('share', [], `Coverage rate ${f.coveredRate ?? 0} percent`, { pct: f.coveredRate ?? 0 }))}
+                    ${kpi('Follow-ups due', String(dueCount), dueCount ? 'sent pitches past their follow-up date' : 'nothing overdue', kpiChart('share', [], `${dueCount} follow-ups due of ${f.sent} sent pitches`, { pct: f.sent ? Math.round((dueCount / f.sent) * 100) : 0 }))}
                 </div>
                 <div style="margin-top:1.5rem;">${attentionHtml}</div>
                 ${funnelHtml}
@@ -5871,7 +5966,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const rows: any[] = data.clients || [];
             const sum = portfolioSummary(rows);
             const sorted = sortPortfolio(rows, portfolioSort);
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const periodText = `${portfolioDays} days from ${data.from}`;
             const card = (r: any) => {
                 const flags = portfolioFlags(r);
@@ -5907,10 +6002,10 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     </div>
                 </div>
                 ${rows.length ? `<div class="kpi-grid">
-                    ${kpi('Clients with coverage', `${sum.withCoverage} of ${sum.clients}`, escapeHtml(periodText))}
-                    ${kpi('Mentions', String(sum.mentions), sum.previousMentions === null ? 'no earlier period to compare' : escapeHtml(deltaText(sum.mentions, sum.previousMentions)))}
-                    ${kpi('Negative mentions', String(sum.negative), 'across all clients')}
-                    ${kpi('Need a look', String(sum.needAttention), sum.needAttention ? 'clients with bad news to check' : 'no client with bad news')}
+                    ${kpi('Clients with coverage', `${sum.withCoverage} of ${sum.clients}`, escapeHtml(periodText), kpiChart('share', [], `${sum.withCoverage} of ${sum.clients} clients have coverage`, { pct: sum.clients ? Math.round((sum.withCoverage / sum.clients) * 100) : 0 }))}
+                    ${kpi('Mentions', String(sum.mentions), sum.previousMentions === null ? 'no earlier period to compare' : escapeHtml(deltaText(sum.mentions, sum.previousMentions)), kpiChart('bars', sum.previousMentions !== null ? [{ label: 'Previous period', n: sum.previousMentions, cls: 'is-neutral' }, { label: 'This period', n: sum.mentions }] : rows.slice().sort((a: any, b: any) => b.mentions - a.mentions).slice(0, 7).map((r: any) => ({ label: r.name, n: r.mentions })), sum.previousMentions !== null ? `Mentions ${sum.mentions} this period against ${sum.previousMentions} before` : 'Mentions by client'))}
+                    ${kpi('Negative mentions', String(sum.negative), 'across all clients', kpiChart('share', [], `${sum.negative} negative of ${sum.mentions} mentions`, { pct: sum.mentions ? Math.round((sum.negative / sum.mentions) * 100) : 0 }))}
+                    ${kpi('Need a look', String(sum.needAttention), sum.needAttention ? 'clients with bad news to check' : 'no client with bad news', kpiChart('donut', [{ label: 'Need a look', n: sum.needAttention, cls: 'var(--danger, #dc3545)' }, { label: 'Quiet', n: Math.max(0, sum.clients - sum.needAttention), cls: 'var(--neutral, #94a3b8)' }], `${sum.needAttention} of ${sum.clients} clients need a look`))}
                 </div>
                 <div class="pf-grid">${sorted.map(card).join('')}</div>` : `<div class="empty-state"><h4>No clients yet</h4><p>Add a client to see its coverage here.</p><button id="pf-go-clients" class="btn btn-primary" type="button">Go to Clients</button></div>`}`;
 
@@ -5954,6 +6049,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
         /** A skeleton shaped like Client Coverage while it loads: header, four KPI cards, two charts, a few mention rows. */
         const coverageSkeleton = (clientName: string) => `<div role="status" aria-busy="true">
             <span class="sr-only">Reading coverage for ${escapeHtml(clientName)}…</span>
+            <div class="gasing-skeleton" aria-hidden="true"><div class="spinner"></div><p class="gasing-skeleton__label">Reading coverage for ${escapeHtml(clientName)}…</p></div>
             <div class="view-header"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--line skeleton--short"></div></div></div>
             <div class="kpi-grid">${'<div class="card kpi"><div class="skeleton skeleton--line skeleton--short"></div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--line"></div></div>'.repeat(4)}</div>
             <div class="dash-grid">
@@ -6028,7 +6124,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     </div>
                 </div>`;
 
-            const kpi = (label: string, value: string, sub: string) => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div></div>`;
+            const kpi = (label: string, value: string, sub: string, chart = '') => `<div class="card kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__sub">${sub}</div>${chart ? `<div class="kpi__chart">${chart}</div>` : ''}</div>`;
             const ownShare = cov?.shareOfVoice?.find((v: any) => v.isClient);
             const hasRivals = (cov?.shareOfVoice?.length || 0) > 1;
             const prev = cov?.previous || null; // the period just before this one, when it can fairly be compared
@@ -6109,10 +6205,10 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     <button id="cc-social-go" class="btn btn-outline" type="button">Check social buzz (1 credit)</button> <button id="cc-social-posts" class="btn btn-outline" type="button">Show top posts (same check)</button>
                     <div id="cc-social-out" aria-live="polite" style="margin-top:0.75rem;"></div><div id="cc-social-list" aria-live="polite" style="margin-top:0.75rem;"></div></div></div>
                 <div class="kpi-grid">
-                    ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`)}
-                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''))}
-                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'))}
-                    ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet')}
+                    ${kpi('Mentions', String(cov.mentions), `${cov.news} news · ${cov.social} social${mentionsDelta ? `<br>${mentionsDelta}` : ''}`, kpiChart('bars', (cov.byDay || []).slice(-14).map((d: any) => ({ label: coverageAxisLabel(d.day, cov.granularity === 'month'), n: d.n })), `Mentions per ${cov.granularity === 'month' ? 'month' : 'day'}: ${(cov.byDay || []).slice(-14).map((d: any) => d.n).join(', ')}`))}
+                    ${kpi('Net sentiment', cov.netSentiment === null ? '—' : (cov.netSentiment > 0 ? '+' : '') + cov.netSentiment, (cov.tagged ? `${cov.tagged} tagged mentions` : 'no tagged mentions yet') + (sentimentDelta ? `<br>${sentimentDelta}` : ''), kpiChart('gauge', [], cov.netSentiment === null ? 'No tagged mentions yet, so no net sentiment score' : `Net sentiment ${cov.netSentiment} on a scale from minus 100 to plus 100`, { pct: cov.netSentiment ?? 0 }))}
+                    ${kpi('Share of voice', hasRivals && ownShare?.share !== null ? ownShare.share + '%' : '—', hasRivals ? 'against your named competitors' : (canEdit ? '<button type="button" class="link-button" id="cc-add-rivals">Add competitors to compare</button>' : 'add competitors to compare'), hasRivals ? kpiChart('bars', cov.shareOfVoice.map((v: any) => ({ label: v.name, n: v.mentions, cls: v.isClient ? 'is-peak' : 'is-neutral' })), 'Mentions by client and competitors') : kpiChart('share', [], 'No competitors named yet, so share of voice cannot be shown', { pct: 0 }))}
+                    ${kpi('Top source', cov.topSources[0] ? escapeHtml(cov.topSources[0].source) : '—', cov.topSources[0] ? `${cov.topSources[0].n} mentions` : 'no mentions yet', kpiChart('bars', cov.topSources.slice(0, 5).map((s: any, i: number) => ({ label: s.source, n: s.n, cls: i === 0 ? 'is-peak' : '' })), 'Mentions by source'))}
                 </div>
                 <p class="text-secondary" style="margin:-0.35rem 0 1.25rem;font-size:0.8rem;">Net sentiment is positive minus negative, as a share of tagged stories. The range is −100 to +100. A change in points is a change on that scale. Tags are AI estimates unless they say reviewed.</p>
                 <div class="dash-grid">
@@ -6201,12 +6297,17 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     out.innerHTML = !s.available
                         ? `<p><strong>No social data found for “${escapeHtml(s.term)}”.</strong> It is not tracked worldwide, or too small to show. That says nothing about local news coverage, which is above.</p>`
                         : `<div class="kpi-grid" style="margin-bottom:0.75rem;">
-                            <div class="card kpi"><div class="kpi__label">Mentions (24h)</div><div class="kpi__value">${n(s.mentions)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Engagements (24h)</div><div class="kpi__value">${n(s.interactions)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Creators</div><div class="kpi__value">${n(s.contributors)}</div></div>
-                            <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div></div></div>
+                            <div class="card kpi"><div class="kpi__label">Mentions (24h)</div><div class="kpi__value">${n(s.mentions)}</div><div class="kpi__chart">${kpiChart('bars', (s.byNetwork || []).map((x: any) => ({ label: x.network, n: x.n })), 'Mentions by network')}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Engagements (24h)</div><div class="kpi__value">${n(s.interactions)}</div><div class="kpi__chart">${kpiChart('bars', [{ label: 'Mentions', n: s.mentions || 0, cls: 'is-neutral' }, { label: 'Engagements', n: s.interactions || 0 }], `Mentions ${s.mentions || 0} against engagements ${s.interactions || 0}`)}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Creators</div><div class="kpi__value">${n(s.contributors)}</div><div class="kpi__chart">${kpiChart('share', [], `${s.contributors || 0} creators against ${s.mentions || 0} mentions`, { pct: s.mentions ? Math.min(100, Math.round(((s.contributors || 0) / s.mentions) * 100)) : 0 })}</div></div>
+                            <div class="card kpi"><div class="kpi__label">Mood</div><div class="kpi__value">${s.sentiment === null ? '—' : s.sentiment + '%'}</div><div class="kpi__sub">${s.sentiment === null ? 'not provided for this name' : 'positive share, an AI estimate'}</div>${s.sentiment === null ? '' : `<div class="kpi__chart">${kpiChart('share', [], `Positive share ${s.sentiment} percent`, { pct: s.sentiment })}</div>`}</div></div>
                            ${(s.byNetwork || []).length ? `<ul class="pf-flags">${s.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(s.term)}”${s.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const ps = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(client.id)}&posts=1`));
+                        if (!ps.error) { const posts: any[] = ps.posts || []; rememberSocialBuzz(client.id, { ...s, term: ps.term || s.term }, posts); const list = document.getElementById('cc-social-list'); if (list) list.innerHTML = socialPostsListHtml(posts, ps.term || s.term, ps.cached); }
+                    } catch { /* the numbers above still stand; the posts button can retry */ }
                 } catch (err: any) { out.innerHTML = `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`; }
                 btn.disabled = false;
             });
@@ -6233,6 +6334,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     totalMentions: c.mentions,
                     terms: (c.terms || []).map((t: any) => ({ term: t.term + (t.stored ? '' : ' (from the client name)'), mentions: t.mentions || 0, note: t.warning ? `${t.warning.kind === 'boilerplate' ? 'Not a name' : 'Too broad'}: ${t.warning.note}` : '' })),
                     notes: c.truncated ? ['More stories matched than can be read at once, so this report covers the newest ones. Choose custom dates to report on an older period.'] : [],
+                    social: socialForReport(client.id),
                 };
                 // A weekly or monthly report also carries a written summary of the period; if the AI is unavailable the report is still built without it.
                 const kind = !coverageRange && r.days === 7 ? 'Weekly Report' : !coverageRange && r.days === 30 ? 'Monthly Report' : 'Client Coverage';
@@ -7118,11 +7220,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                     mix: mixParts.map(([l, k, n]) => ({ label: l, key: k as 'pos' | 'neu' | 'neg', n, pct: share(n) })),
                 },
                 kpis: [
-                    { label: 'Articles in the last 24 hours', value: String(d.articles24h), icon: 'stack', sparkHtml: sparkArticles,
+                    { label: 'Articles in the last 24 hours', value: String(d.articles24h), icon: 'stack', sparkHtml: sparkArticles, chartHtml: kpiChart('bars', dailyArticles.map((n: number, i: number) => ({ label: dayKeys[i] || '', n })), 'Articles per day: ' + dailyArticles.join(', ')),
                         sub: delta === null ? 'Comparison starts after 2 days of data' : `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}% against the 24 hours before`,
                         detail: 'Articles published in the last 24 hours, compared with the 24 hours before.', evidence: { label: 'See the newest coverage' } },
                     { label: 'Negative share', value: tagged ? Math.round((mix.Negative / tagged) * 100) + '%' : '—', icon: 'alert', tone: mix.Negative > mix.Positive ? 'bad' : '',
-                        sub: tagged ? `${mix.Negative} of ${tagged} tagged articles` : 'of tagged articles', detail: 'Share of tagged articles marked Negative. Tags are AI estimates from headlines.', attentionHtml: watchHtml, evidence: { label: 'See the negative coverage', sentiment: 'Negative' } },
+                        sub: tagged ? `${mix.Negative} of ${tagged} tagged articles` : 'of tagged articles', detail: 'Share of tagged articles marked Negative. Tags are AI estimates from headlines.', chartHtml: tagged ? kpiChart('donut', [{ label: 'Positive', n: mix.Positive, cls: 'var(--success, #198754)' }, { label: 'Neutral', n: mix.Neutral, cls: 'var(--neutral, #94a3b8)' }, { label: 'Negative', n: mix.Negative, cls: 'var(--danger, #dc3545)' }], `Sentiment mix: ${mix.Positive} positive, ${mix.Neutral} neutral, ${mix.Negative} negative`) : '', attentionHtml: watchHtml, evidence: { label: 'See the negative coverage', sentiment: 'Negative' } },
                     { label: 'Top sector', value: namedSectors[0] ? namedSectors[0].name : '—', text: true, icon: 'bars',
                         sub: namedSectors[0] ? `${namedSectors[0].total} tagged articles` : 'No data yet',
                         sectors: namedSectors.slice(0, 3).map((s) => ({ name: s.name, total: s.total, pct: tagged ? Math.round((s.total / tagged) * 100) : 0 })),
@@ -7257,6 +7359,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         watch: d.latest.filter((i: any) => i.sentiment === 'Negative').slice(0, 6), latest: d.latest.slice(0, 10), aiSummary: summaryText,
                         taggedShare: d.quality.total ? Math.round((d.quality.tagged / d.quality.total) * 100) : null,
                         notes: ['The status line is a rule over the numbers in this report (net sentiment and the share of negative articles). It is not an AI opinion.'],
+                        social: socialForReport(appState.currentClientId),
                     };
                     buildBriefingPdf(jspdf.jsPDF, model).save(reportFileName('Executive Briefing', model.client, now));
                     showToast('Report downloaded.');
@@ -7277,6 +7380,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         : `<div class="dash-social__stats"><div><span>Mentions (24h)</span><strong>${n(sp.mentions)}</strong></div><div><span>Engagements (24h)</span><strong>${n(sp.interactions)}</strong></div><div><span>Creators</span><strong>${n(sp.contributors)}</strong></div><div><span>Mood</span><strong>${sp.sentiment === null ? '—' : sp.sentiment + '%'}</strong></div></div>
                            ${(sp.byNetwork || []).length ? `<ul class="pf-flags">${sp.byNetwork.map((x: any) => `<li class="pf-flag">${escapeHtml(x.network)} ${n(x.n)}</li>`).join('')}</ul>` : ''}
                            <p class="text-secondary" style="font-size:0.8rem;margin-bottom:0;">For “${escapeHtml(sp.term)}”${sp.cached ? ', reused from a check in the last 30 minutes' : ''}. Worldwide data, so check it is really about this client.</p>`;
+                    // The exact posts behind the numbers, with links, so a pull always shows what was mentioned.
+                    try {
+                        const pp = await readApiJson(await apiFetch(`/api/social-pulse?clientId=${encodeURIComponent(socialClient.id)}&posts=1`));
+                        if (!pp.error) { const posts: any[] = pp.posts || []; rememberSocialBuzz(socialClient.id, { ...sp, term: pp.term || sp.term }, posts); out.insertAdjacentHTML('beforeend', posts.length ? `<ul class="au-list" style="margin-top:0.75rem;">${posts.map(socialPostLi).join('')}</ul>` : `<p class="text-secondary" style="margin-top:0.75rem;">No posts were found for “${escapeHtml(pp.term || sp.term)}”.</p>`); }
+                    } catch { /* the numbers above still stand */ }
                 } catch (err: any) {
                     document.getElementById('dash-social-spin')?.remove();
                     out.insertAdjacentHTML('beforeend', `<p class="error-message">${escapeHtml(err.message || 'Could not load social buzz.')}</p>`);
@@ -7885,9 +7993,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
 
             out.innerHTML = `
                 <div class="kpi-grid">
-                    <div class="card kpi"><div class="kpi__label">Articles mentioning “${escapeHtml(d.q)}”</div><div class="kpi__value">${d.news.length}${d.news.length === 60 ? '+' : ''}</div><div class="kpi__sub">headline matches</div></div>
-                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${tagged ? (netOf(d.tally.Positive, d.tally.Negative, tagged)! > 0 ? '+' : '') + netOf(d.tally.Positive, d.tally.Negative, tagged) : '—'}</div><div class="kpi__sub">${d.tally.Positive} positive · ${d.tally.Neutral} neutral · ${d.tally.Negative} negative</div></div>
-                    <div class="card kpi"><div class="kpi__label">Social mentions</div><div class="kpi__value">${d.social.length}</div><div class="kpi__sub">YouTube / Reddit, if connected</div></div>
+                    <div class="card kpi"><div class="kpi__label">Articles mentioning “${escapeHtml(d.q)}”</div><div class="kpi__value">${d.news.length}${d.news.length === 60 ? '+' : ''}</div><div class="kpi__sub">headline matches</div><div class="kpi__chart">${kpiChart('donut', [{ label: 'News', n: d.news.length, cls: 'var(--brand-teal, #0f766e)' }, { label: 'Social', n: d.social.length, cls: 'var(--brand-gold, #b7791f)' }], `${d.news.length} news and ${d.social.length} social mentions`)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${tagged ? (netOf(d.tally.Positive, d.tally.Negative, tagged)! > 0 ? '+' : '') + netOf(d.tally.Positive, d.tally.Negative, tagged) : '—'}</div><div class="kpi__sub">${d.tally.Positive} positive · ${d.tally.Neutral} neutral · ${d.tally.Negative} negative</div>${tagged ? `<div class="kpi__chart">${kpiChart('gauge', [], `Net sentiment ${netOf(d.tally.Positive, d.tally.Negative, tagged)} on a scale from minus 100 to plus 100`, { pct: netOf(d.tally.Positive, d.tally.Negative, tagged) ?? 0 })}</div>` : ''}</div>
+                    <div class="card kpi"><div class="kpi__label">Social mentions</div><div class="kpi__value">${d.social.length}</div><div class="kpi__sub">YouTube / Reddit, if connected</div><div class="kpi__chart">${kpiChart('share', [], `${d.social.length} social of ${d.news.length + d.social.length} mentions`, { pct: d.news.length + d.social.length ? Math.round((d.social.length / (d.news.length + d.social.length)) * 100) : 0 })}</div></div>
                 </div>
                 <div class="card" style="margin-bottom:1rem;"><div class="card-body pb-0"><h3>News</h3></div><div class="card-body"><ul class="dash-list">${newsHtml || '<li class="text-secondary">No stored headlines mention this name.</li>'}</ul></div></div>
                 ${d.social.length ? `<div class="card" style="margin-bottom:1rem;"><div class="card-body pb-0"><h3>Social</h3></div><div class="card-body"><ul class="dash-list">${socialHtml}</ul></div></div>` : ''}
@@ -8034,6 +8142,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const tagged = items.filter(i => i.sentiment).length;
             const pos = items.filter(i => i.sentiment === 'Positive').length, neg = items.filter(i => i.sentiment === 'Negative').length;
             const net = tagged ? Math.round(((pos - neg) / tagged) * 100) : null;
+            const yearSegs: { label: string; n: number }[] = [];
+            { const ym = new Map<string, number>(); items.forEach((i: any) => { const y = String(new Date(i.publishedAt * 1000).getUTCFullYear()); ym.set(y, (ym.get(y) || 0) + 1); }); [...ym.entries()].sort().forEach(([y, n]) => yearSegs.push({ label: y, n })); }
             const groups = groupMentions(items, repGroupBy);
             const PAGE = 25;
             let lastYear = '';
@@ -8048,9 +8158,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
             }).join('');
             out.innerHTML = `
                 <div class="kpi-grid">
-                    <div class="card kpi"><div class="kpi__label">${d.years >= 10 ? 'Articles, all time' : `Articles, last ${d.years} years`}</div><div class="kpi__value">${d.total}${d.truncated ? '+' : ''}</div><div class="kpi__sub">${d.truncated ? 'showing the newest ' + items.length : 'headlines naming ' + escapeHtml(d.client.name)}</div></div>
-                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${net === null ? '—' : (net > 0 ? '+' : '') + net}</div><div class="kpi__sub">${pos} positive · ${neg} negative · ${items.length - tagged} not yet tagged</div></div>
-                    <div class="card kpi"><div class="kpi__label">Earliest article</div><div class="kpi__value" style="font-size:1.25rem;">${fullDate(d.oldest)}</div><div class="kpi__sub">latest ${fullDate(d.newest)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">${d.years >= 10 ? 'Articles, all time' : `Articles, last ${d.years} years`}</div><div class="kpi__value">${d.total}${d.truncated ? '+' : ''}</div><div class="kpi__sub">${d.truncated ? 'showing the newest ' + items.length : 'headlines naming ' + escapeHtml(d.client.name)}</div><div class="kpi__chart">${kpiChart('bars', yearSegs, 'Articles by year: ' + yearSegs.map((y) => `${y.label} ${y.n}`).join(', '))}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Net sentiment</div><div class="kpi__value">${net === null ? '—' : (net > 0 ? '+' : '') + net}</div><div class="kpi__sub">${pos} positive · ${neg} negative · ${items.length - tagged} not yet tagged</div><div class="kpi__chart">${kpiChart('donut', [{ label: 'Positive', n: pos, cls: 'var(--success, #198754)' }, { label: 'Negative', n: neg, cls: 'var(--danger, #dc3545)' }, { label: 'Not yet tagged', n: items.length - tagged, cls: 'var(--neutral, #94a3b8)' }], `${pos} positive, ${neg} negative, ${items.length - tagged} not yet tagged`)}</div></div>
+                    <div class="card kpi"><div class="kpi__label">Earliest article</div><div class="kpi__value" style="font-size:1.25rem;">${fullDate(d.oldest)}</div><div class="kpi__sub">latest ${fullDate(d.newest)}</div><div class="kpi__chart">${kpiChart('bars', groups.slice(0, 7).map((g) => ({ label: g.label, n: g.items.length })), 'Articles by group: ' + groups.slice(0, 7).map((g) => `${g.label} ${g.items.length}`).join(', '))}</div></div>
                 </div>
                 <div class="card" style="margin:1rem 0;"><div class="card-body" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
                     <label for="rep-group-by"><strong>Group by</strong></label>
@@ -8552,7 +8662,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             'aegis-3r-view': () => { const el = document.getElementById('aegis-3r-view'); if (el) void renderR3View(el); },
             ...Object.fromEntries((['calendar', 'performance', 'competitors', 'ideas'] as MarketingTab[]).map((t) => ['marketing-' + t + '-view', () => {
                 const el = document.getElementById('marketing-' + t + '-view');
-                if (el) void renderMarketingView(el, t, { orgName: () => authState.org?.name || '', pdf: (m) => runDataReport(document.createElement('button'), () => { const now = new Date(); buildCampaignPdf(jspdf.jsPDF, { ...m, org: authState.org?.name || '', reference: reportReference(now), generated: formatStamp(now) }).save(reportFileName('Campaign Performance', m.client, now)); }) });
+                if (el) void renderMarketingInsightsView(el, t, { orgName: () => authState.org?.name || '', pdf: (m) => runDataReport(document.createElement('button'), () => { const now = new Date(); buildCampaignPdf(jspdf.jsPDF, { ...m, org: authState.org?.name || '', reference: reportReference(now), generated: formatStamp(now) }).save(reportFileName('Campaign Performance', m.client, now)); }) });
             }])),
             'veritas-cases-view': () => { const el = document.getElementById('veritas-cases-view'); if (el) void renderCasesView(el); },
             'signal-feed-view': renderSignalFeedView,
@@ -8889,7 +8999,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                             </button>
                         </div>
                     </header>
-                    <main class="main-content" id="main-content" tabindex="0" aria-label="Main content">
+                    <main class="main-content" id="main-content" tabindex="-1" aria-label="Main content">
                         <div id="module-tabs" class="module-tabs" role="tablist" hidden></div>
                         <!-- Views are rendered here -->
                         <div id="dashboard-overview-view" class="view"></div>

@@ -28,5 +28,9 @@ test('a video clip keeps its video: owner only, video types only, size capped, s
 
 test('the clip view plays the video when one was kept, and the upload sends it after the sound', () => {
     assert.match(app, /t\.hasVideo \? `<video id="au-el" class="au-video" controls playsinline/);
-    assert.match(app, /await apiFetch\(`\/api\/audio-file\?id=\$\{encodeURIComponent\(out\.id\)\}`, \{ method: 'POST'/);
+    assert.match(app, /await saveClipVideo\(file, out\.id\)/);
+    assert.match(app, /await apiFetch\(`\/api\/audio-file\?id=\$\{encodeURIComponent\(clipId\)\}`, \{ method: 'POST'/);
+    // a failed save is reported with its reason, and a clip that kept only its sound can have the video added afterwards
+    assert.match(app, /Only its sound was kept/);
+    assert.match(app, /id="au-attach-go"/);
 });
