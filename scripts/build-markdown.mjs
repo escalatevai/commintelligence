@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { htmlToMarkdown, pageTitle } from './html-to-markdown.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const ORIGIN = 'https://prvail.my';
+export const ORIGIN = 'https://prvail.khaliffhaned.workers.dev';
 
 /** [source HTML, output name, canonical path] */
 export const PAGES = [

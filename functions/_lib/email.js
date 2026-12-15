@@ -45,5 +45,5 @@ export function linkEmail({ appName = 'PRVAIL', heading, lines, buttonText, url,
     return { text, html };
 }
 
-/** The public origin of the app, for links. Taken from the request, never from a client-supplied header. */
-export const appOrigin = (request) => new URL(request.url).origin;
+/** The public origin of the app, for links. The configured main address wins; otherwise use the request origin. Never a client header. */
+export const appOrigin = (request, env) => (env && env.APP_ORIGIN) || new URL(request.url).origin;

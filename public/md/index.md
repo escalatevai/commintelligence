@@ -124,9 +124,9 @@ Know what Malaysia is saying about you, intercept before it spreads.
 
 The laws we design around. Not a certification or a statement of compliance, and not legal advice.
 
-AI results can be wrong and are not legal, financial or forensic advice. Product names and logos belong to their owners; no endorsement is implied. [Read the full notice](https://prvail.my/responsible-ai.html).
+AI results can be wrong and are not legal, financial or forensic advice. Product names and logos belong to their owners; no endorsement is implied. [Read the full notice](https://prvail.khaliffhaned.workers.dev/responsible-ai.html).
 
 © 2026 MetiKulos. All Rights Reserved.
 
 ---
-Source: https://prvail.my/
+Source: https://prvail.khaliffhaned.workers.dev/

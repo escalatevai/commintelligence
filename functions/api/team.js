@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env, data }) {
         if (member.id === data.auth.user.id) return json({ error: 'Change your own password from the sign-in screen with "Forgot password".' }, 400);
         const token = await createToken(env, member.id, 'reset');
         await auditAs(env, data, request, 'team.reset_link', member.email);
-        return json({ ok: true, link: `${appOrigin(request)}/?reset=${encodeURIComponent(token)}`, expiresInMinutes: 60 });
+        return json({ ok: true, link: `${appOrigin(request, env)}/?reset=${encodeURIComponent(token)}`, expiresInMinutes: 60 });
     }
 
     const email = String(b.email || '').trim().toLowerCase();
@@ -74,7 +74,7 @@ export async function onRequestPost({ request, env, data }) {
     const id = crypto.randomUUID();
     await env.DB.prepare('INSERT INTO invites (id, org_id, email, role, token_hash, invited_by, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?)')
         .bind(id, orgId, email, role, await sha256(raw), data.auth.user.id, now, now + INVITE_DAYS * 86400).run();
-    const link = `${appOrigin(request)}/?invite=${encodeURIComponent(raw)}`;
+    const link = `${appOrigin(request, env)}/?invite=${encodeURIComponent(raw)}`;
     await auditAs(env, data, request, 'team.invite', email, `role: ${role}`);
 
     const { text, html } = linkEmail({

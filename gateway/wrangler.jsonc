@@ -1,0 +1,15 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "prvail",
+  "main": "index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true },
+  // prvail.my and www.prvail.my send people to the main workers.dev address. The Pages custom domains stay in place as a fallback.
+  "routes": [
+    { "pattern": "prvail.my/*", "zone_name": "prvail.my" },
+    { "pattern": "www.prvail.my/*", "zone_name": "prvail.my" }
+  ]
+}

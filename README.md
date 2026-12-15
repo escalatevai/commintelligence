@@ -1,7 +1,7 @@
 # PRVAIL — Malaysian Communications Intelligence
 
 A multi-tenant media and communications intelligence platform for Malaysian
-agencies and in-house teams. Live at **https://prvail.my**; contact
+agencies and in-house teams. Live at **https://prvail.khaliffhaned.workers.dev**; contact
 hello@prvail.my. Built on Cloudflare (Pages, Workers AI, D1, Vectorize, R2).
 
 ## What it does today
@@ -153,4 +153,4 @@ logging still apply, and a pure `{ "brief": "..." }` request works as before.
 
 PRVAIL is in early access for a limited group of Malaysian communications and PR
 professionals. The product, plans and responsible-AI notice live at
-https://prvail.my. Questions: hello@prvail.my or +60 17-236 2137.
+https://prvail.khaliffhaned.workers.dev. Questions: hello@prvail.my or +60 17-236 2137.

@@ -54,7 +54,7 @@ code that implements it, so a reviewer can check the claim rather than trust it.
 ## Switching the built sources on
 
 Configuration, not code. The authority is `docs/LIVE-SOURCES.md` (its webhook examples still say the old `peranti.app`
-domain — use `https://prvail.my`). In short: set the provider secrets on the Pages project, register the Telegram and
+domain — use `https://prvail.khaliffhaned.workers.dev`). In short: set the provider secrets on the Pages project, register the Telegram and
 WhatsApp webhooks, list `TELEGRAM_PUBLIC_CHANNELS` / `PAGE_SOURCES`, set `LIVE_SOURCES=on` in `cron-worker/wrangler.jsonc`,
 and deploy the cron Worker. Until then only news, uploaded clips and on-demand LunarCrush are captured. `/api/health` does
 not report source configuration; check the Social & forums view's configured flags and the first hour of cron logs.

@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
         if (!emailConfigured(env)) return json({ error: 'Email is not set up yet, so a verification email cannot be sent. Contact your administrator.' }, 503);
         if (!(await allowAttempt(env, `verify-resend:${auth.user.id}`, 3, 3600))) return json({ error: 'Too many requests. Try again in an hour.' }, 429);
         const token = await createToken(env, auth.user.id, 'verify');
-        const url = `${appOrigin(request)}/?verify=${encodeURIComponent(token)}`;
+        const url = `${appOrigin(request, env)}/?verify=${encodeURIComponent(token)}`;
         const { text, html } = linkEmail({
             heading: 'Confirm your email address', lines: ['Confirm this email address to finish setting up your PRVAIL account.'],
             buttonText: 'Confirm email', url, footer: 'If you did not create an account, you can ignore this email.',

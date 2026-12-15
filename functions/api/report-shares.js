@@ -1,4 +1,5 @@
 import { json, sha256 } from '../_lib/intel.js';
+import { appOrigin } from '../_lib/email.js';
 import { auditAs } from '../_lib/audit.js';
 import { requireOwner } from '../_lib/roles.js';
 import { isTenantKey } from '../_lib/tenant.js';
@@ -34,7 +35,7 @@ export async function onRequestPost({ request, env, data }) {
     await env.DB.prepare('INSERT INTO report_shares (id, org_id, snapshot_key, title, token_hash, expires_at, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)')
         .bind(id, orgId, key, title, await sha256(token), now + days * 86400, data.auth.user.id, now).run();
     await auditAs(env, data, request, 'report.shared', title, `${days} days`);
-    return json({ ok: true, id, url: `${new URL(request.url).origin}/r/${token}`, expiresAt: now + days * 86400 });
+    return json({ ok: true, id, url: `${appOrigin(request, env)}/r/${token}`, expiresAt: now + days * 86400 });
 }
 
 export async function onRequestDelete({ request, env, data }) {
