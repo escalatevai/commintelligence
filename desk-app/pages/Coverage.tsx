@@ -159,7 +159,7 @@ export function Coverage() {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Stories" value={portfolio ? mentions : '—'} note={period} />
         <StatCard label="Negative" value={portfolio ? negative : '—'} note="Read these first" />
         <StatCard label="Net sentiment" value={net === null ? '—' : `${net > 0 ? '+' : ''}${net}`} note="Positive minus negative" />

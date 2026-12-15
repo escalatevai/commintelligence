@@ -29,7 +29,7 @@ export function Sectors() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Stories" value={data ? total : '—'} note="Across all sectors" />
         <StatCard label="Sectors" value={data ? sectors.length : '—'} note="With at least one story" />
         <StatCard label="Change" value={delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta}%`} note="Against the period before" />

@@ -69,7 +69,7 @@ export function CampaignPerf() {
 
       {p && (
         <>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
             <StatCard label="Mentions" value={p.mentions} note={change === null ? 'During the campaign' : `${change >= 0 ? '+' : ''}${change}% vs before (${p.before})`} />
             <StatCard label="Net sentiment" value={p.netSentiment ?? '—'} note={netChange === null ? 'Client coverage during the campaign' : `${netChange >= 0 ? '+' : ''}${netChange} points vs before`} />
             <StatCard label="Share of voice" value={p.shareOfVoice != null ? `${p.shareOfVoice}%` : '—'} note="Client against its watchlist rivals" />

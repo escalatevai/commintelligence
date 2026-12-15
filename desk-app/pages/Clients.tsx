@@ -80,7 +80,7 @@ export function Clients() {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Clients" value={clients.length} note={data ? `${data.total} active` : undefined} />
         <StatCard label="Watchlist terms" value={terms} note="Matched against every story" />
         <StatCard label="Restricted" value={restricted} note="Visible to chosen people only" />

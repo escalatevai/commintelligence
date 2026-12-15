@@ -90,7 +90,7 @@ export function Audio() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Clips" value={list.data ? clips.length : '—'} note="Newest first" />
         <StatCard label="Mentions" value={list.data ? clips.reduce((n, c) => n + (c.mentions ?? 0), 0) : '—'} note="Client mentions found" />
         <StatCard label="Upload limit" value={`${maxMB} MB`} note="Here; larger files in the full app" />

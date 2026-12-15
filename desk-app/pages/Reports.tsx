@@ -136,7 +136,7 @@ export function Reports() {
         </p>
       )}
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard
           label={isClient ? 'Articles' : 'Stories stored'}
           value={report ? report.outputs.articles : '—'}

@@ -239,7 +239,7 @@ export function Clippings() {
         </Card>
       )}
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Clippings" value={stats ? number(stats.total) : '—'} note="With the filters above" />
         <StatCard label="Tone" value={stats ? `${number(positive)} / ${number(negative)}` : '—'} note="Positive / negative, set by a person" />
         <StatCard label="With a case" value={rows.length ? number(withCase) : '—'} note="Opened for verification" />

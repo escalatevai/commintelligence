@@ -50,7 +50,7 @@ export function LiveFeed() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Stories shown" value={data ? items.length : '—'} note={data?.total ? `${data.total} stored` : 'Newest first'} />
         <StatCard label="Negative" value={items.length ? negative : '—'} note="Tagged by the classifier" />
         <StatCard label="Clients matched" value={items.length ? clients.length : '—'} note="Named in these stories" />

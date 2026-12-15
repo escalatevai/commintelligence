@@ -58,7 +58,7 @@ export function Risk() {
         </Button>
       </PageHead>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="All flags" value={data ? sum : '—'} note={`Last ${days} days`} />
         {totals.slice(0, 3).map(([k, v]) => (
           <StatCard key={k} label={LABELS[k] ?? k} value={v} note={sum ? `${Math.round((v / sum) * 100)}% of flags` : undefined} />

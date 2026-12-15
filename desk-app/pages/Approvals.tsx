@@ -104,7 +104,7 @@ export function Approvals() {
         </Button>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <StatCard label="Waiting on you" value={loading && !rows.length ? '—' : mine.length} note="Your step is current" />
         <StatCard label="Waiting on others" value={loading && !rows.length ? '—' : others} note="A different approver" />
         <StatCard label="Closed" value={loading && !rows.length ? '—' : closed} note="Decided or cancelled" />

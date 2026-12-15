@@ -49,7 +49,7 @@ export function Competitors() {
 
       {data && (
         <>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
             <StatCard label="Client mentions" value={data.client.mentions} note={`Last ${data.days} days`} />
             <StatCard label="Net sentiment" value={data.client.netSentiment ?? '—'} note="Client tone, -100 to +100" />
             <StatCard label="Rivals" value={rivals.length} note="On the watchlist" />
