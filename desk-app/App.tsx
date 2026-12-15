@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import {
   Activity, BarChart3, BellRing, BookOpen, Building2, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, FolderOpen, ImageOff, Layers, Lightbulb,
   LogOut, MapPin, Megaphone, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Send, Settings as SettingsIcon, ShieldAlert, ShieldCheck,
-  Siren, Sparkles, Target, TrendingUp, UserPlus, Users,
+  Ellipsis, Siren, Sparkles, Target, TrendingUp, UserPlus, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -123,7 +123,15 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
 ]
 
-const ALL_NAV: NavItem[] = NAV.flatMap((g) => g.items)
+
+/** The phone tab bar: the first four groups get a tab, Workspace and sign out live under More. */
+const TABS: { group: string; label: string; icon: LucideIcon }[] = [
+  { group: 'Monitor', label: 'Monitor', icon: Radio },
+  { group: 'Plan & Create', label: 'Plan', icon: FolderKanban },
+  { group: 'Analyse & Verify', label: 'Verify', icon: ShieldCheck },
+  { group: 'Measure', label: 'Measure', icon: Target },
+]
+const groupOf = (key: Section) => NAV.find((g) => g.items.some((i) => i.key === key))!
 
 function Wordmark() {
   return (
@@ -252,7 +260,6 @@ export function App() {
     }
   }
 
-  const active = ALL_NAV.find((n) => n.key === section)!
 
   const screen = () => {
     switch (section) {
@@ -347,7 +354,7 @@ export function App() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] gap-6 px-4 pb-24 pt-6 sm:px-6 lg:pb-6">
         <aside className="hidden w-[224px] shrink-0 lg:block">
           <nav aria-label="Desk" className="sticky top-[88px] max-h-[calc(100vh-108px)] overflow-y-auto pb-6 pr-1">
             {NAV.map((group) => (
@@ -380,41 +387,83 @@ export function App() {
         </aside>
 
         <main className="min-w-0 flex-1">
-          <div className="mb-4 flex items-center gap-2 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMenu((v) => !v)}
-              className="inline-flex h-11 items-center rounded-control border border-line bg-surface px-4 text-[14px] text-fg"
-              aria-expanded={menu}
-            >
-              {active.label}
-            </button>
-            {menu && (
-              <div className="flex flex-wrap gap-1">
-                {ALL_NAV.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      setSection(item.key)
-                      setMenu(false)
-                    }}
-                    className={
-                      item.key === section
-                        ? 'rounded-control border border-brand/40 bg-brand/12 px-3 py-2.5 text-[13px] text-brand-text'
-                        : 'rounded-control border border-line px-3 py-2.5 text-[13px] text-muted'
-                    }
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            )}
+          <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden" role="navigation" aria-label="Screens in this section">
+            {groupOf(section).items.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setSection(item.key)}
+                aria-current={item.key === section ? 'page' : undefined}
+                className={
+                  item.key === section
+                    ? 'inline-flex h-11 shrink-0 items-center rounded-full border border-brand/40 bg-brand/12 px-4 text-[14px] text-brand-text'
+                    : 'inline-flex h-11 shrink-0 items-center rounded-full border border-line px-4 text-[14px] text-muted'
+                }
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
           {screen()}
         </main>
       </div>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        {TABS.map((t) => {
+          const on = groupOf(section).group === t.group
+          return (
+            <button
+              key={t.group}
+              type="button"
+              onClick={() => (on ? window.scrollTo({ top: 0, behavior: 'smooth' }) : setSection(NAV.find((g) => g.group === t.group)!.items[0].key))}
+              aria-current={on ? 'page' : undefined}
+              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11.5px] ${on ? 'text-brand-text' : 'text-muted'}`}
+            >
+              <t.icon className="size-5" aria-hidden />
+              {t.label}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setMenu(true)}
+          aria-haspopup="dialog"
+          className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11.5px] ${groupOf(section).group === 'Workspace' ? 'text-brand-text' : 'text-muted'}`}
+        >
+          <Ellipsis className="size-5" aria-hidden />
+          More
+        </button>
+      </nav>
+
+      {menu && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+          <button type="button" aria-label="Close" className="absolute inset-0 bg-black/60" onClick={() => setMenu(false)} />
+          <div className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+            <div className="flex flex-col">
+              {NAV.find((g) => g.group === 'Workspace')!.items.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    setSection(item.key)
+                    setMenu(false)
+                  }}
+                  className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] text-fg"
+                >
+                  <item.icon className="size-5 text-muted" aria-hidden />
+                  {item.label}
+                </button>
+              ))}
+              <button type="button" onClick={signOut} className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] text-fg">
+                <LogOut className="size-5 text-muted" aria-hidden />
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
