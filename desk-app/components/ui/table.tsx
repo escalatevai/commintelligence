@@ -4,8 +4,8 @@ import { cn } from '../../lib/utils'
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
-    <div data-slot="table-container" className="overflow-hidden rounded-card border border-line bg-surface">
-      <table data-slot="table" className={cn('w-full text-left text-[14px]', className)} {...props} />
+    <div data-slot="table-container" className="overflow-x-auto overscroll-x-contain rounded-card border border-line bg-surface">
+      <table data-slot="table" className={cn('w-full min-w-max text-left text-[14px] sm:min-w-0', className)} {...props} />
     </div>
   )
 }
