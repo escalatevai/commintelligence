@@ -98,7 +98,7 @@ export function LiveFeed() {
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 {it.matched && <Badge variant="outline">{it.matched}</Badge>}
                 {it.sentiment && <Badge variant={toneVariant(it.sentiment)}>{it.sentiment}</Badge>}
-                <a href={it.url} target="_blank" rel="noreferrer" aria-label="Open story" className="text-faint hover:text-brand-text">
+                <a href={it.url} target="_blank" rel="noreferrer" aria-label="Open story" className="-my-2 -mr-2 inline-flex size-11 items-center justify-center text-faint hover:text-brand-text sm:m-0 sm:size-auto">
                   <ArrowUpRight className="size-4" aria-hidden />
                 </a>
               </div>

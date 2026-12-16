@@ -89,7 +89,7 @@ export function Today() {
                 {it.detail && <p className="mt-1 text-[12.5px] text-muted">{it.detail}</p>}
               </div>
               {it.url ? (
-                <a href={it.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-[13px] text-brand-text hover:underline">
+                <a href={it.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] text-brand-text hover:underline sm:min-h-0">
                   {it.action ?? 'Open story'}
                   <ArrowUpRight className="size-3.5" aria-hidden />
                 </a>

@@ -146,7 +146,7 @@ export function Coverage() {
                 type="button"
                 onClick={() => setDays(d)}
                 aria-pressed={days === d}
-                className={`h-9 rounded-[9px] px-3 text-[13px] ${days === d ? 'bg-brand/15 text-fg' : 'text-muted hover:text-fg'}`}
+                className={`h-11 rounded-[9px] px-3 text-[13px] sm:h-9 ${days === d ? 'bg-brand/15 text-fg' : 'text-muted hover:text-fg'}`}
               >
                 {d} days
               </button>
@@ -189,7 +189,7 @@ export function Coverage() {
         </div>
 
         <Select value={client || 'all'} onValueChange={(v) => setClient(v === 'all' ? '' : v)}>
-          <SelectTrigger className="h-9 w-[180px]" aria-label="Client">
+          <SelectTrigger className="h-11 w-[180px] sm:h-9" aria-label="Client">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -210,7 +210,7 @@ export function Coverage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search coverage"
             aria-label="Search coverage"
-            className="h-9 w-[230px] pl-9"
+            className="h-11 w-[230px] pl-9 sm:h-9"
           />
         </div>
       </div>
