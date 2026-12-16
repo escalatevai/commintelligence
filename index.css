@@ -9827,3 +9827,11 @@ body.sidebar-collapsed #app-container .sidebar__header::before {
   #signal-feed-view .feed-filters-panel { display: none; }
   #signal-feed-view.feed-filters-open .feed-filters-panel { display: block; }
 }
+
+/* PHONE: no side menu. The bottom tabs and the More sheet reach every screen, so the hamburger goes. The drawer only remains as an account
+   panel (sign out, plan, feedback) that the More sheet's "Account and settings" row opens; its menu tree and search are hidden. */
+@media (max-width: 768px) {
+  html[data-theme] #app-container #nav-toggle, #nav-toggle { display: none !important; }
+  #app-container .sidebar .sidebar__nav, #app-container .sidebar .sidebar__search { display: none !important; }
+  body:not(.nav-open) #app-container .sidebar { box-shadow: none !important; visibility: hidden; }
+}
