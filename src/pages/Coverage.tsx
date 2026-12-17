@@ -69,7 +69,6 @@ export function Coverage() {
       base
         .filter((m) => matches(filter, m) && (!client || m.clientId === client) && (!channel || m.channel === channel))
         .sort((a, b) => (sort === 'worst' ? a.tags.score - b.tags.score : sort === 'reach' ? b.reach - a.reach : b.publishedAt.localeCompare(a.publishedAt))),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [base, filter, client, channel, sort],
   )
 

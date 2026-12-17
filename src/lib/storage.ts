@@ -53,7 +53,6 @@ export function useStored<T>(key: string, fallback: T) {
       window.removeEventListener(EVENT, sync)
       window.removeEventListener('storage', sync)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   // Writes happen outside React's updater functions: read the latest value,
   // compute, persist, then notify every subscriber (this one included).
@@ -63,7 +62,6 @@ export function useStored<T>(key: string, fallback: T) {
       const v = typeof next === 'function' ? (next as (p: T) => T)(prev) : next
       writeStore(key, v)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   )
   return [value, set] as const
