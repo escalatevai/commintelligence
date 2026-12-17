@@ -499,6 +499,52 @@ document.addEventListener('DOMContentLoaded', () => {
         /**
          * Renders the Verify (Content Verification) view.
          */
+        /** Verify workspace: one place to choose what to validate (a file, a claim, a text) and to see what counts as evidence. */
+        function renderVeritasWorkspaceView() {
+            const container = document.getElementById('veritas-workspace-view');
+            if (!container) return;
+            const tracks: { view: string; kicker: string; title: string; body: string; action: string }[] = [
+                { view: 'veritas-deepfake-view', kicker: 'Validate a file', title: 'Check an image', body: 'Reads the file\'s own provenance data (Content Credentials, metadata and AI markers) and adds an AI visual review. It cannot prove an image is real.', action: 'Check an image' },
+                { view: 'veritas-claim-view', kicker: 'Verify a claim', title: 'Claim Check', body: 'Compares a claim or rumour in English, Malay, Chinese or Tamil with the Malaysian news the platform has stored. Every point links to its source.', action: 'Check a claim' },
+                { view: 'veritas-cases-view', kicker: 'Record the review', title: 'Case Files', body: 'Log the evidence you gather in order, then record a conclusion. Corroborated or disputed needs an independent source.', action: 'Open Case Files' },
+                { view: 'veritas-integrity-view', kicker: 'Read a text', title: 'Content Risk Check', body: 'Paste a message or post for an AI reading of manipulation signals and sensitivity risk. It is an opinion to guide your next check.', action: 'Check a text' },
+            ];
+            container.innerHTML = `
+                <div class="view-header"><div>
+                    <h2>Verification workspace</h2>
+                    <p class="text-secondary">Validate and verify what you are shown: check AI-made content, check claims, and keep a record of the evidence. Every result is a lead for a person to check, not a verdict.</p>
+                </div></div>
+                <div class="vw-tracks">
+                    ${tracks.map((t) => `<div class="card vw-track"><div class="card-body">
+                        <p class="vw-track__kicker">${escapeHtml(t.kicker)}</p>
+                        <h3>${escapeHtml(t.title)}</h3>
+                        <p class="text-secondary">${escapeHtml(t.body)}</p>
+                        <button type="button" class="btn btn-outline" data-vw-go="${t.view}">${escapeHtml(t.action)}</button>
+                    </div></div>`).join('')}
+                </div>
+                <div class="vw-guides">
+                    <div class="card"><div class="card-body">
+                        <h3>What counts as evidence</h3>
+                        <dl class="vw-levels">
+                            <div><dt>Firm evidence</dt><dd>A valid signed Content Credential (it shows who signed the file and that it is unchanged, not that the picture is true); an independent source with a link; a second outlet that confirms the same fact on its own.</dd></div>
+                            <div><dt>Supporting signals</dt><dd>Metadata markers in a file (an AI marker, a named generator, camera data); several stored headlines on the same point; a file hash, which identifies a file but not where it came from.</dd></div>
+                            <div><dt>AI opinion</dt><dd>An AI visual review, a text risk reading or a claim assessment. These are labelled estimates. They can be wrong and never prove that a picture is real or a claim is false.</dd></div>
+                        </dl>
+                    </div></div>
+                    <div class="card"><div class="card-body">
+                        <h3>How to validate in three steps</h3>
+                        <ol class="vw-steps">
+                            <li><strong>Find the original.</strong> Who published it first? Look for Content Credentials in the file with Check an image.</li>
+                            <li><strong>Check it against independent sources.</strong> Run the claim through Claim Check, then open the stored headlines and the original outlet.</li>
+                            <li><strong>Record what you found.</strong> Keep observations and conclusions apart in Case Files, with links and hashes, and export a report.</li>
+                        </ol>
+                        <p class="text-secondary">No tool here proves an image is real or a claim is false. A missing signal, or a clean review, is not proof.</p>
+                        <p><a href="/responsible-ai.html" target="_blank" rel="noopener noreferrer">Read the Responsible AI and Legal Notice</a></p>
+                    </div></div>
+                </div>`;
+            container.querySelectorAll<HTMLElement>('[data-vw-go]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.vwGo || 'veritas-claim-view')));
+        }
+
         function renderVeritasIntegrityView() {
             const container = document.getElementById('veritas-integrity-view');
             if (!container) return;
@@ -506,8 +552,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = `
                 <div class="view-header">
                     <div>
-                        <h2>Risk summary</h2>
-                        <p class="text-secondary">AI suggestions for a person to check. Nothing is hidden or reported automatically.</p>
+                        <h2>Content Risk Check</h2>
+                        <p class="text-secondary">Read a text for risk signals, and review the AI risk flags across your coverage. They are suggestions for a person to check. Nothing is hidden or reported automatically.</p>
                     </div>
                     <button id="export-vetting-pdf-button" class="btn btn-outline" style="display: none;">Export as PDF</button>
                 </div>
@@ -515,12 +561,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="input-panel">
                          <div class="card">
                             <div class="card-body pb-0">
-                                <h3>Check a piece of content</h3>
-                                <p class="text-secondary">Paste a message to get an AI read on it.</p>
+                                <h3>Check a text</h3>
+                                <p class="text-secondary">Paste a message, post or statement. The AI reads it for manipulation signals, sensitivity risk and what to verify next.</p>
                             </div>
                             <div class="card-body">
-                                <textarea id="content-verification-input" class="textarea textarea-bordered w-full" placeholder="Enter content here..."></textarea>${exampleChips('integrity')}
-                                <button id="verify-content-button" class="btn btn-primary">Analyze Content</button>
+                                <textarea id="content-verification-input" class="textarea textarea-bordered w-full" placeholder="Paste a message, post or statement to check..."></textarea>${exampleChips('integrity')}
+                                <button id="verify-content-button" class="btn btn-primary">Read the text</button>
                             </div>
                         </div>
                     </div>
@@ -528,13 +574,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div id="vetting-results-container">
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"></path><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                                <h4>Ready to Analyze</h4>
-                                <p>Your content verification results will appear here.</p>
+                                <h4>Ready to check</h4>
+                                <p>The risk reading will appear here.</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div id="risk-summary" style="margin-top:1.5rem;"></div>
+                <h3 class="vw-section-title">AI risk flags across your coverage</h3>
+                <div id="risk-summary"></div>
             `;
             renderRiskSummary(document.getElementById('risk-summary') as HTMLElement);
 
@@ -2832,8 +2879,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = `
                 <div class="view-header">
                     <div>
-                        <h2>Deepfake Detection <span class="badge badge-ghost">Experimental</span></h2>
-                        <p class="text-secondary">Reads an image's own provenance data (Content Credentials, metadata) and adds an opinion from a general AI model.</p>
+                        <h2>Image Check <span class="badge badge-ghost">Experimental</span></h2>
+                        <p class="text-secondary">Validates what the file itself says about where it came from (Content Credentials and metadata), then adds an AI visual review. It is not a forensic detector.</p>
                         <div class="compliance-card compliance-card--high-risk" role="note" style="margin-top:0.75rem;">
                             <div class="compliance-card-body pb-0"><span class="compliance-card__title">This tool cannot tell you that an image is real</span></div>
                             <p>It is not a forensic detector. Realistic AI images, and edits of real photos, often pass it, and real photos are sometimes flagged. Only a valid signed Content Credential or an AI marker in the file is firm evidence. Otherwise the answer is "cannot tell": find the original source before you rely on, or publish, any image.</p>
@@ -2844,7 +2891,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="veritas-grid" id="deepfake-export-content">
                     <div class="input-panel">
                          <div class="card">
-                            <div class="card-body pb-0"><h3>Image Authenticity Check</h3></div>
+                            <div class="card-body pb-0"><h3>Check an image</h3>
+                                <p class="text-secondary">Three things happen, in this order:</p>
+                                <ol class="vw-steps vw-steps--compact">
+                                    <li><strong>Content Credentials.</strong> Your browser checks the file's signed provenance record without uploading the image.</li>
+                                    <li><strong>File metadata.</strong> The file is read for an AI marker, a named generator and camera data.</li>
+                                    <li><strong>AI visual review.</strong> AI models look for located signs of generation and report an opinion, not a verdict.</li>
+                                </ol>
+                            </div>
                             <div class="card-body">
                                 <div id="deepfake-upload-dropzone" class="image-dropzone">
                                     <input type="file" id="deepfake-upload-input" accept="image/*" style="display: none;">
@@ -2853,7 +2907,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div id="deepfake-preview-container" class="image-preview hidden">
                                     <img id="deepfake-preview-element" src="#" alt="Image preview" />
                                 </div>
-                                <button id="analyze-deepfake-button" class="btn btn-primary" disabled>Check Authenticity</button>
+                                <button id="analyze-deepfake-button" class="btn btn-primary" disabled>Check image</button>
                             </div>
                         </div>
                     </div>
@@ -2862,7 +2916,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z"/></svg>
                                 <h4>Awaiting Image</h4>
-                                <p>Upload an image to assess its authenticity.</p>
+                                <p>Upload an image to read its provenance and check it for AI signs.</p>
                             </div>
                         </div>
                     </div>
@@ -3121,7 +3175,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('deepfake-retry')?.addEventListener('click', () => handleDeepfakeDetection());
             } finally {
                 button.disabled = false;
-                button.innerHTML = 'Check Authenticity';
+                button.innerHTML = 'Check image';
             }
         }
         
@@ -7883,7 +7937,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             container.innerHTML = `
                 <div class="view-header"><div>
                     <h2>Claim Check</h2>
-                    <p class="text-secondary">Paste a claim or rumour, in English, Malay, Chinese or Tamil. It is checked against the Malaysian news the platform has stored, and every point links to its source.</p>
+                    <p class="text-secondary">Paste a claim or rumour in English, Malay, Chinese or Tamil. It is compared with the Malaysian news the platform has stored. Every point links to its source, and the verdict is a lead, not proof.</p>
                 </div><button id="claim-pdf-button" class="btn btn-outline" style="display: none;">Export as PDF</button></div>
                 <div class="card" style="margin-bottom:1rem;"><div class="card-body">
                     <form class="claim-form" novalidate>
@@ -8693,6 +8747,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             'nusapulse-insights-view': renderSectorInsightsView,
             'aegis-reputation-view': renderReputationMonitorView,
             'duediligence-vetting-view': renderEntitySearchView,
+            'veritas-workspace-view': renderVeritasWorkspaceView,
             'veritas-integrity-view': renderVeritasIntegrityView,
             'veritas-claim-view': renderClaimCheckView,
             'aegis-3r-view': () => { const el = document.getElementById('aegis-3r-view'); if (el) void renderR3View(el); },
@@ -8942,10 +8997,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                                 <svg class="nav-item__arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </div>
                              <ul class="sub-nav-list">
+                                <li><a class="sub-nav-item" data-view="veritas-workspace-view">Verification workspace</a></li>
                                 <li><a class="sub-nav-item" data-view="veritas-claim-view">Claim Check</a></li>
-                                <li><a class="sub-nav-item" data-view="veritas-deepfake-view">Deepfake Detection</a></li>
+                                <li><a class="sub-nav-item" data-view="veritas-deepfake-view">Image Check</a></li>
                                 <li><a class="sub-nav-item" data-view="veritas-cases-view">Case Files</a></li>
-                                <li><a class="sub-nav-item" data-view="veritas-integrity-view">Risk summary</a></li>
+                                <li><a class="sub-nav-item" data-view="veritas-integrity-view">Content Risk Check</a></li>
                             </ul>
                         </div>
                          <div class="nav-pillar">
@@ -9044,6 +9100,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         <div id="aegis-3r-view" class="view view-hidden"></div>
                         <div id="aegis-reputation-view" class="view view-hidden"></div>
                         <div id="duediligence-vetting-view" class="view view-hidden"></div>
+                        <div id="veritas-workspace-view" class="view view-hidden"></div>
                         <div id="veritas-integrity-view" class="view view-hidden"></div>
                         <div id="veritas-claim-view" class="view view-hidden"></div>
                         <div id="veritas-cases-view" class="view view-hidden"></div>

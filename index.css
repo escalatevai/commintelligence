@@ -6183,6 +6183,22 @@ li.mention-card > .ws-pick { position: absolute; top: 0.75rem; right: 0.75rem; w
 .cs-badge--disputed { background: color-mix(in oklab, #EF4444 16%, transparent); border-color: #EF4444; }
 .cs-badge--in_review { background: color-mix(in oklab, #6366F1 14%, transparent); border-color: #6366F1; }
 
+/* ---- Verify: workspace hub ---- */
+.vw-tracks { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); margin-bottom: 1rem; }
+.vw-track .card-body { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; height: 100%; }
+.vw-track h3 { margin: 0; }
+.vw-track p { margin: 0; }
+.vw-track .btn { margin-top: auto; }
+.vw-track__kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+.vw-guides { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .vw-guides { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.vw-levels { margin: 0.75rem 0 0; display: grid; gap: 0.75rem; }
+.vw-levels dt { font-weight: 700; }
+.vw-levels dd { margin: 0.15rem 0 0; color: var(--text-secondary); }
+.vw-steps { margin: 0.75rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.vw-steps--compact { margin: 0.5rem 0 0.75rem; font-size: 0.9rem; }
+.vw-section-title { margin: 1.75rem 0 0.75rem; }
+
 /* ---- Monitor: Clippings ---- */
 .cl-strip { margin: 0 0 0.75rem; font-size: 0.9rem; }
 .cl-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
