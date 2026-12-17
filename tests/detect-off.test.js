@@ -20,8 +20,8 @@ test('image check: switched off unless IMAGE_CHECK is "on"; no AI model is calle
 
 test('image check: the screen is reachable from the Verify menu under an Experimental warning; Claim Check still does not offer it, and the backend stays off until IMAGE_CHECK is "on"', () => {
     const tsx = read('../index.tsx');
-    assert.match(tsx, /data-view="veritas-deepfake-view">Deepfake Detection<\/a>/, 'in the menu, so the screen is findable');
-    assert.match(tsx, /Deepfake Detection <span class="badge badge-ghost">Experimental<\/span>/, 'labelled experimental on the screen');
+    assert.match(tsx, /data-view="veritas-deepfake-view">Image Check<\/a>/, 'in the menu, so the screen is findable');
+    assert.match(tsx, /Image Check <span class="badge badge-ghost">Experimental<\/span>/, 'labelled experimental on the screen');
     assert.match(tsx, /This tool cannot tell you that an image is real/, 'the honest warning stays first');
     assert.doesNotMatch(tsx, /<button[^>]*id="claim-to-image"/, 'Claim Check does not push the check');
     assert.match(tsx, /function renderVeritasDeepfakeView/, 'kept, not deleted');

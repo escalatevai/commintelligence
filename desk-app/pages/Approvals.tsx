@@ -36,8 +36,7 @@ type Approval = {
   canDecide: boolean
 }
 
-const DECISIONS = ['approved', 'changes_requested', 'rejected'] as const
-type Decision = (typeof DECISIONS)[number]
+type Decision = 'approved' | 'changes_requested' | 'rejected'
 
 const statusVariant: Record<string, 'positive' | 'negative' | 'default' | 'muted'> = {
   pending: 'positive',

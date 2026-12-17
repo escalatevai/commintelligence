@@ -39,16 +39,16 @@ test('the module leads with Video Analysis, and Audio Coverage and Image Analysi
     assert.equal(M.moduleOf('signal-audio-view').name, 'Video Analysis', 'audio opens under the same module row');
 });
 
-test('Deepfake Detection is in the menu, in the Verify module, with its own screen', () => {
-    assert.match(tsx, /data-view="veritas-deepfake-view">Deepfake Detection<\/a>/);
+test('Image Check is in the menu, in the Verify module, with its own screen', () => {
+    assert.match(tsx, /data-view="veritas-deepfake-view">Image Check<\/a>/);
     assert.match(tsx, /<div id="veritas-deepfake-view" class="view view-hidden"><\/div>/);
     assert.match(tsx, /'veritas-deepfake-view': renderVeritasDeepfakeView/);
     const verify = M.moduleOf('veritas-deepfake-view');
     assert.ok(verify && verify.name === 'Verify');
-    assert.ok(verify.tabs.some((t) => t.view === 'veritas-deepfake-view' && t.label === 'Deepfake Detection'));
+    assert.ok(verify.tabs.some((t) => t.view === 'veritas-deepfake-view' && t.label === 'Image Check'));
 });
 
-test('Deepfake Detection never dead-ends on a video: it says so and routes to Video Analysis', () => {
+test('Image Check never dead-ends on a video: it says so and routes to Video Analysis', () => {
     const start = tsx.indexOf('function renderVeritasDeepfakeView()');
     const view = tsx.slice(start, tsx.indexOf('// --- Image Authenticity Check'));
     assert.match(view, /if \(file && isVideoFile\(file\)\)/, 'a dropped video is detected, not ignored');
