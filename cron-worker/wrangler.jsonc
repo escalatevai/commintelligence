@@ -41,5 +41,9 @@
     "producers": [{ "binding": "TASKS", "queue": "commet-tasks" }],
     "consumers": [{ "queue": "commet-tasks", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }]
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
 }

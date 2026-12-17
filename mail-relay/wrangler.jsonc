@@ -11,5 +11,9 @@
   // The sending domain must be onboarded in Cloudflare Email Service and the account on the Workers Paid plan.
   "send_email": [{ "name": "EMAIL" }],
   "vars": { "EMAIL_FROM": "welcome@prvail.my" },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
 }

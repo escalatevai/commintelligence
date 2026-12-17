@@ -22,7 +22,7 @@ export async function handleMail(request, env) {
         await env.EMAIL.send({ to, from: env.EMAIL_FROM, subject, text: String(b.text || ''), html: b.html || undefined });
         return json({ ok: true });
     } catch (e) {
-        console.error('mailer send failed', e && e.message); // never the message: it can carry a secret link
+        console.error(JSON.stringify({ level: 'error', message: 'mailer send failed', error: String((e && e.message) || e).slice(0, 200) })); // never the body: it can carry a secret link
         return json({ error: 'send_failed' }, 502);
     }
 }

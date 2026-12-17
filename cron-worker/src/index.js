@@ -15,6 +15,9 @@ export { LiveHub } from './hub.js';
 import { runSpikes } from '../../functions/_lib/spike.js';
 import { notifyHub } from './notify.js';
 
+const errorText = (e) => String((e && e.message) || e).slice(0, 300);
+const logError = (consoleFn, message, fields = {}) => consoleFn(JSON.stringify({ ...fields, level: consoleFn === console.error ? 'error' : 'warn', message }));
+
 export class NewsWorkflow extends WorkflowEntrypoint {
     async run(_event, step) {
         return runPullRounds({ env: this.env, step, fatal: (m) => new NonRetryableError(m) });
@@ -27,23 +30,23 @@ export default {
         // Live crisis alerts (only when LIVE_ALERTS=on and the one-minute trigger was added; see docs/LIVE-ALERTS.md).
         if (jobFor(controller) === 'alerts') {
             // Spike rules: every five minutes. A rule that fires also tells open browsers.
-            if (new Date().getUTCMinutes() % 5 === 0) ctx.waitUntil(runSpikes(env).then((r) => { if (r.fired) return notifyHub(env, 'spike', r.fired); }, (e) => console.error('spike rules failed', e && e.message)));
-            ctx.waitUntil(runLive(env).then((r) => { if (!r.skipped && (r.error || r.streamError)) console.warn('live sources', JSON.stringify(r)); }, (e) => console.error('live sources failed', e && e.message)));
+            if (new Date().getUTCMinutes() % 5 === 0) ctx.waitUntil(runSpikes(env).then((r) => { if (r.fired) return notifyHub(env, 'spike', r.fired); }, (e) => logError(console.error, 'spike rules failed', { error: errorText(e) })));
+            ctx.waitUntil(runLive(env).then((r) => { if (!r.skipped && (r.error || r.streamError)) console.warn(JSON.stringify({ level: 'warn', message: 'live sources', ...r })); }, (e) => logError(console.error, 'live sources failed', { error: errorText(e) })));
             ctx.waitUntil(drainAlerts(env).then(
-                (r) => { if (!r.skipped && (r.batches || r.error)) console.log('live alerts', JSON.stringify(r).slice(0, 300)); },
-                (e) => console.error('live alerts failed', e && e.message),
+                (r) => { if (!r.skipped && (r.batches || r.error)) console.log(JSON.stringify({ level: 'info', message: 'live alerts', ...r })); },
+                (e) => logError(console.error, 'live alerts failed', { error: errorText(e) }),
             ));
             return;
         }
         if (jobFor(controller) === 'backup') {
             ctx.waitUntil(callCron(env, '/api/cron/backup').then(
-                (r) => console.log('daily backup', JSON.stringify(r).slice(0, 300)),
-                (e) => console.error('daily backup failed', e && e.message),
+                (r) => console.log(JSON.stringify({ level: 'info', message: 'daily backup', result: JSON.stringify(r).slice(0, 300) })),
+                (e) => logError(console.error, 'daily backup failed', { error: errorText(e) }),
             ));
             return;
         }
         // Once an hour (the first five-minute run of each hour), save new client mentions to Clippings.
-        if (new Date().getUTCMinutes() < 5) ctx.waitUntil(callCron(env, '/api/cron/auto-clip').then((r) => console.log('auto-clip', JSON.stringify(r).slice(0, 200)), (e) => console.error('auto-clip failed', e && e.message)));
+        if (new Date().getUTCMinutes() < 5) ctx.waitUntil(callCron(env, '/api/cron/auto-clip').then((r) => console.log(JSON.stringify({ level: 'info', message: 'auto-clip', result: JSON.stringify(r).slice(0, 200) })), (e) => logError(console.error, 'auto-clip failed', { error: errorText(e) })));
         ctx.waitUntil(env.NEWS_WORKFLOW.create({ params: { trigger: 'cron' } }));
     },
     // Collection jobs queued by the app. Each message is retried with a growing pause, then recorded in failed_jobs.
@@ -52,7 +55,7 @@ export default {
     },
     // Mail routed to this Worker (Cloudflare Email Routing). Off unless EMAIL_INTAKE=on; see docs/LIVE-SOURCES.md.
     async email(message, env) {
-        try { const r = await handleEmail(message, env); console.log('email intake', JSON.stringify(r)); } catch (e) { console.error('email intake failed', e && e.message); throw e; }
+        try { const r = await handleEmail(message, env); console.log(JSON.stringify({ level: 'info', message: 'email intake', ...r })); } catch (e) { logError(console.error, 'email intake failed', { error: errorText(e) }); throw e; }
     },
     // No public endpoints: the old /create route let anyone start runs and spend quota, so it is gone.
     async fetch() { return new Response('Not found.', { status: 404 }); },

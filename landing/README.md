@@ -58,6 +58,16 @@ bunx shadcn@latest add card        # writes src/components/ui/card.tsx
   grey is `--color-muted-foreground`.
 - No dark theme: `@custom-variant dark` only reacts to a `.dark` class.
 
+## Deploy the Worker
+
+```sh
+npm run deploy
+```
+
+This runs `vite build`, which keeps the source maps, then deploys the Worker with Wrangler.
+Do not use `npm run build` to prepare a deploy. Its `postbuild` step deletes the source maps, and then Wrangler deploy fails because the maps are missing.
+The `deploy` script runs its own `vite build`, so a full deploy needs only `npm run deploy`.
+
 ## Deploy with Freebuff Sites
 
 `deploy.json` already points at the build output. After `bun run build`, deploy

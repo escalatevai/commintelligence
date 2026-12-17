@@ -39,7 +39,7 @@ export async function processJob(env, job, { now = Math.floor(Date.now() / 1000)
         const { tagged, aiFailures, taggedIds } = await tagItems(env, { ids: fresh.map((f) => f.id) });
         await archiveItems(env, taggedIds); // off unless COVERAGE_ARCHIVE=on; never throws
         let embedded = 0;
-        try { embedded = await embedPending(env); } catch (e) { console.error('embedding failed', e && e.message); } // the top-up job retries this
+        try { embedded = await embedPending(env); } catch (e) { console.error(JSON.stringify({ level: 'error', message: 'embedding failed', job: 'feed', feedId: job.feedId, error: String((e && e.message) || e).slice(0, 200) })); } // the top-up job retries this
         track(env, 'queue.job', ['feed', feed.name, 'ok'], [fresh.length, tagged, embedded, aiFailures]);
         await notifyHub(env, 'news', fresh.length);
         return { feed: feed.name, fetched: articles.length, newItems: fresh.length, tagged, embedded };
@@ -146,7 +146,7 @@ export async function handleBatch(batch, env, opts = {}) {
             if (!permanent && attempts < MAX_ATTEMPTS) {
                 msg.retry({ delaySeconds: backoffSeconds(attempts) });
                 summary.retried++;
-                console.warn('queue job failed, will retry', attempts, String((e && e.message) || e).slice(0, 160));
+                console.warn(JSON.stringify({ level: 'warn', message: 'queue job failed, will retry', job: String((msg.body && msg.body.type) || 'unknown'), attempts, error: String((e && e.message) || e).slice(0, 160) }));
                 continue;
             }
             try {
@@ -156,7 +156,7 @@ export async function handleBatch(batch, env, opts = {}) {
                 summary.failed++;
             } catch (dbError) {
                 // Could not even record it: keep the message rather than lose it. The queue will deliver it again.
-                console.error('could not record a failed job', dbError && dbError.message);
+                console.error(JSON.stringify({ level: 'error', message: 'could not record a failed job', job: String((msg.body && msg.body.type) || 'unknown'), error: String((dbError && dbError.message) || dbError).slice(0, 200) }));
                 msg.retry({ delaySeconds: 60 });
                 summary.retried++;
             }

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build && node scripts/postbuild.mjs",
+    "deploy": "vite build && npx wrangler deploy --config dist/saas_landing/wrangler.json",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests"

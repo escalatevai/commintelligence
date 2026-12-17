@@ -6,7 +6,11 @@
   "workers_dev": true,
   "preview_urls": false,
   "placement": { "mode": "smart" },
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
   // prvail.my and www.prvail.my send people to the main workers.dev address. The Pages custom domains stay in place as a fallback.
   "routes": [
     { "pattern": "prvail.my/*", "zone_name": "prvail.my" },

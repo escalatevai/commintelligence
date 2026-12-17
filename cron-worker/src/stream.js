@@ -61,7 +61,7 @@ export class LiveStream extends DurableObject {
             if (this.cursor) await this.ctx.storage.put('cursor', this.cursor);
             const batch = this.buffer.splice(0, this.buffer.length);
             if (batch.length) { const added = await storeSocial(this.env, batch); if (added) { await tagSocial(this.env, 24); await notifyHub(this.env, 'social', added); } }
-        } catch (e) { console.error('live stream tick failed', e && e.message); this.socket = null; }
+        } catch (e) { console.error(JSON.stringify({ level: 'error', message: 'live stream tick failed', error: String((e && e.message) || e).slice(0, 200) })); this.socket = null; }
         await this.ctx.storage.setAlarm(Date.now() + FLUSH_MS);
     }
 }
