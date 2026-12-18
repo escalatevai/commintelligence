@@ -4,7 +4,7 @@
 
 export const brand = {
   name: 'PRVAiL',
-  tagline: 'Communications intelligence for Malaysia',
+  tagline: 'Validation and verification for AI-era content',
 }
 
 export const nav = {
@@ -33,65 +33,66 @@ export const ticker = {
 }
 
 export const hero = {
-  badge: 'Early access open · for Malaysian comms teams',
+  badge: 'Early access open · verification workspace',
   languages: [
     {
       code: 'EN',
-      lines: ['See what Malaysia', 'is saying, and prove', 'what your work did.'],
+      lines: ['Check the image.', 'Verify the claim.', 'Keep the evidence.'],
     },
     {
       code: 'BM',
-      lines: ['Tukar bunyi bising', 'kepada bukti, dan sahkan', 'kesan sebenar kerja anda.'],
+      lines: ['Semak imej.', 'Sahkan dakwaan.', 'Simpan buktinya.'],
     },
     {
       code: '中文',
-      lines: ['把噪音变成证据，', '并验证你工作的', '真实影响。'],
+      lines: ['检查图片，', '核实说法，', '保留证据。'],
     },
     {
       code: 'தமிழ்',
-      lines: ['இரைச்சலை சான்றாக மாற்றி,', 'உங்கள் வேலையின்', 'உண்மையான தாக்கத்தைச் சரிபாருங்கள்.'],
+      lines: ['படத்தைச் சரிபார்க்கவும்.', 'கூற்றை உறுதிப்படுத்தவும்.', 'சான்றைப் பாதுகாக்கவும்.'],
     },
   ],
-  scriptWord: 'prove',
+  scriptWord: 'Verify',
   description:
-    'PRVAIL tracks Malaysian news in four languages, public Bluesky posts, client-paired WhatsApp and Telegram channels. Every mention keeps its source. LinkedIn coverage counts posts about LinkedIn the company, not links or platform use.',
+    'PRVAIL is a verification workspace for AI-era content. Check an image for its provenance data and AI markers, compare a claim with stored Malaysian news in four languages, read a text for risk signals, and record the evidence in order. Every result is a lead for a person to check, not a verdict.',
   primary: { label: 'Open the app', href: '/workspace/?signin=1' },
-  secondary: { label: 'See it in action', href: '#what-it-does' },
-  footnote: 'By invitation, for beta testers. Every figure links to its source, and every AI estimate is labelled as one.',
+  secondary: { label: 'See what it does', href: '#what-it-does' },
+  footnote:
+    'By invitation, for beta testers. PRVAIL is not a deepfake detector: no tool here proves an image is real or a claim is false. Every result is a lead, not proof, and every AI estimate is labelled as one.',
 }
 
 export const whatItDoes = {
   title: 'What it does',
   description:
-    'Start each day with what needs your attention, with the source behind every line. Built for Malaysian corporate-affairs teams and PR agencies.',
+    'The Verification workspace puts four checks in one place, and shows what counts as evidence. Every result is a lead for a person to check. PRVAIL is not a deepfake detector.',
   items: [
     {
-      term: 'Today',
-      body: 'A single screen for what needs action today: stories that name your clients, risk signals, pitches awaiting follow-up and pending approvals, with the last 24 hours of coverage and the week’s sentiment above.',
+      term: 'Image Check',
+      body: 'Reads the file’s own provenance data: Content Credentials, metadata and AI markers. An optional AI visual review adds signals, but it cannot prove an image is real. A missing signal is not proof either.',
     },
     {
-      term: 'Coverage',
-      body: 'News in English, Bahasa Melayu, 中文 and தமிழ் is collected automatically every 5 minutes. Every mention of a client is clipped with a link to the original article, with no manual pulling or pasting. Worldwide social buzz and audio or video clips are added on demand.',
+      term: 'Claim Check',
+      body: 'Compares a claim or rumour in English, Bahasa Melayu, 中文 or தமிழ் with the Malaysian news PRVAIL has stored. Every point links to its source.',
     },
     {
-      term: 'Channels',
-      body: 'Go beyond news coverage. Public Bluesky posts keep their Bluesky source label. A client can pair its own WhatsApp Business number or connect Telegram public channels and groups with the bot. For LinkedIn, only posts about the company count as company coverage; link-only and platform-use posts stay out. Only the text, link and time are kept: no names, no phone numbers.',
+      term: 'Content Risk Check',
+      body: 'Paste a message, post or statement for an AI reading of manipulation signals and sensitivity risk. It is an opinion to guide your next check, not a finding.',
     },
     {
-      term: 'Protect',
-      body: '3R Watch flags headlines on race, religion and royalty and identifies which of your clients they name. It is a keyword reading, not a finding: review the story before acting. A holding-statement draft is one click away. On a live alert, owners can also have a WhatsApp message sent to the people they name.',
+      term: 'Case Files',
+      body: 'Log the evidence you gather in order, keep observations and conclusions apart, and record a conclusion with links and file hashes. Corroborated or disputed needs an independent source.',
     },
     {
-      term: 'Verify',
-      body: 'Check a claim against the coverage behind it. Results are leads, not verdicts, and each links to its source.',
+      term: 'What counts as evidence',
+      body: 'Firm evidence: a valid signed Content Credential, an independent source with a link, or a second outlet that confirms the same fact on its own. Supporting signals: metadata markers, a named generator, camera data and a file hash. AI opinion: a visual review, text risk reading or claim assessment, labelled as an estimate.',
     },
     {
-      term: 'Report',
-      body: 'A daily AI summary, plus weekly and monthly reports with a written summary, exportable as PDF. Share an approved report with a client through a private link that you can revoke. No AVEs, ever.',
+      term: 'Sources',
+      body: 'Claim Check draws on Malaysian news in English, Bahasa Melayu, 中文 and தமிழ், collected every 5 minutes, plus the channels your organisation connects. Every mention keeps a link to its source, so you can open the story behind every number.',
     },
     {
-      term: 'Respond',
-      body: 'Draft statements and pitches, identify journalists from their bylines, track follow-ups and route drafts through approvals so nothing is released unsigned. In the Newsroom, pick a client, give the AI a brief and get a press release draft in your language to edit, approve and publish. Ask V.Ai about your own coverage: answers come from your data, with each story cited.',
+      term: 'Three steps',
+      body: 'Find the original. Check it against independent sources. Record what you found, and export a report. A person makes the call at each step; the tools give leads, not verdicts.',
     },
   ],
 }
@@ -104,7 +105,14 @@ export const trust = {
       body: 'M. Khaliff, a Malaysian PR practitioner who leads Ethics and Standards on a subcommittee of the Public Relations Practitioners Society of Malaysia. PRVAIL is his personal project, independent of the Society.',
     },
     { term: 'Sources', body: 'Every figure links to the stored article behind it.' },
-    { term: 'AI', body: 'AI output and estimates are always labelled as AI-assisted.' },
+    {
+      term: 'Not a deepfake detector',
+      body: 'PRVAIL does not detect deepfakes. We tested AI review of images for signs of manipulation and it gave false results in both directions, so we do not offer it. To judge an image, check who first published it and whether trusted outlets carry it.',
+    },
+    {
+      term: 'AI',
+      body: 'AI output and estimates are always labelled as AI-assisted. An AI opinion can be wrong and never proves an image is real or a claim is false.',
+    },
     { term: 'Privacy', body: 'Each organisation’s data is separate, with Owner, Member and Viewer roles.' },
     {
       term: 'Built on',
@@ -204,7 +212,7 @@ export const betaForm = {
 }
 
 export const footer = {
-  blurb: 'Know what Malaysia is saying about you, intercept before it spreads.',
+  blurb: 'Validate images, claims and text. Verify the evidence behind them.',
   cta: { label: 'Open the app', href: '/workspace/?signin=1' },
   columns: [
     {
@@ -243,6 +251,6 @@ export const footer = {
     note: 'The laws we design around. Not a certification or a statement of compliance, and not legal advice.',
   },
   disclaimer:
-    'AI results can be wrong and are not legal, financial or forensic advice. Product names and logos belong to their owners; no endorsement is implied. Read the full notice.',
+    'AI results can be wrong and are not legal, financial or forensic advice. PRVAIL is not a deepfake detector: every result is a lead, not proof. Product names and logos belong to their owners; no endorsement is implied. Read the full notice.',
   legal: '© 2026 M. Khaliff. All rights reserved.',
 }
