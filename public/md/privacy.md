@@ -97,4 +97,4 @@ PRVAIL is for business use by adults and is not directed at children.
 We will post changes here and update the date above. Questions: hello@prvail.my.
 
 ---
-Source: https://prvail.khaliffhaned.workers.dev/privacy
+Source: https://prvail.my/privacy

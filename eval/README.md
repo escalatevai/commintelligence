@@ -11,7 +11,7 @@ Measures how trustworthy Claim Check is. Buyers will ask for this, and it protec
 ## Running it
 ```
 node eval/run.mjs --dry-run                          # validate the set and print the plan; no network, no quota
-PRVAIL_URL=https://prvail.khaliffhaned.workers.dev PRVAIL_COOKIE="session=<value>" node eval/run.mjs
+PRVAIL_URL=https://prvail.my PRVAIL_COOKIE="session=<value>" node eval/run.mjs
 ```
 Use a test account on a plan with enough quota. It writes `eval/last-run.json`. The cookie comes from your browser
 (DevTools, Application, Cookies, value of `session`) after signing in. **The run needs a live deployment and real AI
@@ -19,7 +19,7 @@ calls; it cannot be produced offline or against the local harness, whose AI is a
 
 ## Getting true cases without writing them by hand
 ```
-PRVAIL_URL=https://prvail.khaliffhaned.workers.dev PRVAIL_COOKIE="session=<value>" node eval/draft-true-cases.mjs
+PRVAIL_URL=https://prvail.my PRVAIL_COOKIE="session=<value>" node eval/draft-true-cases.mjs
 ```
 Drafts candidates from the headlines your deployment has actually stored into `eval/true-candidates.json`, each with its
 source URL. Nothing is merged automatically. A candidate becomes a case only once a person has confirmed the story is real

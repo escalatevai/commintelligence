@@ -19,9 +19,13 @@
     { "name": "commet-news-workflow", "binding": "NEWS_WORKFLOW", "class_name": "NewsWorkflow" }
   ],
   // Live sources (docs/LIVE-SOURCES.md): "on" queues Telegram and Threads jobs every minute and keeps the Bluesky listener running. Comma-separated public Telegram channels go in TELEGRAM_PUBLIC_CHANNELS.
-  "vars": { "APP_URL": "https://prvail.khaliffhaned.workers.dev", "LIVE_ALERTS": "on", "LIVE_SOURCES": "on", "EMAIL_INTAKE": "on", "EMAIL_ALLOWED_SENDERS": "googlealerts-noreply@google.com", "TELEGRAM_PUBLIC_CHANNELS": "PDRMsia_Official,BuletinTV3Official,thestar_official,NewsViralll,sebenarnyamy,cnalatest,ohmedia,ereadingmalay",
+  "vars": { "APP_URL": "https://prvail.my", "LIVE_ALERTS": "on", "LIVE_SOURCES": "on", "EMAIL_INTAKE": "on", "EMAIL_ALLOWED_SENDERS": "googlealerts-noreply@google.com", "TELEGRAM_PUBLIC_CHANNELS": "PDRMsia_Official,BuletinTV3Official,thestar_official,NewsViralll,sebenarnyamy,cnalatest,ohmedia,ereadingmalay",
     // Page reader: the public pages (https) to read for headlines, comma separated. Empty reads nothing. See docs/LIVE-SOURCES.md.
-    "PAGE_SOURCES": "", "K2_ENDPOINT": "https://eb5ca6f3132e4b989a8982b88c10230b.k2.cloudflarestorage.com" },
+    "PAGE_SOURCES": "", "K2_ENDPOINT": "https://eb5ca6f3132e4b989a8982b88c10230b.k2.cloudflarestorage.com",
+    // Site check (src/sitecheck.js): alert emails come from EMAIL_FROM and go to ALERT_EMAIL.
+    "EMAIL_FROM": "welcome@prvail.my", "ALERT_EMAIL": "khaliffhaned@gmail.com" },
+  // The site check sends its alert emails through Cloudflare Email Service (the same binding as mail-relay).
+  "send_email": [{ "name": "EMAIL" }],
 
   // What a queued collection job uses: the same database, models, search index and metrics as the app.
   // Optional secrets, set with `wrangler secret put`: GNEWS_API_KEY (GNews jobs are skipped without it).

@@ -3,7 +3,8 @@
   "name": "prvail",
   "main": "index.js",
   "compatibility_date": "2026-10-01",
-  "workers_dev": true,
+  // No workers.dev address: the site is served only on prvail.my.
+  "workers_dev": false,
   "preview_urls": false,
   "placement": { "mode": "smart" },
   "observability": {
@@ -11,7 +12,7 @@
     "logs": { "enabled": true, "head_sampling_rate": 1 },
     "traces": { "enabled": true, "head_sampling_rate": 0.1 }
   },
-  // prvail.my and www.prvail.my send people to the main workers.dev address. The Pages custom domains stay in place as a fallback.
+  // prvail.my serves the app through this Worker; www.prvail.my redirects to prvail.my. The Pages custom domains stay in place as a fallback.
   "routes": [
     { "pattern": "prvail.my/*", "zone_name": "prvail.my" },
     { "pattern": "www.prvail.my/*", "zone_name": "prvail.my" }

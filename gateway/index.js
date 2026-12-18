@@ -1,17 +1,17 @@
-// Main address for PRVAIL: https://prvail.khaliffhaned.workers.dev
-// This Worker forwards every request to the current app on the Cloudflare Pages project `commet`, so the app, API, D1 data and
-// secrets stay in one place. The old domain answers with a permanent redirect to the main address.
+// Public address for PRVAIL: https://prvail.my
+// This Worker receives requests for prvail.my and www.prvail.my and forwards them to the app on the Cloudflare Pages project
+// `commet`, so the app, API, D1 data and secrets stay in one place. www.prvail.my answers with a permanent redirect to prvail.my.
 
-const MAIN_ORIGIN = 'https://prvail.khaliffhaned.workers.dev';
+const PUBLIC_ORIGIN = 'https://prvail.my';
+const WWW_HOST = 'www.prvail.my';
 const APP_ORIGIN = 'https://commet-148.pages.dev';
-const REDIRECT_HOSTS = new Set(['prvail.my', 'www.prvail.my']);
 
 export default {
     async fetch(request) {
         const url = new URL(request.url);
 
-        if (REDIRECT_HOSTS.has(url.hostname)) {
-            return Response.redirect(MAIN_ORIGIN + url.pathname + url.search, 308);
+        if (url.hostname === WWW_HOST) {
+            return Response.redirect(PUBLIC_ORIGIN + url.pathname + url.search, 308);
         }
 
         const target = new URL(url.pathname + url.search, APP_ORIGIN);
@@ -39,7 +39,7 @@ export default {
         if (upstream.status === 101 || upstream.webSocket) return upstream;
 
         const res = new Response(upstream.body, upstream);
-        // Pages adds noindex on its pages.dev address. The workers.dev address is the main site, so it must be indexable.
+        // Pages adds noindex on its pages.dev address. prvail.my is the public site, so it must be indexable.
         res.headers.delete('x-robots-tag');
 
         const location = res.headers.get('location');
@@ -47,7 +47,7 @@ export default {
             try {
                 const loc = new URL(location, target);
                 if (loc.hostname === new URL(APP_ORIGIN).hostname) {
-                    res.headers.set('location', MAIN_ORIGIN + loc.pathname + loc.search + loc.hash);
+                    res.headers.set('location', PUBLIC_ORIGIN + loc.pathname + loc.search + loc.hash);
                 }
             } catch { /* leave an unreadable Location alone */ }
         }

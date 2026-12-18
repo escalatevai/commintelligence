@@ -1,5 +1,5 @@
 // Drafts candidate TRUE cases from the news your deployment has actually stored, so labelling is review rather than authorship.
-//   PRVAIL_URL=https://prvail.khaliffhaned.workers.dev PRVAIL_COOKIE="session=..." node eval/draft-true-cases.mjs
+//   PRVAIL_URL=https://prvail.my PRVAIL_COOKIE="session=..." node eval/draft-true-cases.mjs
 // Writes eval/true-candidates.json. Nothing is merged into claims.json automatically: a candidate is only a case once a
 // person has confirmed the story is real and stored, set the language, and removed needsReview. Candidates are marked
 // split 'report' because they are unseen by the prompt; keep them out of any tuning run.

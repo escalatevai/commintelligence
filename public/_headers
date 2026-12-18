@@ -10,7 +10,7 @@
 /api/*
   Cache-Control: no-store
 
-# The Cloudflare Pages addresses are the backend for prvail.khaliffhaned.workers.dev: keep them out of search so only the main address is indexed. The Worker removes this header on the main address.
+# The Cloudflare Pages address is the backend for prvail.my: keep it out of search so only prvail.my is indexed. The Worker removes this header on prvail.my.
 https://commet-148.pages.dev/*
   X-Robots-Tag: noindex
 

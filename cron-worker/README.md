@@ -34,6 +34,10 @@ because it is the consumer of the optional queue pipeline (below); the default p
 
 If `APP_URL` in `wrangler.jsonc` is not your production address, change it first.
 
+## Site check
+
+The one-minute trigger also checks the public site (see `src/sitecheck.js`): `prvail.my` must answer HTTP 200 (the app), and `www.prvail.my` must answer HTTP 308 with `Location: https://prvail.my/`. When either fails, the Worker emails `ALERT_EMAIL` (set in `wrangler.jsonc`) through the `EMAIL` binding. It sends one email at once, then at most one every 6 hours, and one more when the site works again. The last state is kept in the `CACHE` KV namespace under `sitecheck:state`. To fix a break, redeploy the gateway Worker: `cd gateway && npx wrangler deploy`.
+
 ## If a run fails
 
 `npx wrangler workflows instances describe commet-news-workflow <instance id>` shows the error.

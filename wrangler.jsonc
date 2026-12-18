@@ -20,7 +20,7 @@
   // Secrets (MAIL_RELAY_SECRET and the others) stay in the dashboard. The mailer Worker sends from its own fixed address; EMAIL_FROM only has to be set.
   "vars": {
     // The main public address. Worker `prvail` (gateway/) forwards to this Pages project; links in emails and API answers use this origin.
-    "APP_ORIGIN": "https://prvail.khaliffhaned.workers.dev",
+    "APP_ORIGIN": "https://prvail.my",
     "MAIL_RELAY_URL": "https://prvail-mailer.khaliffhaned.workers.dev",
     // The onboarded sending domain is prvail.my (sent through the Email Service REST API: CF_EMAIL_TOKEN secret, CF_ACCOUNT_ID variable).
     "EMAIL_FROM": "noreply@prvail.my",

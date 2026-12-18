@@ -10,6 +10,7 @@ import { callCron, jobFor } from './jobs.js';
 import { drainAlerts } from './alerts.js';
 import { runLive } from './live.js';
 import { handleEmail } from './email.js';
+import { checkSite } from './sitecheck.js';
 export { LiveStream } from './stream.js';
 export { LiveHub } from './hub.js';
 import { runSpikes } from '../../functions/_lib/spike.js';
@@ -29,6 +30,14 @@ export default {
     async scheduled(controller, env, ctx) {
         // Live crisis alerts (only when LIVE_ALERTS=on and the one-minute trigger was added; see docs/LIVE-ALERTS.md).
         if (jobFor(controller) === 'alerts') {
+            // Site check: every minute. Emails the owner when prvail.my stops serving the app or www.prvail.my stops redirecting to it.
+            ctx.waitUntil(checkSite(env).then(
+                (r) => {
+                    if (!r.ok) console.error(JSON.stringify({ level: 'error', message: 'site check failed', hosts: r.results.filter((h) => !h.ok), alerted: r.alerted, ...(r.emailError ? { emailError: r.emailError } : {}) }));
+                    else if (r.recovered) console.log(JSON.stringify({ level: 'info', message: 'site check recovered' }));
+                },
+                (e) => logError(console.error, 'site check failed', { error: errorText(e) }),
+            ));
             // Spike rules: every five minutes. A rule that fires also tells open browsers.
             if (new Date().getUTCMinutes() % 5 === 0) ctx.waitUntil(runSpikes(env).then((r) => { if (r.fired) return notifyHub(env, 'spike', r.fired); }, (e) => logError(console.error, 'spike rules failed', { error: errorText(e) })));
             ctx.waitUntil(runLive(env).then((r) => { if (!r.skipped && (r.error || r.streamError)) console.warn(JSON.stringify({ level: 'warn', message: 'live sources', ...r })); }, (e) => logError(console.error, 'live sources failed', { error: errorText(e) })));
