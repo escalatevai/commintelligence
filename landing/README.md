@@ -1,9 +1,10 @@
 # PRVAIL landing page
 
-A warm, light marketing page for PRVAIL, the communications intelligence
-platform for Malaysian comms teams and PR agencies: a live headline strip, the
-hero in four languages, a still of the Executive Briefing, what it does, the
-trust and coverage lists, the early-access programme and the footer.
+A warm, light marketing page for PRVAIL, a verification workspace for AI-era
+content: a live headline strip, the hero in four languages, a still of the
+Verification workspace, what it does, the trust and coverage lists, the
+early-access programme and the footer. The copy keeps one honest rule: PRVAIL
+is not a deepfake detector, and every result is a lead, not proof.
 
 Every section is its own component and all copy lives in one file.
 
