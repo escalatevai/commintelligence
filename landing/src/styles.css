@@ -50,13 +50,8 @@
   --image-page: url('/background.jpg');
   --image-page-strength: 1;
 
-  --animate-marquee: marquee 60s linear infinite;
   --animate-dash: dash 2.4s linear infinite;
 
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
   @keyframes dash {
     to { stroke-dashoffset: -24; }
   }
