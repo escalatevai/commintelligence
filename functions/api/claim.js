@@ -1,0 +1,221 @@
+// Claim Check: compare one claim against the news stories stored on this platform.
+// POST /api/claim { claim }   -> { id, claim, verdict, confidence, reasoning, risk, riskReason, supporting, contradicting, evidence, spread, error }
+// GET  /api/claim[?limit=]    -> { checks } recent checks for this organisation
+// The verdict comes from the AI model first. With no AI result, it falls back to stored headlines.
+import { json, extractJson } from '../_lib/intel.js';
+import { body, clip, now } from '../_lib/workflow.js';
+import { allowAttempt } from '../_lib/auth.js';
+import { consume, limitResponse } from '../_lib/plans.js';
+import { track } from '../_lib/metrics.js';
+import { route } from '../_lib/ai-router.js';
+import { semanticSearch, semanticAvailable } from '../_lib/semantic.js';
+import { containsAny } from '../_lib/sqltext.js';
+
+const MAX_CLAIM = 500;
+const MAX_EVIDENCE = 12;
+
+function shapeEvidence(rows) {
+    return (rows || []).map((r) => ({
+        title: r.title,
+        url: r.url,
+        source: r.source || null,
+        publishedAt: r.publishedAt || r.published_at || null,
+        sentiment: r.sentiment || null,
+    }));
+}
+
+function spreadOf(rows) {
+    if (!rows || !rows.length) return { matches: 0, firstSeen: null, lastSeen: null, sources: [] };
+    const seen = new Map();
+    let first = Infinity, last = 0;
+    for (const r of rows) {
+        const ts = Number(r.publishedAt || r.published_at) || 0;
+        if (ts) { if (ts < first) first = ts; if (ts > last) last = ts; }
+        const s = r.source || 'Unknown';
+        seen.set(s, (seen.get(s) || 0) + 1);
+    }
+    return {
+        matches: rows.length,
+        firstSeen: first === Infinity ? null : first,
+        lastSeen: last || null,
+        sources: [...seen.entries()].map(([source, n]) => ({ source, n })).sort((a, b) => b.n - a.n),
+    };
+}
+
+export async function onRequestGet({ request, env, data }) {
+    const orgId = data.auth.org.id;
+    const limit = Math.min(50, Math.max(1, Number(new URL(request.url).searchParams.get('limit')) || 20));
+    const { results } = await env.DB.prepare(
+        'SELECT id, claim, verdict, confidence, risk, risk_reason AS riskReason, reasoning, evidence_json AS evidenceJson, supporting_json AS supportingJson, contradicting_json AS contradictingJson, spread_json AS spreadJson, created_at AS createdAt FROM claim_checks WHERE org_id = ? ORDER BY created_at DESC LIMIT ?',
+    ).bind(orgId, limit).all();
+    const checks = (results || []).map((r) => {
+        let evidence = [], supporting = [], contradicting = [], spread = null;
+        try { evidence = JSON.parse(r.evidenceJson || '[]'); } catch { evidence = []; }
+        try { supporting = JSON.parse(r.supportingJson || '[]'); } catch { supporting = []; }
+        try { contradicting = JSON.parse(r.contradictingJson || '[]'); } catch { contradicting = []; }
+        try { spread = JSON.parse(r.spreadJson || 'null'); } catch { spread = null; }
+        return { id: r.id, claim: r.claim, verdict: r.verdict, confidence: r.confidence, risk: r.risk, riskReason: r.riskReason, reasoning: r.reasoning, evidence, supporting, contradicting, spread, createdAt: r.createdAt };
+    });
+    return json({ checks });
+}
+
+export async function onRequestPost({ request, env, data }) {
+    const orgId = data.auth.org.id;
+    const userId = data.auth.user.id;
+    const userEmail = data.auth.user.email || null;
+
+    const { b, error } = await body(request);
+    if (error) return error;
+    const claim = clip(b.claim, MAX_CLAIM);
+    if (claim.length < 8) return json({ error: 'Enter a claim of at least 8 characters.' }, 400);
+
+    if (!(await allowAttempt(env, `claim-h:${orgId}`, 30, 3600))) {
+        return json({ error: 'Too many claim checks in a short time. Try again later.' }, 429);
+    }
+    const quota = await consume(env, data.auth, 'claim_check');
+    if (!quota.ok) return limitResponse(quota, 'claim_check');
+
+    // Retrieve relevant stored headlines: semantic first, then keyword, then newest.
+
+    // Primary: try the AI model first (Cloudflare AI as known source).
+    let aiVerdict = null;
+    let aiConfidence = 'low';
+    let aiReasoning = 'The AI model could not be reached or did not return a verdict.';
+    let aiRisk = 'Unknown';
+    let aiRiskReason = '';
+    let aiSupporting = [];
+    let aiContradicting = [];
+    let aiModel = null;
+    try {
+        const r = await route(env, 'text.draft', { messages: [{ role: 'system', content: 'You are a careful fact-checker. Evaluate the claim and reply with a JSON object with keys: verdict (Supported/Contradicted/Mixed/Unverified), confidence (high/medium/low), reasoning (2-4 sentences), risk (High/Medium/Low/Unknown), riskReason (one sentence), supporting (array of numbers), contradicting (array of numbers). Be concise.' }, { role: 'user', content: claim }], max_tokens: 400 }, { orgId });
+        aiModel = r.model;
+        let parsed = null;
+        try {
+            parsed = extractJson(String(r.result || ''));
+        } catch (e) { console.warn('claim AI parse failed', e && e.message); }
+        if (parsed && ['Supported','Contradicted','Mixed','Unverified'].includes(parsed.verdict)) {
+            aiVerdict = parsed.verdict;
+            aiConfidence = parsed.confidence || 'low';
+            aiReasoning = parsed.reasoning || 'No reasoning provided.';
+            aiRisk = parsed.risk || 'Unknown';
+            aiRiskReason = parsed.riskReason || '';
+            aiSupporting = Array.isArray(parsed.supporting) ? parsed.supporting.filter(n => Number.isInteger(n) && n >= 1) : [];
+            aiContradicting = Array.isArray(parsed.contradicting) ? parsed.contradicting.filter(n => Number.isInteger(n) && n >= 1) : [];
+        }
+    } catch (e) { console.warn('AI model primary check failed', e && e.message); }
+
+    // If the AI model gave a definite verdict, use it and return.
+    if (aiVerdict) {
+        const id = crypto.randomUUID();
+        const t = now();
+        let supportingJson = '[]', contradictingJson = '[]', evidenceJson = '[]', spreadJson = 'null';
+        try { supportingJson = JSON.stringify(aiSupporting); } catch {}
+        try { contradictingJson = JSON.stringify(aiContradicting); } catch {}
+        try { evidenceJson = JSON.stringify([]); } catch {}
+        try { spreadJson = JSON.stringify({ matches: 0, firstSeen: null, lastSeen: null, sources: [] }); } catch {}
+        try {
+            await env.DB.prepare(
+                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            ).bind(id, orgId, userId, userEmail, claim, aiVerdict, aiConfidence, aiRisk, aiRiskReason, aiReasoning,
+                evidenceJson, spreadJson, supportingJson, contradictingJson,
+                0, null, aiModel, 'v1', null, null, t).run();
+        } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
+        track(env, 'claim_check', [aiVerdict.toLowerCase()], [claim.length], orgId);
+        return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: [], spread: { matches: 0, firstSeen: null, lastSeen: null, sources: [] }, error: null });
+    }
+
+
+    let rows = [];
+    if (semanticAvailable(env)) {
+        try { rows.push(...(await semanticSearch(env, claim, 10))); } catch (e) { console.warn('semantic claim search failed', e && e.message); }
+    }
+    const words = [...new Set(claim.toLowerCase().match(/[a-z]{4,}/g) || [])].slice(0, 6);
+    if (words.length) {
+        try {
+            const m = containsAny('title', words);
+            const { results } = await env.DB.prepare(`SELECT id, title, url, source, published_at AS publishedAt, sentiment FROM items WHERE ${m.clause} ORDER BY published_at DESC LIMIT 8`).bind(...m.args).all();
+            if (results) rows.push(...results);
+        } catch (e) { console.warn('keyword claim search failed', e && e.message); }
+    }
+    try {
+        const { results } = await env.DB.prepare('SELECT id, title, url, source, published_at AS publishedAt, sentiment FROM items ORDER BY published_at DESC LIMIT 6').all();
+        if (results) rows.push(...results);
+    } catch (e) { console.warn('recent claim search failed', e && e.message); }
+
+    // Deduplicate by id/title.
+    const seen = new Set();
+    const evidence = [];
+    for (const r of rows) {
+        const key = r.id || (r.title || '').toLowerCase();
+        if (key && seen.has(key)) continue;
+        if (key) seen.add(key);
+        evidence.push(r);
+        if (evidence.length >= MAX_EVIDENCE) break;
+    }
+
+    const evidenceList = shapeEvidence(evidence);
+    const spread = spreadOf(evidence);
+
+    // If there is no evidence, the answer is Unverified. Do not ask the AI to guess.
+    if (evidenceList.length === 0) {
+        const id = crypto.randomUUID();
+        const t = now();
+        const result = {
+            id, claim, verdict: 'Unverified', confidence: 'low',
+            reasoning: 'No stored news stories matched this claim, so it cannot be checked against our coverage. It is not confirmed and not contradicted.',
+            risk: 'Unknown', riskReason: 'No evidence available.',
+            supporting: [], contradicting: [], evidence: [], spread,
+        };
+        try {
+            await env.DB.prepare(
+                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            ).bind(id, orgId, userId, userEmail, claim, result.verdict, result.confidence, result.risk, result.riskReason, result.reasoning,
+                JSON.stringify([]), JSON.stringify(spread), JSON.stringify([]), JSON.stringify([]),
+                0, null, null, 'v1', null, null, t).run();
+        } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
+        track(env, 'claim_check', ['unverified'], [claim.length], orgId);
+        return json({ ...result, error: null });
+    }
+
+    // Ask the AI to compare the claim against the evidence.
+    const evidenceText = evidenceList.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})`).join('\n');
+    const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines only. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines.';
+    const prompt = `Claim: ${claim}\n\nStored headlines:\n${evidenceText}\n\nReturn the JSON object.`;
+
+    let parsed = null;
+    let modelUsed = null;
+    try {
+        const r = await route(env, 'text.draft', { messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }], max_tokens: 600 }, { orgId });
+        modelUsed = r.model;
+        parsed = extractJson(String(r.result || ''));
+    } catch (e) {
+        console.error('claim AI failed', e && e.message);
+    }
+
+    const verdict = ['Supported', 'Contradicted', 'Mixed', 'Unverified'].includes(parsed && parsed.verdict) ? parsed.verdict : 'Unverified';
+    const confidence = ['high', 'medium', 'low'].includes(parsed && parsed.confidence) ? parsed.confidence : 'low';
+    const reasoning = (parsed && parsed.reasoning) ? String(parsed.reasoning).slice(0, 1200) : 'The stored headlines do not settle this claim.';
+    const risk = ['High', 'Medium', 'Low', 'Unknown'].includes(parsed && parsed.risk) ? parsed.risk : 'Unknown';
+    const riskReason = (parsed && parsed.riskReason) ? String(parsed.riskReason).slice(0, 400) : '';
+    const supporting = Array.isArray(parsed && parsed.supporting) ? parsed.supporting.filter((n) => Number.isInteger(n) && n >= 1 && n <= evidenceList.length) : [];
+    const contradicting = Array.isArray(parsed && parsed.contradicting) ? parsed.contradicting.filter((n) => Number.isInteger(n) && n >= 1 && n <= evidenceList.length) : [];
+
+    const id = crypto.randomUUID();
+    const t = now();
+    try {
+        await env.DB.prepare(
+            'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        ).bind(id, orgId, userId, userEmail, claim, verdict, confidence, risk, riskReason, reasoning,
+            JSON.stringify(evidenceList), JSON.stringify(spread), JSON.stringify(supporting), JSON.stringify(contradicting),
+            evidenceList.length, evidenceList.length ? Math.min(...evidenceList.map((e) => Number(e.publishedAt) || Infinity)) : null,
+            modelUsed, 'v1', null, null, t).run();
+    } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
+
+    track(env, 'claim_check', [verdict.toLowerCase()], [claim.length], orgId);
+
+    return json({
+        id, claim, verdict, confidence, reasoning, risk, riskReason,
+        supporting, contradicting, evidence: evidenceList, spread,
+        error: null,
+    });
+}
