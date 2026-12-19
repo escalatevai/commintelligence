@@ -1,6 +1,7 @@
 // Claim Check: compare one claim against the news stories stored on this platform.
 // POST /api/claim { claim }   -> { id, claim, verdict, confidence, reasoning, risk, riskReason, supporting, contradicting, evidence, spread, error }
 // GET  /api/claim[?limit=]    -> { checks } recent checks for this organisation
+// GET  /api/claim/:id/export -> download a single claim check report as plain text
 // The verdict comes from the AI model first. With no AI result, it falls back to stored headlines.
 // Source credibility scoring weights evidence by reliability, improving verdict quality.
 import { json, extractJson } from '../_lib/intel.js';
@@ -64,9 +65,109 @@ function spreadOf(rows) {
         sources: [...seen.entries()].map(([source, n]) => ({ source, n })).sort((a, b) => b.n - a.n),
     };
 }
+
+// Generate a plain-text report for download (no external deps).
+function buildReport(id, claim, verdict, confidence, reasoning, risk, riskReason, supporting, contradicting, evidenceList, spread) {
+    let lines = [];
+    lines.push('Claim Check Report');
+    lines.push('==================');
+    lines.push('');
+    lines.push('Claim: ' + claim);
+    lines.push('Verdict: ' + verdict);
+    lines.push('Confidence: ' + confidence);
+    lines.push('Risk: ' + risk);
+    if (riskReason) lines.push('Risk reason: ' + riskReason);
+    lines.push('Reasoning: ' + reasoning);
+    lines.push('');
+    lines.push('Evidence (' + evidenceList.length + ' items):');
+    for (let i = 0; i < evidenceList.length; i++) {
+        const e = evidenceList[i];
+        lines.push((i + 1) + '. ' + e.title);
+        if (e.source) lines.push('   Source: ' + e.source);
+        if (e.publishedAt) {
+            const date = new Date(e.publishedAt * 1000);
+            lines.push('   Published: ' + date.toLocaleDateString());
+        }
+        if (e.credibility !== undefined) lines.push('   Credibility: ' + e.credibility + '/100');
+    }
+    lines.push('');
+    lines.push('Supporting evidence numbers: ' + (supporting.length ? supporting.join(', ') : 'none'));
+    lines.push('Contradicting evidence numbers: ' + (contradicting.length ? contradicting.join(', ') : 'none'));
+    lines.push('');
+    lines.push('Spread:');
+    lines.push('  Matches: ' + spread.matches);
+    if (spread.firstSeen) lines.push('  First seen: ' + new Date(spread.firstSeen * 1000).toLocaleDateString());
+    if (spread.lastSeen) lines.push('  Last seen: ' + new Date(spread.lastSeen * 1000).toLocaleDateString());
+    if (spread.sources && spread.sources.length) {
+        lines.push('  Sources:');
+        for (const s of spread.sources) lines.push('    - ' + s.source + ' (' + s.n + ' matches)');
+    }
+    lines.push('');
+    lines.push('Report ID: ' + id);
+    lines.push('Generated: ' + new Date().toLocaleString());
+    return lines.join('\n');
+}
+
+// Export a single claim check as JSON for download.
+function exportClaimCheck(r) {
+    const evidence = JSON.parse(r.evidenceJson || '[]');
+    const supporting = JSON.parse(r.supportingJson || '[]');
+    const contradicting = JSON.parse(r.contradictingJson || '[]');
+    const spread = JSON.parse(r.spreadJson || 'null');
+
+    const evidenceList = evidence.map((e) => ({
+        title: e.title,
+        url: e.url,
+        source: e.source || null,
+        publishedAt: e.publishedAt || e.published_at || null,
+        sentiment: e.sentiment || null,
+    }));
+
+    const reportText = buildReport(
+        r.id,
+        r.claim,
+        r.verdict,
+        r.confidence,
+        r.reasoning,
+        r.risk,
+        r.riskReason,
+        supporting,
+        contradicting,
+        evidenceList,
+        spread
+    );
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const filename = 'claim-check-' + r.id + '-' + timestamp + '.txt';
+
+    return new Response(reportText, {
+        headers: {
+            'Content-Disposition': 'attachment; filename=' + filename,
+            'Content-Type': 'text/plain; charset=utf-8',
+        },
+    });
+}
+
 export async function onRequestGet({ request, env, data }) {
     const orgId = data.auth.org.id;
-    const limit = Math.min(50, Math.max(1, Number(new URL(request.url).searchParams.get('limit')) || 20));
+    const url = new URL(request.url);
+    const exportFlag = url.searchParams.get('export');
+    const id = url.searchParams.get('id');
+
+    // Export a single claim check as a downloadable report.
+    if (exportFlag === '1' && id) {
+        const { results } = await env.DB.prepare(
+            'SELECT id, claim, verdict, confidence, risk, risk_reason AS riskReason, reasoning, evidence_json AS evidenceJson, supporting_json AS supportingJson, contradicting_json AS contradictingJson, spread_json AS spreadJson, created_at AS createdAt FROM claim_checks WHERE id = ? AND org_id = ?'
+        ).bind(id, orgId).all();
+
+        if (!results || results.length === 0) return json({ error: 'Claim check not found.' }, 404);
+
+        const r = results[0];
+        return exportClaimCheck(r);
+    }
+
+    // Default: list recent checks.
+    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 20));
     const { results } = await env.DB.prepare(
         'SELECT id, claim, verdict, confidence, risk, risk_reason AS riskReason, reasoning, evidence_json AS evidenceJson, supporting_json AS supportingJson, contradicting_json AS contradictingJson, spread_json AS spreadJson, created_at AS createdAt FROM claim_checks WHERE org_id = ? ORDER BY created_at DESC LIMIT ?'
     ).bind(orgId, limit).all();
@@ -80,6 +181,7 @@ export async function onRequestGet({ request, env, data }) {
     });
     return json({ checks });
 }
+
 export async function onRequestPost({ request, env, data }) {
     const orgId = data.auth.org.id;
     const userId = data.auth.user.id;
@@ -200,7 +302,7 @@ export async function onRequestPost({ request, env, data }) {
     // Ask the AI to compare the claim against the evidence, with credibility scores.
     const evidenceText = evidenceList.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, credibility: ${e.credibility}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})`).join('\n');
     const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines only. Each headline has a credibility score (0-100) showing how reliable its source is. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines. Give more weight to higher credibility scores when forming your verdict.';
-    const prompt = `Claim: ${claim}\\n\\nStored headlines:\\n${evidenceText}\\n\\nReturn the JSON object.`;
+    const prompt = `Claim: ${claim}\n\nStored headlines:\n${evidenceText}\n\nReturn the JSON object.`;
 
     let parsed = null;
     let modelUsed = null;
