@@ -2,6 +2,7 @@
 // POST /api/claim { claim }   -> { id, claim, verdict, confidence, reasoning, risk, riskReason, supporting, contradicting, evidence, spread, error }
 // GET  /api/claim[?limit=]    -> { checks } recent checks for this organisation
 // The verdict comes from the AI model first. With no AI result, it falls back to stored headlines.
+// Source credibility scoring weights evidence by reliability, improving verdict quality.
 import { json, extractJson } from '../_lib/intel.js';
 import { body, clip, now } from '../_lib/workflow.js';
 import { allowAttempt } from '../_lib/auth.js';
@@ -14,6 +15,27 @@ import { containsAny } from '../_lib/sqltext.js';
 const MAX_CLAIM = 500;
 const MAX_EVIDENCE = 12;
 
+// Score a source 0-100 by how reliable it is.
+// Known trusted outlets and government/academic domains score high.
+// Unknown or unverified sources score low.
+function credibilityScore(source, url) {
+    const s = String(source || '').toLowerCase();
+    const u = String(url || '').toLowerCase();
+    // Trusted international and Malaysian news outlets.
+    const trusted = ['bbc', 'reuters', 'ap news', 'associated press', 'afp', 'cnn', 'new york times', 'nyt', 'the star', 'bernama', 'nst', 'malaysiakini', 'malay mail', 'free malaysia today', 'fmt', 'the edge', 'bloomberg', 'al jazeera', 'guardian', 'washington post', 'politifact', 'factcheck', 'snopes', 'full fact'];
+    for (const t of trusted) {
+        if (s.includes(t) || u.includes(t)) return 90;
+    }
+    // Government and academic domains.
+    if (u.includes('.gov') || u.includes('.edu') || u.includes('.ac.') || s.includes('government') || s.includes('ministry')) return 85;
+    // Organisation and non-profit domains.
+    if (u.includes('.org') || s.includes('foundation') || s.includes('institute')) return 70;
+    // Commercial news domains.
+    if (u.includes('.com') || u.includes('.net') || u.includes('.co')) return 50;
+    // Unknown source.
+    return 30;
+}
+
 function shapeEvidence(rows) {
     return (rows || []).map((r) => ({
         title: r.title,
@@ -21,6 +43,7 @@ function shapeEvidence(rows) {
         source: r.source || null,
         publishedAt: r.publishedAt || r.published_at || null,
         sentiment: r.sentiment || null,
+        credibility: credibilityScore(r.source, r.url),
     }));
 }
 
@@ -41,12 +64,11 @@ function spreadOf(rows) {
         sources: [...seen.entries()].map(([source, n]) => ({ source, n })).sort((a, b) => b.n - a.n),
     };
 }
-
 export async function onRequestGet({ request, env, data }) {
     const orgId = data.auth.org.id;
     const limit = Math.min(50, Math.max(1, Number(new URL(request.url).searchParams.get('limit')) || 20));
     const { results } = await env.DB.prepare(
-        'SELECT id, claim, verdict, confidence, risk, risk_reason AS riskReason, reasoning, evidence_json AS evidenceJson, supporting_json AS supportingJson, contradicting_json AS contradictingJson, spread_json AS spreadJson, created_at AS createdAt FROM claim_checks WHERE org_id = ? ORDER BY created_at DESC LIMIT ?',
+        'SELECT id, claim, verdict, confidence, risk, risk_reason AS riskReason, reasoning, evidence_json AS evidenceJson, supporting_json AS supportingJson, contradicting_json AS contradictingJson, spread_json AS spreadJson, created_at AS createdAt FROM claim_checks WHERE org_id = ? ORDER BY created_at DESC LIMIT ?'
     ).bind(orgId, limit).all();
     const checks = (results || []).map((r) => {
         let evidence = [], supporting = [], contradicting = [], spread = null;
@@ -58,7 +80,6 @@ export async function onRequestGet({ request, env, data }) {
     });
     return json({ checks });
 }
-
 export async function onRequestPost({ request, env, data }) {
     const orgId = data.auth.org.id;
     const userId = data.auth.user.id;
@@ -115,7 +136,7 @@ export async function onRequestPost({ request, env, data }) {
         try { spreadJson = JSON.stringify({ matches: 0, firstSeen: null, lastSeen: null, sources: [] }); } catch {}
         try {
             await env.DB.prepare(
-                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             ).bind(id, orgId, userId, userEmail, claim, aiVerdict, aiConfidence, aiRisk, aiRiskReason, aiReasoning,
                 evidenceJson, spreadJson, supportingJson, contradictingJson,
                 0, null, aiModel, 'v1', null, null, t).run();
@@ -123,7 +144,6 @@ export async function onRequestPost({ request, env, data }) {
         track(env, 'claim_check', [aiVerdict.toLowerCase()], [claim.length], orgId);
         return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: [], spread: { matches: 0, firstSeen: null, lastSeen: null, sources: [] }, error: null });
     }
-
 
     let rows = [];
     if (semanticAvailable(env)) {
@@ -168,8 +188,8 @@ export async function onRequestPost({ request, env, data }) {
         };
         try {
             await env.DB.prepare(
-                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-            ).bind(id, orgId, userId, userEmail, claim, result.verdict, result.confidence, result.risk, result.riskReason, result.reasoning,
+                'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+            ).bind(id, orgId, userId, userEmail, claim, result.verdict, result.confidence, result.risk, result.reasoning,
                 JSON.stringify([]), JSON.stringify(spread), JSON.stringify([]), JSON.stringify([]),
                 0, null, null, 'v1', null, null, t).run();
         } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
@@ -177,10 +197,10 @@ export async function onRequestPost({ request, env, data }) {
         return json({ ...result, error: null });
     }
 
-    // Ask the AI to compare the claim against the evidence.
-    const evidenceText = evidenceList.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})`).join('\n');
-    const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines only. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines.';
-    const prompt = `Claim: ${claim}\n\nStored headlines:\n${evidenceText}\n\nReturn the JSON object.`;
+    // Ask the AI to compare the claim against the evidence, with credibility scores.
+    const evidenceText = evidenceList.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, credibility: ${e.credibility}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})`).join('\n');
+    const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines only. Each headline has a credibility score (0-100) showing how reliable its source is. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines. Give more weight to higher credibility scores when forming your verdict.';
+    const prompt = `Claim: ${claim}\\n\\nStored headlines:\\n${evidenceText}\\n\\nReturn the JSON object.`;
 
     let parsed = null;
     let modelUsed = null;
@@ -204,7 +224,7 @@ export async function onRequestPost({ request, env, data }) {
     const t = now();
     try {
         await env.DB.prepare(
-            'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         ).bind(id, orgId, userId, userEmail, claim, verdict, confidence, risk, riskReason, reasoning,
             JSON.stringify(evidenceList), JSON.stringify(spread), JSON.stringify(supporting), JSON.stringify(contradicting),
             evidenceList.length, evidenceList.length ? Math.min(...evidenceList.map((e) => Number(e.publishedAt) || Infinity)) : null,
