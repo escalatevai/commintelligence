@@ -1,8 +1,7 @@
 // Page scraper for Claim Check: reads one public web page and caches it in D1 (scraped_sources), keyed by its address.
 // The address comes from a user, and the server fetches it, so the same rules as client websites apply (functions/_lib/site.js):
 // public http/https addresses only (no IP addresses, local names or unusual ports), redirects followed by hand and re-checked,
-// a short timeout, a size cap and HTML only. In addition, robots.txt is honoured, the reader says who it is, social-network
-// addresses are refused, and a page that answers with a block or a challenge is left alone: nothing here tries to get around one.
+// a short timeout, a size cap and HTML only. In addition, robots.txt is honoured, the reader says who it is, and a page that answers with a block or a challenge is left alone: nothing here tries to get around one.
 import { SiteError, isPublicHost, extractSignals, readCapped } from './site.js';
 import { READER_UA, robotsOk } from './pagereader.js';
 
@@ -11,20 +10,6 @@ const MAX_URL_CHARS = 300;
 const MAX_BYTES = 400 * 1024;
 const TIMEOUT_MS = 8000;
 const MAX_REDIRECTS = 3;
-
-// Social networks and forums are not scraped: their terms forbid it and the product reads them through official APIs instead.
-const SOCIAL_DOMAINS = [
-    'facebook.com', 'fb.com', 'fb.me', 'instagram.com', 'threads.net', 'threads.com',
-    'twitter.com', 'x.com', 'tiktok.com', 'linkedin.com', 'lnkd.in', 'youtube.com', 'youtu.be',
-    'reddit.com', 'redd.it', 'pinterest.com', 'snapchat.com', 't.me', 'telegram.me', 'telegram.org',
-    'whatsapp.com', 'wa.me', 'weibo.com', 'xiaohongshu.com', 'vimeo.com', 'mastodon.social', 'bsky.app',
-];
-
-/** True when the host is a social network or forum we never scrape (including any sub-domain). */
-export function isSocialHost(host) {
-    const h = String(host || '').toLowerCase().replace(/\.$/, '');
-    return SOCIAL_DOMAINS.some((d) => h === d || h.endsWith('.' + d));
-}
 
 /** Checks a URL to scrape. Returns { url, host } (fragment removed) or { error, code }. */
 export function scrapeTarget(input) {
@@ -40,7 +25,6 @@ export function scrapeTarget(input) {
     if (!isPublicHost(u.hostname)) return { error: 'Enter a public web address. Local and internal addresses are not allowed.', code: 'invalid' };
     u.hash = '';
     const host = u.hostname.toLowerCase();
-    if (isSocialHost(host)) return { error: 'Social network posts are not scraped. Add a news page or an official page instead.', code: 'social' };
     return { url: u.toString(), host };
 }
 

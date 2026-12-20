@@ -206,9 +206,10 @@ export async function onRequestPost({ request, env, data }) {
     if (Array.isArray(b.urls)) givenUrls.push(...b.urls);
     if (typeof b.url === 'string') givenUrls.push(b.url);
     const scrapeUrls = [...new Set(givenUrls.filter((u) => typeof u === 'string').map((u) => u.trim()).filter(Boolean))].slice(0, MAX_SCRAPE_URLS);
+    const scrapeErrors = [];
     const scrapedPages = [];
     for (const u of scrapeUrls) {
-        try { scrapedPages.push(await scrapePage(env, u)); } catch (e) { console.warn('claim scrape skipped', (e && e.code) || (e && e.message)); }
+        try { scrapedPages.push(await scrapePage(env, u)); } catch (e) { console.warn('claim scrape skipped', (e && e.code) || (e && e.message)); scrapeErrors.push({ url: u, code: (e && e.code) || 'failed', message: (e && e.message) || 'Could not read that page.' }); }
     }
     const scrapedEvidence = shapeEvidence(scrapedPages.map((p) => ({
         title: p.title || p.source || p.url,
@@ -269,7 +270,7 @@ export async function onRequestPost({ request, env, data }) {
                 scrapedEvidence.length, null, aiModel, 'v1', null, null, t).run();
         } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
         track(env, 'claim_check', [aiVerdict.toLowerCase()], [claim.length], orgId);
-        return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: scrapedEvidence, spread: aiSpread, error: null });
+        return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: scrapedEvidence, spread: aiSpread, scrapeErrors, error: null });
     }
 
     let rows = [];
@@ -321,7 +322,7 @@ export async function onRequestPost({ request, env, data }) {
                 0, null, null, 'v1', null, null, t).run();
         } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
         track(env, 'claim_check', ['unverified'], [claim.length], orgId);
-        return json({ ...result, error: null });
+        return json({ ...result, scrapeErrors, error: null });
     }
 
     // Ask the AI to compare the claim against the evidence, with credibility scores.
@@ -366,6 +367,7 @@ export async function onRequestPost({ request, env, data }) {
     return json({
         id, claim, verdict, confidence, reasoning, risk, riskReason,
         supporting, contradicting, evidence: evidenceList, spread,
+        scrapeErrors,
         error: null,
     });
 }

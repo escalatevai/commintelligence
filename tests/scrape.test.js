@@ -24,16 +24,13 @@ function mockFetch(routes) {
     return { calls, restore: () => { globalThis.fetch = real; } };
 }
 
-test('scraper: refuses addresses that are not public, and refuses social networks', async () => {
+test('scraper: refuses addresses that are not public', async () => {
     const { scrapeTarget } = await load('functions/_lib/scraper.js');
     assert.deepEqual(scrapeTarget('https://www.bernama.com/en/news/fuel-subsidy?x=1#top'), { url: 'https://www.bernama.com/en/news/fuel-subsidy?x=1', host: 'www.bernama.com' });
     assert.equal(scrapeTarget('not a url').error !== undefined, true);
     assert.equal(scrapeTarget('').code, 'invalid');
     for (const bad of ['https://127.0.0.1/admin', 'http://localhost:8787/', 'https://169.254.169.254/latest/meta-data', 'ftp://example.com/a', 'https://user:pass@example.com/', 'https://example.com:8080/']) {
         assert.ok(scrapeTarget(bad).error, bad);
-    }
-    for (const social of ['https://www.facebook.com/page/posts/1', 'https://x.com/user/status/1', 'https://mobile.twitter.com/a', 'https://www.instagram.com/p/1', 'https://www.youtube.com/watch?v=1', 'https://old.reddit.com/r/x', 'https://www.tiktok.com/@a/video/1', 'https://my.linkedin.com/posts/x']) {
-        assert.equal(scrapeTarget(social).code, 'social', social);
     }
 });
 
@@ -48,11 +45,6 @@ test('scrape endpoint: needs a session, checks the address, reads the page once 
 
     const m = mockFetch({ [ARTICLE_URL]: () => page(ARTICLE_HTML) });
     try {
-        const social = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent('https://www.facebook.com/x/posts/1'), cookie: u.cookie });
-        assert.equal(social.status, 400);
-        assert.equal(social.body.code, 'social');
-        assert.equal(m.calls.length, 0, 'social hosts are refused before any request');
-
         const first = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(ARTICLE_URL), cookie: u.cookie });
         assert.equal(first.status, 200);
         assert.equal(first.body.title, 'Fuel subsidy story | Bernama');
@@ -123,10 +115,10 @@ test('claim check: URLs in the request are scraped, scored and stored with the c
     const m = mockFetch({ [ARTICLE_URL]: () => page(ARTICLE_HTML) });
     try {
         const claim = 'Malaysia will keep fuel subsidies in 2027.';
-        const r = await api(env, 'claim', 'POST', { cookie: u.cookie, body: { claim, urls: [ARTICLE_URL, 'https://www.facebook.com/x'] } });
+        const r = await api(env, 'claim', 'POST', { cookie: u.cookie, body: { claim, urls: [ARTICLE_URL] } });
         assert.equal(r.status, 200);
         assert.equal(r.body.verdict, 'Supported');
-        assert.equal(r.body.evidence.length, 1, 'the scraped page is evidence; the social URL is skipped');
+        assert.equal(r.body.evidence.length, 1, 'the scraped page is evidence');
         assert.equal(r.body.evidence[0].title, 'Fuel subsidy story | Bernama');
         assert.equal(r.body.evidence[0].source, 'bernama.com');
         assert.equal(r.body.evidence[0].credibility, r.body.evidence[0].credibility | 0);
@@ -166,14 +158,11 @@ test('claim check: an unreadable link does not stop the check', async () => {
     } finally { m.restore(); }
 });
 
-test('scrape endpoint: POST refuses social hosts and unsafe addresses without fetching', async () => {
+test('scrape endpoint: POST refuses unsafe addresses without fetching', async () => {
     const env = makeEnv({ extra: { CACHE: undefined } });
     const u = await signUp(env, { orgName: 'Post Guard Agency' });
     const m = mockFetch({});
     try {
-        const social = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: 'https://www.facebook.com/x/posts/1' } });
-        assert.equal(social.status, 400);
-        assert.equal(social.body.code, 'social');
         const unsafe = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: 'https://127.0.0.1/x' } });
         assert.equal(unsafe.status, 400);
         assert.equal(unsafe.body.code, 'invalid');
@@ -204,25 +193,18 @@ test('claim check: an unsafe link is skipped like a social one', async () => {
     } finally { m.restore(); }
 });
 
-test('scrape endpoint: a redirect to an unsafe or social host is rejected', async () => {
+test('scrape endpoint: a redirect to an unsafe host is rejected', async () => {
     const env = makeEnv({ extra: { CACHE: undefined } });
     const u = await signUp(env, { orgName: 'Redirect Guard Agency' });
     const unsafeStart = 'https://example.com/to-unsafe';
-    const socialStart = 'https://example.com/to-social';
     const m = mockFetch({
         [unsafeStart]: () => new Response('', { status: 302, headers: { Location: 'https://127.0.0.1/secret' } }),
-        [socialStart]: () => new Response('', { status: 302, headers: { Location: 'https://www.facebook.com/x' } }),
     });
     try {
         const unsafe = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(unsafeStart), cookie: u.cookie });
         assert.equal(unsafe.status, 400, 'unsafe redirect target makes the read fail');
         assert.equal(unsafe.body.code, 'invalid');
 
-        const social = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(socialStart), cookie: u.cookie });
-        assert.equal(social.status, 400, 'social redirect target makes the read fail');
-        assert.equal(social.body.code, 'social');
-
         assert.ok(!m.calls.some((c) => c.url === 'https://127.0.0.1/secret'), 'the unsafe redirect target is never fetched');
-        assert.ok(!m.calls.some((c) => c.url === 'https://www.facebook.com/x'), 'the social redirect target is never fetched');
     } finally { m.restore(); }
 });
