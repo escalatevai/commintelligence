@@ -12,9 +12,11 @@ import { track } from '../_lib/metrics.js';
 import { route } from '../_lib/ai-router.js';
 import { semanticSearch, semanticAvailable } from '../_lib/semantic.js';
 import { containsAny } from '../_lib/sqltext.js';
+import { scrapePage } from '../_lib/scraper.js';
 
 const MAX_CLAIM = 500;
 const MAX_EVIDENCE = 12;
+const MAX_SCRAPE_URLS = 5;
 
 // Score a source 0-100 by how reliable it is.
 // Known trusted outlets and government/academic domains score high.
@@ -198,6 +200,26 @@ export async function onRequestPost({ request, env, data }) {
     const quota = await consume(env, data.auth, 'claim_check');
     if (!quota.ok) return limitResponse(quota, 'claim_check');
 
+    // Read any links given with the claim (at most five, cached in scraped_sources). A page that cannot be read is skipped;
+    // the check still runs on the stored headlines. Scraped results feed credibilityScore() in shapeEvidence().
+    const givenUrls = [];
+    if (Array.isArray(b.urls)) givenUrls.push(...b.urls);
+    if (typeof b.url === 'string') givenUrls.push(b.url);
+    const scrapeUrls = [...new Set(givenUrls.filter((u) => typeof u === 'string').map((u) => u.trim()).filter(Boolean))].slice(0, MAX_SCRAPE_URLS);
+    const scrapedPages = [];
+    for (const u of scrapeUrls) {
+        try { scrapedPages.push(await scrapePage(env, u)); } catch (e) { console.warn('claim scrape skipped', (e && e.code) || (e && e.message)); }
+    }
+    const scrapedEvidence = shapeEvidence(scrapedPages.map((p) => ({
+        title: p.title || p.source || p.url,
+        url: p.url,
+        source: p.source,
+        publishedAt: p.publishedAt || null,
+        sentiment: null,
+    })));
+    const scrapedByUrl = new Map(scrapedPages.map((p) => [p.url, p]));
+    const scrapedText = scrapedEvidence.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, credibility: ${e.credibility}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})\n   Excerpt: ${String((scrapedByUrl.get(e.url) || {}).text || '').slice(0, 800)}`).join('\n');
+
     // Retrieve relevant stored headlines: semantic first, then keyword, then newest.
 
     // Primary: try the AI model first (Cloudflare AI as known source).
@@ -210,7 +232,9 @@ export async function onRequestPost({ request, env, data }) {
     let aiContradicting = [];
     let aiModel = null;
     try {
-        const r = await route(env, 'text.draft', { messages: [{ role: 'system', content: 'You are a careful fact-checker. Evaluate the claim and reply with a JSON object with keys: verdict (Supported/Contradicted/Mixed/Unverified), confidence (high/medium/low), reasoning (2-4 sentences), risk (High/Medium/Low/Unknown), riskReason (one sentence), supporting (array of numbers), contradicting (array of numbers). Be concise.' }, { role: 'user', content: claim }], max_tokens: 400 }, { orgId });
+        const aiSystem = 'You are a careful fact-checker. Evaluate the claim. If scraped sources are given, check the claim against them and do not guess beyond them. Reply with a JSON object with keys: verdict (Supported/Contradicted/Mixed/Unverified), confidence (high/medium/low), reasoning (2-4 sentences), risk (High/Medium/Low/Unknown), riskReason (one sentence), supporting (array of numbers from the scraped source list), contradicting (array of numbers from the same list). Be concise.';
+        const aiUser = scrapedText ? `Claim: ${claim}\n\nScraped sources from the links provided:\n${scrapedText}\n\nReturn the JSON object.` : claim;
+        const r = await route(env, 'text.draft', { messages: [{ role: 'system', content: aiSystem }, { role: 'user', content: aiUser }], max_tokens: 400 }, { orgId });
         aiModel = r.model;
         let parsed = null;
         try {
@@ -222,8 +246,8 @@ export async function onRequestPost({ request, env, data }) {
             aiReasoning = parsed.reasoning || 'No reasoning provided.';
             aiRisk = parsed.risk || 'Unknown';
             aiRiskReason = parsed.riskReason || '';
-            aiSupporting = Array.isArray(parsed.supporting) ? parsed.supporting.filter(n => Number.isInteger(n) && n >= 1) : [];
-            aiContradicting = Array.isArray(parsed.contradicting) ? parsed.contradicting.filter(n => Number.isInteger(n) && n >= 1) : [];
+            aiSupporting = Array.isArray(parsed.supporting) ? parsed.supporting.filter(n => Number.isInteger(n) && n >= 1 && n <= scrapedEvidence.length) : [];
+            aiContradicting = Array.isArray(parsed.contradicting) ? parsed.contradicting.filter(n => Number.isInteger(n) && n >= 1 && n <= scrapedEvidence.length) : [];
         }
     } catch (e) { console.warn('AI model primary check failed', e && e.message); }
 
@@ -231,20 +255,21 @@ export async function onRequestPost({ request, env, data }) {
     if (aiVerdict) {
         const id = crypto.randomUUID();
         const t = now();
+        const aiSpread = spreadOf(scrapedEvidence);
         let supportingJson = '[]', contradictingJson = '[]', evidenceJson = '[]', spreadJson = 'null';
         try { supportingJson = JSON.stringify(aiSupporting); } catch {}
         try { contradictingJson = JSON.stringify(aiContradicting); } catch {}
-        try { evidenceJson = JSON.stringify([]); } catch {}
-        try { spreadJson = JSON.stringify({ matches: 0, firstSeen: null, lastSeen: null, sources: [] }); } catch {}
+        try { evidenceJson = JSON.stringify(scrapedEvidence); } catch {}
+        try { spreadJson = JSON.stringify(aiSpread); } catch {}
         try {
             await env.DB.prepare(
                 'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             ).bind(id, orgId, userId, userEmail, claim, aiVerdict, aiConfidence, aiRisk, aiRiskReason, aiReasoning,
                 evidenceJson, spreadJson, supportingJson, contradictingJson,
-                0, null, aiModel, 'v1', null, null, t).run();
+                scrapedEvidence.length, null, aiModel, 'v1', null, null, t).run();
         } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
         track(env, 'claim_check', [aiVerdict.toLowerCase()], [claim.length], orgId);
-        return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: [], spread: { matches: 0, firstSeen: null, lastSeen: null, sources: [] }, error: null });
+        return json({ id, claim, verdict: aiVerdict, confidence: aiConfidence, reasoning: aiReasoning, risk: aiRisk, riskReason: aiRiskReason, supporting: aiSupporting, contradicting: aiContradicting, evidence: scrapedEvidence, spread: aiSpread, error: null });
     }
 
     let rows = [];
@@ -275,8 +300,8 @@ export async function onRequestPost({ request, env, data }) {
         if (evidence.length >= MAX_EVIDENCE) break;
     }
 
-    const evidenceList = shapeEvidence(evidence);
-    const spread = spreadOf(evidence);
+    const evidenceList = [...scrapedEvidence, ...shapeEvidence(evidence)].slice(0, MAX_EVIDENCE);
+    const spread = spreadOf(evidenceList);
 
     // If there is no evidence, the answer is Unverified. Do not ask the AI to guess.
     if (evidenceList.length === 0) {
@@ -284,14 +309,14 @@ export async function onRequestPost({ request, env, data }) {
         const t = now();
         const result = {
             id, claim, verdict: 'Unverified', confidence: 'low',
-            reasoning: 'No stored news stories matched this claim, so it cannot be checked against our coverage. It is not confirmed and not contradicted.',
+            reasoning: 'No stored news stories matched this claim and none of the links provided could be read, so it cannot be checked against our coverage. It is not confirmed and not contradicted.',
             risk: 'Unknown', riskReason: 'No evidence available.',
             supporting: [], contradicting: [], evidence: [], spread,
         };
         try {
             await env.DB.prepare(
                 'INSERT INTO claim_checks (id, org_id, user_id, created_by, claim, verdict, confidence, risk, risk_reason, reasoning, evidence_json, spread_json, supporting_json, contradicting_json, corpus_articles, corpus_oldest, model, prompt_version, content_hash, snapshot_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
-            ).bind(id, orgId, userId, userEmail, claim, result.verdict, result.confidence, result.risk, result.reasoning,
+            ).bind(id, orgId, userId, userEmail, claim, result.verdict, result.confidence, result.risk, result.riskReason, result.reasoning,
                 JSON.stringify([]), JSON.stringify(spread), JSON.stringify([]), JSON.stringify([]),
                 0, null, null, 'v1', null, null, t).run();
         } catch (e) { console.warn('claim_checks insert failed', e && e.message); }
@@ -300,9 +325,12 @@ export async function onRequestPost({ request, env, data }) {
     }
 
     // Ask the AI to compare the claim against the evidence, with credibility scores.
-    const evidenceText = evidenceList.map((e, i) => `${i + 1}. ${e.title} (${e.source || 'Unknown'}, credibility: ${e.credibility}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})`).join('\n');
-    const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines only. Each headline has a credibility score (0-100) showing how reliable its source is. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines. Give more weight to higher credibility scores when forming your verdict.';
-    const prompt = `Claim: ${claim}\n\nStored headlines:\n${evidenceText}\n\nReturn the JSON object.`;
+    const evidenceText = evidenceList.map((e, i) => {
+        const p = scrapedByUrl.get(e.url);
+        return `${i + 1}. ${e.title} (${e.source || 'Unknown'}, credibility: ${e.credibility}, ${e.publishedAt ? new Date(e.publishedAt * 1000).toISOString().slice(0, 10) : 'date unknown'})` + (p ? `\n   Excerpt: ${String(p.text || '').slice(0, 600)}` : '');
+    }).join('\n');
+    const system = 'You are a careful fact-checker. Compare the claim against the stored news headlines and scraped page excerpts provided only. Each item has a credibility score (0-100) showing how reliable its source is. Reply with one JSON object and nothing else. Keys: verdict (one of "Supported", "Contradicted", "Mixed", "Unverified"), confidence ("high", "medium", or "low"), reasoning (2-4 sentences, plain words, why), risk ("High", "Medium", "Low", or "Unknown" if false), riskReason (one sentence, why it matters if false, or empty), supporting (array of 1-based evidence numbers that support the claim), contradicting (array of 1-based evidence numbers that contradict it). Use "Unverified" when the headlines do not settle it. Never guess beyond the headlines. Give more weight to higher credibility scores when forming your verdict.';
+    const prompt = `Claim: ${claim}\n\nStored headlines and scraped pages:\n${evidenceText}\n\nReturn the JSON object.`;
 
     let parsed = null;
     let modelUsed = null;
