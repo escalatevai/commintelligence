@@ -5,7 +5,7 @@ import { emailConfigured } from '../_lib/email.js';
 import { KEY_READABLE, apiKeyAuth, bearerKey } from '../_lib/apikeys.js';
 
 // Features that cost money (AI, detection) need a confirmed email address once email is set up.
-const VERIFIED_ONLY = ['/api/ai', '/api/detect', '/api/client-detect', '/api/claim', '/api/scrape', '/api/scrape-history', '/api/scrape-search'];
+const VERIFIED_ONLY = ['/api/ai', '/api/detect', '/api/client-detect', '/api/claim', '/api/scrape', '/api/scrape-history', '/api/scrape-search', '/api/scrape-webhook', '/api/scrape-analytics'];
 
 // A viewer can read everything they are allowed to see but change nothing, except their own sign-in security.
 // /api/assistant is a POST only because a question is too long for an address; it reads and changes nothing.
