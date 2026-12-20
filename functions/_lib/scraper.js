@@ -10,6 +10,8 @@ const MAX_URL_CHARS = 300;
 const MAX_BYTES = 400 * 1024;
 const TIMEOUT_MS = 8000;
 const MAX_REDIRECTS = 3;
+const MAX_RETRIES = 1;
+const RETRY_DELAY_MS = 1000;
 
 /** Checks a URL to scrape. Returns { url, host } (fragment removed) or { error, code }. */
 export function scrapeTarget(input) {
@@ -73,6 +75,51 @@ async function fetchHtml(url, fetchFn) {
     throw new SiteError('unreachable', 'The page redirected too many times.');
 }
 
+async function scrapePageOnce(env, url, host, fetchFn, now) {
+    // PDF support: if the URL ends with .pdf, fetch and extract text.
+    if (url.toLowerCase().endsWith('.pdf')) {
+        let pdfText = '';
+        let pdfTitle = host;
+        try {
+            const res = await fetchFn(url, { headers: { 'User-Agent': READER_UA } });
+            if (!res.ok) throw new SiteError('unreachable', `The site answered with an error (HTTP ${res.status}).`);
+            const buf = await res.arrayBuffer();
+            const raw = new TextDecoder('latin1').decode(buf);
+            const textMatches = raw.match(/\(([^)]{3,})\)/g) || [];
+            pdfText = textMatches.map(m => m.slice(1, -1)).join(' ').replace(/\\[rn]/g, ' ').slice(0, 20000);
+            const titleMatch = raw.match(/\/Title\s*\(([^)]+)\)/);
+            if (titleMatch) pdfTitle = titleMatch[1];
+        } catch (e) {
+            if (e instanceof SiteError) throw e;
+            throw new SiteError('unreachable', 'Could not read that PDF file.');
+        }
+        const title = pdfTitle.slice(0, 200);
+        const description = pdfText.slice(0, 400);
+        const source = host.replace(/^www\d?\./, '');
+        try {
+            await env.DB.prepare(
+                'INSERT INTO scraped_sources (url, title, description, text, source, published_at, fetched_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title = excluded.title, description = excluded.description, text = excluded.text, source = excluded.source, published_at = excluded.published_at, fetched_at = excluded.fetched_at'
+            ).bind(url, title, description, pdfText, source, null, now).run();
+        } catch (e) { console.warn('scraped_sources write failed', e && e.message); }
+        return { url, title, description, text: pdfText, source, publishedAt: null, cached: false };
+    }
+
+    const html = await fetchHtml(url, fetchFn);
+    const sig = extractSignals(html);
+    const title = (sig.title || sig.siteName || host).slice(0, 200);
+    const description = (sig.description || sig.headings[0] || '').slice(0, 400);
+    const source = host.replace(/^www\d?\./, '');
+    const publishedAt = publishedAtOf(html);
+
+    try {
+        await env.DB.prepare(
+            'INSERT INTO scraped_sources (url, title, description, text, source, published_at, fetched_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title = excluded.title, description = excluded.description, text = excluded.text, source = excluded.source, published_at = excluded.published_at, fetched_at = excluded.fetched_at'
+        ).bind(url, title, description, sig.text, source, publishedAt, now).run();
+    } catch (e) { console.warn('scraped_sources write failed', e && e.message); }
+
+    return { url, title, description, text: sig.text, source, publishedAt, cached: false };
+}
+
 /**
  * Reads one public page, using the scraped_sources cache when it is fresh. Returns { url, title, description, text, source,
  * publishedAt, cached }. Throws SiteError in error cases: invalid, social, blocked, not_found, not_html, unreachable.
@@ -94,18 +141,17 @@ export async function scrapePage(env, input, { fetchFn = fetch, now = Math.floor
     }
 
     if (!(await robotsOk(env, url, fetchFn))) throw new SiteError('robots', 'That site does not allow automatic reading of this page.');
-    const html = await fetchHtml(url, fetchFn);
-    const sig = extractSignals(html);
-    const title = (sig.title || sig.siteName || host).slice(0, 200);
-    const description = (sig.description || sig.headings[0] || '').slice(0, 400);
-    const source = host.replace(/^www\d?\./, '');
-    const publishedAt = publishedAtOf(html);
 
-    try {
-        await env.DB.prepare(
-            'INSERT INTO scraped_sources (url, title, description, text, source, published_at, fetched_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title = excluded.title, description = excluded.description, text = excluded.text, source = excluded.source, published_at = excluded.published_at, fetched_at = excluded.fetched_at'
-        ).bind(url, title, description, sig.text, source, publishedAt, now).run();
-    } catch (e) { console.warn('scraped_sources write failed', e && e.message); }
-
-    return { url, title, description, text: sig.text, source, publishedAt, cached: false };
+    // Retry with backoff: retry once on transient errors (unreachable, 5xx).
+    let lastError = null;
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        if (attempt > 0) await new Promise(r => setTimeout(r, RETRY_DELAY_MS));
+        try {
+            return await scrapePageOnce(env, url, host, fetchFn, now);
+        } catch (e) {
+            lastError = e;
+            if (!(e instanceof SiteError) || e.code !== 'unreachable') break;
+        }
+    }
+    throw lastError;
 }

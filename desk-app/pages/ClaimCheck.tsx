@@ -34,10 +34,11 @@ const verdictVariant = (v: string | null): 'positive' | 'negative' | 'warning' |
   v === 'Supported' ? 'positive' : v === 'Contradicted' ? 'negative' : v === 'Mixed' ? 'warning' : 'default'
 
 export function ClaimCheck() {
-  const [claim, setClaim] = useState('')
+    const [claim, setClaim] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<Result | null>(null)
+  const [remaining, setRemaining] = useState<number | null>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -48,7 +49,9 @@ export function ClaimCheck() {
     setBusy(true)
     setError('')
     try {
-      setResult(await post<Result>('/api/claim', { claim: claim.trim() }))
+      const r = await post<Result & { remaining?: number }>('/api/claim', { claim: claim.trim() })
+      setResult(r)
+      if (r.remaining !== undefined) setRemaining(r.remaining)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not check the claim.')
     } finally {
@@ -85,8 +88,12 @@ export function ClaimCheck() {
         </div>
       </form>
 
-            <ErrorNote message={error} />
+                  <ErrorNote message={error} />
       {result?.error && <ErrorNote message={result.error} />}
+
+      {remaining !== null && (
+        <p className="mt-2 text-[12px] text-muted">Scrapes remaining this hour: {remaining}</p>
+      )}
 
       {scrapeErrors.length > 0 && (
         <div className="mt-3 rounded-card border border-line bg-danger/10 p-4 mb-4">
@@ -111,7 +118,13 @@ export function ClaimCheck() {
               <span className="text-[12.5px] text-muted">Risk if false: {result.risk}</span>
             </div>
             <p className="mt-3 text-[14.5px] leading-relaxed text-fg">{result.reasoning}</p>
-            {result.riskReason && <p className="mt-2 text-[13px] text-muted">{result.riskReason}</p>}
+                        {result.riskReason && <p className="mt-2 text-[13px] text-muted">{result.riskReason}</p>}
+            {result.supporting?.length > 0 && (
+              <p className="mt-2 text-[12.5px] text-muted">Supporting sources: {result.supporting.map((n) => n).join(', ')}</p>
+            )}
+            {result.contradicting?.length > 0 && (
+              <p className="mt-2 text-[12.5px] text-muted">Contradicting sources: {result.contradicting.map((n) => n).join(', ')}</p>
+            )}
             {result.spread && (
               <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-muted">
                 {result.spread.matches} matching {result.spread.matches === 1 ? 'story' : 'stories'}
