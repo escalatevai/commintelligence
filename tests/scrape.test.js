@@ -203,3 +203,26 @@ test('claim check: an unsafe link is skipped like a social one', async () => {
         assert.equal(JSON.parse(stored.evidence_json).length, 1);
     } finally { m.restore(); }
 });
+
+test('scrape endpoint: a redirect to an unsafe or social host is rejected', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Redirect Guard Agency' });
+    const unsafeStart = 'https://example.com/to-unsafe';
+    const socialStart = 'https://example.com/to-social';
+    const m = mockFetch({
+        [unsafeStart]: () => new Response('', { status: 302, headers: { Location: 'https://127.0.0.1/secret' } }),
+        [socialStart]: () => new Response('', { status: 302, headers: { Location: 'https://www.facebook.com/x' } }),
+    });
+    try {
+        const unsafe = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(unsafeStart), cookie: u.cookie });
+        assert.equal(unsafe.status, 400, 'unsafe redirect target makes the read fail');
+        assert.equal(unsafe.body.code, 'invalid');
+
+        const social = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(socialStart), cookie: u.cookie });
+        assert.equal(social.status, 400, 'social redirect target makes the read fail');
+        assert.equal(social.body.code, 'social');
+
+        assert.ok(!m.calls.some((c) => c.url === 'https://127.0.0.1/secret'), 'the unsafe redirect target is never fetched');
+        assert.ok(!m.calls.some((c) => c.url === 'https://www.facebook.com/x'), 'the social redirect target is never fetched');
+    } finally { m.restore(); }
+});
