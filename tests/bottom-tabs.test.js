@@ -13,14 +13,25 @@ test('four daily destinations and a More button; a view outside them highlights 
     assert.equal(B.tabFor(null), null);
 });
 
-test('the bar only forwards to what exists, clears the home indicator, and the strip shows on the dashboard only', () => {
+test('the bar only forwards to what exists, clears the home indicator, and More opens the screen sheet', () => {
     const src = read('../bottom-tabs.ts'), css = read('../index.css');
-    assert.match(src, /getElementById\('nav-toggle'\)\?\.click\(\)/, 'More opens the same drawer as the header button');
-    assert.match(src, /strip\.hidden = visible\?\.id !== 'dashboard-overview-view'/);
+    assert.match(src, /more\.addEventListener\('click', \(\) => sheet\.open\(\)\)/, 'More opens the sheet');
+    assert.match(src, /data-sheet-settings/, 'the sheet keeps a way into the account settings');
+    assert.match(css, /\.phone-sheet \{ position: fixed; inset: auto 0 0 0;/, 'the sheet sits at the bottom');
     assert.match(css, /padding: 0\.25rem 0\.25rem calc\(0\.25rem \+ env\(safe-area-inset-bottom\)\)/, 'clears the home indicator');
     assert.match(css, /\.bottom-tabs, \.mobile-strip \{ display: none; \}/, 'not on a wide screen');
     assert.match(src, /banner\.hidden = !DESKTOP_ONLY\.includes/, 'a laptop-first screen says so on a phone');
     assert.match(css, /\.desk-banner:not\(\[hidden\]\) \{ display: block; \}/);
+    assert.match(read('../index.tsx'), /initBottomTabs\(\(view\) => switchView\(view\)\)/);
+});
+
+test('the chips under the header list the screens in the current menu group', () => {
+    const src = read('../bottom-tabs.ts'), css = read('../index.css');
+    assert.match(src, /export function sectionsFor/, 'the chips are read from the menu');
+    assert.match(src, /chips\.hidden = sections\.length < 2/, 'one screen needs no chip row');
+    assert.match(src, /header\.after\(chips\)/, 'the row sits under the header');
+    assert.match(css, /\.phone-chips__chip\.is-current/, 'the current screen is marked');
+    assert.match(css, /--phone-accent: #0f766e/, 'the shell has one teal accent');
     assert.match(read('../index.tsx'), /initBottomTabs\(\(view\) => switchView\(view\)\)/);
 });
 

@@ -7,15 +7,15 @@ export type HeadlineParts = [string, string, string]; // before, the highlighted
 
 /** The headline in each language the platform collects in. Parts, so the highlighted word keeps its style in every language. */
 export const HEADLINES: Record<string, { lang: string; label: string; name: string; parts: HeadlineParts }> = {
-    en: { lang: 'en', label: 'EN', name: 'English', parts: ['Turn noise \ninto proof and ', 'verify', '\u00a0your work’s real impact.'] },
-    ms: { lang: 'ms', label: 'BM', name: 'Bahasa Melayu', parts: ['Fahami Suara Malaysia. ', 'Buktikan', ' Impak Anda.'] },
-    zh: { lang: 'zh-Hans', label: '中文', name: '中文', parts: ['了解马来西亚在说什么，并', '证明', '您的工作成果'] },
-        ta: { lang: 'ta', label: 'தமிழ்', name: 'தமிழ்', parts: ['மலேசியா என்ன பேசுகிறது என்பதை அறியுங்கள், உங்கள் பணி சாதித்ததை ', 'நிரூபியுங்கள்', ''] },
+    en: { lang: 'en', label: 'EN', name: 'English', parts: ['See what Malaysia \nis saying, and ', 'prove', '\u00a0what your work did.'] },
+    ms: { lang: 'ms', label: 'BM', name: 'Bahasa Melayu', parts: ['Lihat apa yang Malaysia \nperkatakan, dan ', 'buktikan', ' kesan kerja anda.'] },
+    zh: { lang: 'zh-Hans', label: '中文', name: '中文', parts: ['看清马来西亚在说什么，', '证明', '你的工作成果'] },
+        ta: { lang: 'ta', label: 'தமிழ்', name: 'தமிழ்', parts: ['மலேசியா என்ன சொல்கிறது என்பதைப் பாருங்கள், உங்கள் பணி செய்ததை ', 'நிரூபியுங்கள்', ''] },
 };
 
 /** The paragraph under the headline, in each language, so the whole opening changes with the toggle. The Chinese and Tamil wording should be read by a native speaker. */
 export const HERO_COPY: Record<string, { sub: string }> = {
-    en: { sub: 'We capture Malaysian news in four languages every five minutes, plus your clients’ own talks on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source, every race, religion and royalty risk is flagged, and every report rests on evidence you can open.' },
+    en: { sub: 'PRVAIL reads Malaysian news in four languages every five minutes, and follows your clients on WhatsApp, Facebook, Threads and Telegram. Every mention keeps its source. Every race, religion and royalty risk is flagged. You open the story behind every number.' },
     ms: { sub: 'Berita Malaysia dalam empat bahasa, dikumpul setiap lima minit, serta perbualan yang melibatkan klien anda: WhatsApp, Halaman Facebook, Threads dan Telegram mereka. Setiap sebutan dipetik bersama sumbernya, setiap cerita perkauman, agama dan diraja ditanda, dan setiap laporan serta draf ditulis dengan bukti di sebaliknya — bukan metrik kotak hitam.' },
     zh: { sub: '每五分钟收集马来语、英语、中文和泰米尔语的马来西亚新闻，并涵盖客户所处的对话：他们的 WhatsApp、Facebook 主页、Threads 和 Telegram。每条提及都附有来源，每条涉及种族、宗教与王室的报道都被标记，每份报告和草稿都写明背后的证据——而非黑箱指标。' },
     ta: { sub: 'ஐந்து நிமிடங்களுக்கு ஒருமுறை நான்கு மொழிகளில் மலேசிய செய்திகள் சேகரிக்கப்படுகின்றன; கூடவே உங்கள் வாடிக்கையாளர்கள் பங்கேற்கும் உரையாடல்களும்: அவர்களின் WhatsApp, Facebook பக்கம், Threads மற்றும் Telegram. ஒவ்வொரு குறிப்பும் அதன் ஆதாரத்துடன் பதிவு செய்யப்படுகிறது, இனம், மதம், அரசு தொடர்பான ஒவ்வொரு செய்தியும் குறிக்கப்படுகிறது, ஒவ்வொரு அறிக்கையும் வரைவும் அதன் பின்னணியில் உள்ள சான்றுகளுடன் எழுதப்படுகிறது — கருப்புப்பெட்டி அளவீடுகள் அல்ல.' },
@@ -33,6 +33,13 @@ export const SCAN_STEPS: { key: string; label: string; found: 'none' | 'weak' | 
 ];
 export const SCAN_STEP_MS = 450;
 
+/** The proof points under the hero buttons, in each language, so they change with the toggle. */
+export const PROOF: Record<string, string[]> = {
+    en: ['Every 5 minutes', '4 languages', 'Source behind every number'],
+    ms: ['Setiap 5 minit', '4 bahasa', 'Sumber di sebalik setiap angka'],
+    zh: ['每 5 分钟', '四种语言', '每个数字都有来源'],
+    ta: ['ஒவ்வொரு 5 நிமிடங்களுக்கும்', '4 மொழிகள்', 'ஒவ்வொரு எண்ணின் பின்னணியிலும் ஆதாரம்'],
+};
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 /** The number a counter shows `t` (0 to 1) of the way through its count: whole numbers, ending exactly on the target. */
@@ -96,6 +103,8 @@ export function initLanding(root: Document = document): void {
         const c = HERO_COPY[key];
         const sub = page.querySelector<HTMLElement>('.hero-subheadline');
         if (c && sub) { sub.textContent = c.sub; sub.lang = h.lang; }
+        const proof = page.querySelectorAll<HTMLElement>('.hero-proof li');
+        PROOF[key]?.forEach((t, i) => { if (proof[i]) proof[i].textContent = t; });
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langBtn === key)));
     };
     buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.langBtn || 'en')));

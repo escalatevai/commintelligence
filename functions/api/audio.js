@@ -5,7 +5,8 @@ import { clientScope } from '../_lib/clientaccess.js';
 import { tenantKey } from '../_lib/tenant.js';
 import { deleteStreamVideo } from './stream.js';
 import { fetchMedia } from '../_lib/media-link.js';
-import { AUDIO_TYPES, MAX_AUDIO_BYTES, findAudioMentions, parseTranscription, rateMentions, summarizeClip, transcribe } from '../_lib/audio.js';
+import { AUDIO_TYPES, MAX_AUDIO_BYTES, findAudioMentions, findScreenMentions, parseTranscription, rateMentions, summarizeClip, transcribe } from '../_lib/audio.js';
+import { buildVisual, readFrameFull } from '../_lib/video-visual.js';
 
 const SENTIMENTS = ['Positive', 'Neutral', 'Negative'];
 const LANGUAGES = ['auto', 'en', 'ms', 'zh', 'ta'];
@@ -59,9 +60,10 @@ async function upload({ request, env, data }) {
     if (!env.REPORTS) return json({ error: 'Audio storage is not enabled.' }, 503);
     if (!(await allowAttempt(env, `audio:${orgId}`, 10, 3600))) return json({ error: 'Audio limit reached (10 clips an hour). Try again later.' }, 429);
 
-    let bytes;
+    let bytes, isLinkedVideo = false;
+    const probeUrl = link;
     if (link) {
-        try { const got = await fetchMedia(link, { max: MAX_AUDIO_BYTES }); bytes = got.bytes; type = got.type; if (!source) source = got.host; if (type.startsWith('video/')) u.searchParams.set('kind', 'video'); }
+        try { const got = await fetchMedia(link, { max: MAX_AUDIO_BYTES }); bytes = got.bytes; type = got.type; if (!source) source = got.host; if (type.startsWith('video/')) { u.searchParams.set('kind', 'video'); isLinkedVideo = true; } }
         catch (e) { return json({ error: String((e && e.message) || 'That link could not be used.') }, 400); }
     } else bytes = new Uint8Array(await request.arrayBuffer());
     if (!bytes.length) return json({ error: 'The file is empty.' }, 400);
@@ -82,11 +84,53 @@ async function upload({ request, env, data }) {
 
     const id = crypto.randomUUID(), now = Math.floor(Date.now() / 1000), key = tenantKey(data, 'audio', id);
     await env.REPORTS.put(key, bytes, { httpMetadata: { contentType: type } });
-    const stmts = [env.DB.prepare('INSERT INTO audio_transcripts (id, org_id, source, kind, language, duration_sec, segments, audio_key, summary, topics, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-        .bind(id, orgId, source, kind, language === 'auto' ? 'auto' : language, durationSec, JSON.stringify(segments), key, summary ? summary.summary : null, JSON.stringify(summary ? summary.topics : []), now)];
+    const videoKey = isLinkedVideo ? tenantKey(data, 'video', id) : null;
+    if (videoKey) { try { await env.REPORTS.put(videoKey, bytes, { httpMetadata: { contentType: type } }); } catch (e) { console.warn('linked video not kept', String((e && e.message) || e).slice(0, 120)); } }
+    const stmts = [env.DB.prepare('INSERT INTO audio_transcripts (id, org_id, source, kind, language, duration_sec, segments, audio_key, video_key, summary, topics, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(id, orgId, source, kind, language === 'auto' ? 'auto' : language, durationSec, JSON.stringify(segments), key, videoKey, summary ? summary.summary : null, JSON.stringify(summary ? summary.topics : []), now)];
     for (const m of mentions) stmts.push(env.DB.prepare('INSERT INTO audio_mentions (id, org_id, transcript_id, entity, context, start_sec, sentiment, confidence) VALUES (?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(), orgId, id, m.entity, m.context, m.startSec, m.sentiment, m.confidence));
     await env.DB.batch(stmts);
-    return json({ ok: true, id, durationSec, mentions: mentions.length });
+    // A linked video never passes through the browser, so its frames must be taken here: the browser cannot take frames from a link it did not download.
+    let screenMentions = 0, visual = null;
+    if (isLinkedVideo && probeUrl) {
+        try {
+            const got = await fetchMedia(probeUrl, { max: MAX_AUDIO_BYTES });
+            const taken = await takeLinkedFrames(got.bytes, got.type, durationSec);
+            if (taken.length) {
+                const read = await Promise.all(taken.map(async (f) => ({ t: f.t, thumb: f.thumb, ...(await readFrameFull(env, f.uri, orgId)) })));
+                const seen = read.map((r) => ({ t: r.t, seen: r.seen }));
+                visual = buildVisual(read);
+                const found = findScreenMentions(seen, clients);
+                screenMentions = found.length;
+                const extra = found.map((m) => env.DB.prepare("INSERT INTO audio_mentions (id, org_id, transcript_id, entity, context, start_sec, sentiment, confidence, via) VALUES (?,?,?,?,?,?,?,?,'screen')").bind(crypto.randomUUID(), orgId, id, m.entity, m.context, m.startSec, m.sentiment, m.confidence));
+                if (visual) extra.push(env.DB.prepare('UPDATE audio_transcripts SET visual = ? WHERE id = ? AND org_id = ?').bind(JSON.stringify(visual), id, orgId));
+                if (extra.length) await env.DB.batch(extra);
+            }
+        } catch (e) { console.warn('linked video frames failed', String((e && e.message) || e).slice(0, 160)); }
+    }
+    return json({ ok: true, id, kind, durationSec, mentions: mentions.length + screenMentions, frames: screenMentions, hasVisual: !!visual });
+}
+
+const FRAME_COUNT = 6;
+const jpegUri = (bytes) => 'data:image/jpeg;base64,' + Buffer.from(bytes).toString('base64');
+
+// Still frames from a linked video, taken on the server. Worker media decoding is limited, so this fails softly: no frames, and the clip stands on its sound.
+async function takeLinkedFrames(bytes, type, durationSec) {
+    try {
+        const { default: Worker } = await import('cloudflare:workers');
+        if (!Worker || typeof Worker.MediaQuery !== 'function') return [];
+        const dur = Number(durationSec) || 0;
+        if (!(dur > 0)) return [];
+        const out = [];
+        for (let i = 0; i < FRAME_COUNT; i++) {
+            const t = Math.round(((i + 0.5) / FRAME_COUNT) * dur * 10) / 10;
+            try {
+                const frame = await Worker.MediaQuery({ url: bytes, type }).extractFrame(t);
+                if (frame && frame.bytes) out.push({ t, uri: jpegUri(frame.bytes), thumb: jpegUri(frame.bytes) });
+            } catch { /* one frame short is fine */ }
+        }
+        return out;
+    } catch { return []; }
 }
 
 export async function onRequestDelete({ request, env, data }) {

@@ -61,7 +61,7 @@ export async function onRequestPost({ request, env, data }) {
     const unused = await env.DB.prepare('SELECT COUNT(*) AS n FROM trial_invites WHERE used_at IS NULL AND revoked_at IS NULL AND expires_at > ?').bind(now).first();
     if (unused.n + count > MAX_UNUSED) return json({ error: `At most ${MAX_UNUSED} unused trial links at once. Cancel some first.` }, 409);
 
-    const origin = appOrigin(request), links = [];
+    const origin = appOrigin(request, env), links = [];
     const stmt = env.DB.prepare('INSERT INTO trial_invites (id, token_hash, label, days, created_at, expires_at) VALUES (?,?,?,?,?,?)');
     const batch = [];
     for (let i = 0; i < count; i++) {

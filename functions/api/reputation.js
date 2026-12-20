@@ -20,7 +20,7 @@ export async function onRequestGet({ request, env, data }) {
 
     const years = Math.min(Math.max(parseInt(u.searchParams.get('years') || '3', 10) || 3, 1), 15);
     const now = Math.floor(Date.now() / 1000);
-    const rows = await fetchCandidates(env.DB, watchlist, now - years * 365 * 86400, orgId);
+    const rows = await fetchCandidates(env.DB, watchlist, now - years * 365 * 86400, orgId, null, { clientName: client.name });
     const { mentions } = findMentions(rows, watchlist);
     const items = mentions.slice(0, MAX_ITEMS).map((m) => ({
         kind: m.kind, id: m.id, title: m.title.slice(0, 300), url: m.url, source: m.source, publishedAt: m.publishedAt,

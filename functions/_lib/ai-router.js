@@ -21,7 +21,7 @@ export const MODEL_MAP = {
     'vision.ai_detect': '@cf/qwen/qwen3.8-27b',
     'text.explain': '@cf/meta/llama-4-scout-17b-16e-instruct',
     'text.insights': '@cf/deepseek-ai/deepseek-v4.1-flash-1017',
-    'text.amec': '@cf/deepseek-ai/deepseek-v4.1-flash-1017', // the AMEC measurement guide: a reasoning model that works from the user's own gaps
+    'text.amec': '@cf/meta/llama-3.3-70b-instruct-fp8-fast', // the AMEC measurement guide: needs a fast, complete JSON answer; the reasoning model fills the whole budget with thinking and leaves no answer
     'translation': '@cf/meta/m2m100-1.2b',
     'code.extract': '@cf/qwen/qwen2.5-coder-32b-instruct',
 };
@@ -47,7 +47,7 @@ export const FALLBACKS = {
     'vision.ai_detect': [LLAMA4_SCOUT, LLAMA_VISION],
     'text.explain': [LLAMA_70B],
     'text.insights': [LLAMA_70B],
-    'text.amec': [LLAMA_70B],
+    'text.amec': [DEEPSEEK],
     'translation': [],
     'code.extract': [LLAMA_70B],
 };
@@ -115,7 +115,13 @@ function shape(task, model, result) {
         if (/^negative/.test(word)) return { label: 'negative', score: null };
         return null;
     }
-    if (task === 'text.draft' || task === 'text.insights' || task === 'text.amec') { // text, whichever reply shape the model used (a reasoning model may leave content empty and answer in its reasoning)
+    if (task === 'text.amec') { // the guide must return real content; thinking text that never reached the answer is a failed attempt
+        if (typeof result === 'string') return result.trim() ? result : null;
+        const msg = result && result.choices && result.choices[0] && result.choices[0].message;
+        if (msg) { const t = typeof msg.content === 'string' ? msg.content.trim() : ''; return t || null; }
+        return result && typeof result === 'object' ? result : null;
+    }
+    if (task === 'text.draft' || task === 'text.insights') { // text, whichever reply shape the model used (a reasoning model may leave content empty and answer in its reasoning)
         if (typeof result === 'string') return result.trim() ? result : null;
         const msg = result && result.choices && result.choices[0] && result.choices[0].message;
         if (msg) { const t = typeof msg.content === 'string' && msg.content.trim() ? msg.content : msg.reasoning || msg.reasoning_content || ''; return t.trim() ? t : null; }

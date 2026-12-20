@@ -22,7 +22,7 @@ export function Nav() {
       <div className="mx-auto flex h-[76px] w-full max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
           {nav.links.map((link) => (
             <a key={link.label} href={link.href} className="text-[15px] text-fg/80 transition-colors hover:text-fg">
               {link.label}
@@ -30,25 +30,31 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
-          <Button href={nav.cta.href} className="h-11 px-5 text-[15px]">
-            {nav.cta.label}
-          </Button>
-          <a href={nav.signIn.href} className="text-[15px] font-medium text-fg transition-colors hover:text-accent">
-            {nav.signIn.label}
-          </a>
-        </div>
+        <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-5 md:flex">
+            <Button href={nav.cta.href} className="h-11 px-5 text-[15px]">
+              {nav.cta.label}
+            </Button>
+            {/* Below lg the sign-in link moves into the menu, so the bar keeps its space. */}
+            <a
+              href={nav.signIn.href}
+              className="hidden text-[15px] font-medium text-fg transition-colors hover:text-accent lg:inline"
+            >
+              {nav.signIn.label}
+            </a>
+          </div>
 
-        <button
-          type="button"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-          className="grid size-10 place-items-center rounded-control text-fg transition-colors hover:bg-surface-2 md:hidden"
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+          <button
+            type="button"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+            className="grid size-10 place-items-center rounded-control text-fg transition-colors hover:bg-surface-2 lg:hidden"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -60,9 +66,9 @@ export function Nav() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-line bg-surface md:hidden"
+            className="overflow-hidden border-t border-line bg-surface lg:hidden"
           >
-            <nav aria-label="Mobile" className="px-5 py-4">
+            <nav aria-label="Mobile" className="mx-auto w-full max-w-[1280px] px-5 py-4 sm:px-8">
               <ul className="flex flex-col">
                 {nav.links.map((link) => (
                   <li key={link.label}>
@@ -76,8 +82,9 @@ export function Nav() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex flex-col gap-2 border-t border-line pt-4">
-                <Button href={nav.cta.href} onClick={() => setOpen(false)} className="h-11 w-full">
+              <div className="mt-3 flex max-w-[360px] flex-col gap-2 border-t border-line pt-4">
+                {/* From md the bar already shows this button, so the menu drops it. */}
+                <Button href={nav.cta.href} onClick={() => setOpen(false)} className="h-11 w-full md:hidden">
                   {nav.cta.label}
                 </Button>
                 <Button variant="secondary" href={nav.signIn.href} onClick={() => setOpen(false)} className="h-11 w-full">

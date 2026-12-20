@@ -115,7 +115,7 @@ test('the strip is built from text and real links, hidden when there is nothing,
 test("the strip's text is white on its dark band even though the landing page colours its own links dark", () => {
     const css = read('../index.css');
     assert.match(css, /html\[data-theme\] #landing-page \.news-strap a,\s*html\[data-theme\] #landing-page \.news-strap \.news-strap__title \{ color: #ffffff; \}/);
-    assert.match(css, /#landing-page \.news-strap \.news-strap__ago,[^{]*\{ color: #cbd5e1; \}/);
+    assert.match(css, /#landing-page \.news-strap \.news-strap__ago,[^{]*\{ color: #d4d4d8; \}/);
 });
 
 test('the strip carries sector news only, and moves at a reading pace', () => {

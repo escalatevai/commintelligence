@@ -31,7 +31,7 @@ async function send({ request, env, email }) {
         const { text, html } = linkEmail({
             heading: 'Sign in to PRVAIL',
             lines: ['Use this link to sign in. It works once and expires in 15 minutes.'],
-            buttonText: 'Sign in', url: `${appOrigin(request)}/?magic=${encodeURIComponent(token)}`,
+            buttonText: 'Sign in', url: `${appOrigin(request, env)}/?magic=${encodeURIComponent(token)}`,
             footer: 'If you did not ask for this, you can ignore this email. Nobody can sign in without the link.',
         });
         await sendEmail(env, { to: email, subject: 'Your PRVAIL sign-in link', text, html });

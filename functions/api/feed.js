@@ -18,6 +18,14 @@ export async function onRequestGet({ request, env, data }) {
     const u = new URL(request.url);
     const where = [];
     const args = [];
+    for (const key of ['from', 'to']) {
+        const value = u.searchParams.get(key);
+        if (value !== null) {
+            const epoch = Number(value);
+            if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > Math.floor(Date.now() / 1000) + 86400) return json({ error: 'Invalid date range.' }, 400);
+            where.push(key === 'from' ? 'published_at >= ?' : 'published_at < ?'); args.push(epoch);
+        }
+    }
     const sector = u.searchParams.get('sector');
     const sentiment = u.searchParams.get('sentiment');
     if (sector && SECTORS.includes(sector)) { where.push('sector = ?'); args.push(sector); }

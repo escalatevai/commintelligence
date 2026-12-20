@@ -7,6 +7,7 @@ For whoever is on call (today: you). Keep it short and test it. Untested backups
 - Public check: `https://prvail.my/api/health` returns 200 when healthy, 503 with `"schema": "behind"` when the database is behind the code, or `"database": "fail"` when D1 is unreachable.
 - Human-readable: `https://prvail.my/status.html`.
 - Set an uptime monitor on `/api/health` that emails you (Cloudflare Health Checks, or any external monitor). This is a one-time setup you must do.
+- Site check: the `cron-worker` checks the public site every minute. `prvail.my` must answer HTTP 200 (the app), and `www.prvail.my` must answer HTTP 308 with `Location: https://prvail.my/`. When either fails, it emails `ALERT_EMAIL` (set in `cron-worker/wrangler.jsonc`), once and then at most every 6 hours, and again when it recovers. To fix a break, redeploy the gateway Worker: `cd gateway && npx wrangler deploy`. Check that its routes `prvail.my/*` and `www.prvail.my/*` exist. The Worker has no `workers.dev` address.
 
 ## First response to an incident
 

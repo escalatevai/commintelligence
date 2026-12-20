@@ -2,12 +2,14 @@
 //   node scripts/dev-harness.mjs            serves /api on http://127.0.0.1:8788 with an in-memory database, seeded with one organisation,
 //                                           one client and some stored headlines, and a fake AI that answers with canned JSON.
 //   Open  http://127.0.0.1:8788/__login     to get the session cookie, then run Vite with a proxy of /api to this port.
+//   Add ?admin=1 for the site admin's session (the Early-access requests card). That session is made once at boot, so
+//   repeated or parallel browser runs never spend the passcode limit of 5 attempts per 15 minutes.
 // It uses the same in-memory D1 stand-in and the same middleware and route handlers as the tests, so a screen sees real API shapes.
 import http from 'node:http';
 import { makeEnv, signUp, api, load, site } from '../tests/helpers.js';
 
 const PORT = Number(process.env.HARNESS_PORT || 8788);
-const env = makeEnv({ extra: { ADMIN_PASSCODE: 'harness-passcode-1', MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY || 'harness-dev-key-for-local-checks-only-0123456789' } });
+const env = makeEnv({ extra: { ADMIN_PASSCODE: '888', MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY || 'harness-dev-key-for-local-checks-only-0123456789' } });
 
 // ---- a fake AI: vision gets a reviewer-style JSON answer, text gets a plain JSON object ----
 let aiCalls = 0;
@@ -62,6 +64,69 @@ env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,
 env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,query,classified,sentiment,sector,audience,risk,risk_conf) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .run('r30', 'Maybank security guard alleges racial slur row; police report lodged and management apologises', 'https://example.com/r3-0', 'Malaysiakini', now - 5400, now, 'harness', 1, 'Negative', 'Banking & Finance', 'General public', 'none', 0);
 
+// HARNESS_CAMPAIGN=1 seeds one measured campaign (a month of coverage, a rival, and a content plan), so Campaign Performance has real numbers.
+if (process.env.HARNESS_CAMPAIGN) {
+    const clientId = env.sql.prepare('SELECT id FROM clients WHERE org_id = ?').get(user.org.id).id;
+    env.sql.prepare('UPDATE clients SET watchlist = ? WHERE id = ?').run(JSON.stringify({ include: ['Maybank'], exclude: [], competitors: [{ name: 'CIMB', terms: ['CIMB'] }] }), clientId);
+    const story = (id, title, source, daysAgo, sentiment) => env.sql.prepare('INSERT INTO items (id,title,url,source,published_at,fetched_at,query,classified,sentiment,sector,audience) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+        .run(id, title, 'https://example.com/' + id, source, Math.floor(Date.now() / 1000) - daysAgo * 86400, now, 'harness', 1, sentiment, 'Banking & Finance', 'General public');
+    [
+        ['c1', 'Maybank opens first-in-nation accessibility branch in Kuala Lumpur', 'The Star', 1, 'Positive'],
+        ['c2', 'Maybank and CIMB back shared fraud hotline', 'Bernama', 2, 'Positive'],
+        ['c3', 'Maybank customers report weekend app slowdown', 'Malaysiakini', 3, 'Negative'],
+        ['c4', 'Maybank pledges RM50 million for flood relief', 'NST', 5, 'Positive'],
+        ['c5', 'Maybank raises savings rate for first-time earners', 'The Edge', 6, 'Positive'],
+        ['c6', 'Maybank card campaign draws mixed response online', 'Free Malaysia Today', 8, 'Neutral'],
+        ['c7', 'Maybank steps in to help flood-hit towns', 'Malay Mail', 9, 'Positive'],
+        ['c8', 'Branch closures raise questions for rural customers', 'The Star', 11, 'Negative'],
+        ['c9', 'Maybank, CIMB among banks cutting transaction fees', 'Bernama', 12, 'Positive'],
+        ['c10', 'Maybank denies data leak claim', 'The Edge', 14, 'Negative'],
+        ['c11', 'Maybank Q3 profit meets analyst estimates', 'The Edge', 16, 'Neutral'],
+        ['c12', 'Maybank promotes Raya savings plan', 'NST', 18, 'Positive'],
+        ['c13', 'CIMB and Maybank partner on small business loans', 'Bernama', 20, 'Positive'],
+        ['c14', 'Maybank staff volunteer at coastal clean-up', 'Malay Mail', 23, 'Positive'],
+        ['c15', 'Maybank silent on service fee review', 'Malaysiakini', 26, 'Neutral'],
+        ['c16', 'Maybank welcomes new chief technology officer', 'The Star', 28, 'Neutral'],
+        ['b1', 'Maybank opens two branches in Johor', 'NST', 32, 'Positive'],
+        ['b2', 'Maybank app outage frustrates users', 'Malaysiakini', 35, 'Negative'],
+        ['b3', 'CIMB and Maybank share ATM network', 'The Star', 38, 'Positive'],
+        ['b4', 'Maybank reports steady quarter', 'Bernama', 41, 'Neutral'],
+        ['b5', 'Maybank sponsors school coding drive', 'Malay Mail', 44, 'Positive'],
+        ['b6', 'Customers question branch queue, Maybank responds', 'Free Malaysia Today', 47, 'Negative'],
+        ['b7', 'Maybank named top employer again', 'The Edge', 50, 'Positive'],
+        ['b8', 'CIMB leads on digital sign-ups, Maybank close behind', 'Bernama', 53, 'Neutral'],
+    ].forEach(([id, title, source, days, sentiment]) => story(id, title, source, days, sentiment));
+    const startsOn = new Date((Math.floor(Date.now() / 1000) - 29 * 86400) * 1000).toISOString().slice(0, 10);
+    const camp = await api(env, 'campaigns', 'POST', { cookie: user.cookie, body: { name: 'Raya savings push', clientId, startsOn, status: 'active' } });
+    const campId = camp.body.id;
+    for (const [title, plannedOn, channel, status] of [
+        ['Raya teaser film', startsOn, 'youtube', 'posted'], ['First-time saver explainer', startsOn, 'instagram', 'posted'],
+        ['Branch comeback stories', startsOn, 'facebook', 'ready'], ['Fraud hotline explainer', startsOn, 'tiktok', 'ready'],
+        ['Savings rate carousel', startsOn, 'instagram', 'drafting'], ['Flood relief recap', startsOn, 'press', 'idea'],
+        ['Raya greeting', startsOn, 'whatsapp', 'idea'],
+    ]) await api(env, 'content-plan', 'POST', { cookie: user.cookie, body: { title, plannedOn, channel, status, clientId, campaignId: campId } });
+}
+
+// Dev fixtures for the Clippings and Approvals screens, so each one has a row to show.
+{
+    const clientRow = env.sql.prepare('SELECT id FROM clients WHERE org_id = ?').get(user.org.id);
+    const me = env.sql.prepare('SELECT id FROM users WHERE email = ?').get(user.email);
+    if (clientRow && me) {
+        await api(env, 'clippings', 'POST', { cookie: user.cookie, body: { kind: 'print', title: 'Maybank opens an accessibility branch in Kuala Lumpur', outlet: 'The Star', airedAt: '2026-12-10', sentiment: 'Positive', clientId: clientRow.id } });
+        await api(env, 'clippings', 'POST', { cookie: user.cookie, body: { kind: 'tv', title: 'Maybank interview on the evening news', programme: 'Buletin Utama', airedAt: '2026-12-09', sentiment: 'Neutral', clientId: clientRow.id, audienceFigure: 450000, audienceSource: 'Nielsen, November' } });
+        await api(env, 'approvals', 'POST', { cookie: user.cookie, body: { title: 'Approve the Raya press note', body: 'The draft is ready for a second read.', approverIds: [me.id] } });
+    }
+}
+
+// The site admin session, made through the real route once at boot. api() gives each call its own address, so this uses the
+// passcode limit once and never competes with the browsers, which all come from 127.0.0.1.
+const adminLogin = await api(env, 'auth/admin', 'POST', { body: { passcode: '888' } });
+const adminCookie = adminLogin.cookie;
+if (!adminCookie) throw new Error('harness: admin sign-in failed: ' + JSON.stringify(adminLogin.body));
+// One person waiting for early access, so the admin card always has a row to show, in development and in the browser tests.
+env.sql.prepare('INSERT OR IGNORE INTO waitlist (id, email, role, consent_version, created_at) VALUES (?,?,?,?,?)')
+    .run('waitlist-1', 'blast@example.com', 'PR agency', 'harness', now - 7200);
+
 // a fake vector index that returns every stored headline as a close match, and a fake report store, so Claim Check can run
 env.VECTORIZE = { query: async () => ({ matches: env.sql.prepare('SELECT id FROM items').all().map((r, i) => ({ id: r.id, score: 0.9 - i * 0.05 })) }) };
 env.REPORTS = {
@@ -78,7 +143,10 @@ const handlerFor = async (route) => (cache[route] ??= await load(`functions/api/
 http.createServer(async (req, res) => {
     try {
         const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
-        if (url.pathname === '/__login') { res.writeHead(302, { 'Set-Cookie': `${user.cookie}; Path=/; HttpOnly; SameSite=Lax`, Location: process.env.HARNESS_APP || 'http://localhost:5211/' }); return res.end(); }
+        if (url.pathname === '/__login') {
+            const cookie = url.searchParams.get('admin') ? adminCookie : user.cookie;
+            res.writeHead(302, { 'Set-Cookie': `${cookie}; Path=/; HttpOnly; SameSite=Lax`, Location: process.env.HARNESS_APP || 'http://localhost:5211/' }); return res.end();
+        }
         // public pages: client report links (/r/<token>) and newsrooms (/n/...)
         const pub = url.pathname.match(/^\/r\/([^/]+)$/) ? ['functions/r/[token].js', { token: url.pathname.slice(3) }]
             : url.pathname.startsWith('/n/') ? ['functions/n/[[path]].js', { path: url.pathname.slice(3).split('/') }] : null;

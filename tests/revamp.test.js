@@ -16,8 +16,7 @@ test('UI revamp: the app shell uses the design tokens, one rail width, and a sti
     assert.match(layer, /background: var\(--ps-card\)/, 'sidebar uses the card token, not a hard colour');
     assert.match(layer, /\.header \{[^}]*position: sticky/, 'top bar stays in reach');
     assert.match(layer, /top: 0/, 'header sticks to the top');
-    assert.match(layer, /max-width: var\(--ui-measure\)/, 'content column is capped and centred');
-    assert.match(layer, /margin-inline: auto/, 'column is centred');
+    assert.match(layer, /#app-container \.view \{ max-width: none; margin-inline: 0;/, 'content fills the space beside the sidebar');
 });
 
 test('UI revamp: tables scroll inside their box, the page never scrolls sideways', () => {

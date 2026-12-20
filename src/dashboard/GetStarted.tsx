@@ -2,7 +2,7 @@
 //
 // It opens once, for a person who has never seen it (prvail.dash.start.tour in this browser) and still has a step left. Finishing it,
 // skipping it, pressing Escape or clicking an action all close it for good, so it never interrupts a second visit. The same steps stay on
-// the page in the "Get started" card, which is where a person who skipped the dialog picks them up again.
+// the page in the "Get started" card, which keeps the next useful action visible after the dialog closes.
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -32,6 +32,16 @@ export function GetStarted({ steps, onGo, onDone }: GetStartedProps) {
     const last = at >= todo.length - 1;
 
     return (
+        <>
+        <section aria-label="Next setup step" className="glass-card rounded-2xl p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="m-0 text-xs font-semibold tracking-wide text-teal-700 app-dark:text-teal-400">NEXT SETUP STEP</p>
+                    <p className="mt-1 mb-0 text-sm font-medium text-slate-800 app-dark:text-slate-100">{step.text}</p>
+                </div>
+                <button type="button" onClick={() => onGo(step.go)} className="btn btn-primary shrink-0">{step.cta}</button>
+            </div>
+        </section>
         <dialog ref={ref} onCancel={(e) => { e.preventDefault(); close(); }} aria-labelledby="gs-title"
             className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl glass-card p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/40 app-dark:text-slate-100">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 pt-5 pb-4 app-dark:border-slate-800">
@@ -67,5 +77,6 @@ export function GetStarted({ steps, onGo, onDone }: GetStartedProps) {
                 </div>
             </div>
         </dialog>
+        </>
     );
 }

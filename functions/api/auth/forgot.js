@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
     const user = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
     if (user) {
         const token = await createToken(env, user.id, 'reset');
-        const url = `${appOrigin(request)}/?reset=${encodeURIComponent(token)}`;
+        const url = `${appOrigin(request, env)}/?reset=${encodeURIComponent(token)}`;
         const { text, html } = linkEmail({
             heading: 'Reset your password',
             lines: ['We received a request to reset the password for your PRVAIL account.', 'This link works once and expires in one hour.'],

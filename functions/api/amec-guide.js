@@ -56,10 +56,10 @@ export async function onRequestPost({ request, env, data }) {
         let parsed = raw && typeof raw === 'object' ? raw : null;
         if (!parsed) { try { parsed = extractJson(String(raw || '')); } catch { parsed = null; } }
         const out = cleanGuide(parsed);
-        if (!out.answer && !out.steps.length) return json({ error: 'The guide did not return an answer. Try again in a moment.' }, 502);
+        if (!out.answer && !out.steps.length) return json({ error: 'The guide did not return an answer. Try again in a moment.' }, 503);
         return json({ ...out, model: model || null }, 200, { 'Cache-Control': 'no-store' });
     } catch (e) {
         console.error('amec guide failed', (e && e.message) || e);
-        return json({ error: 'The guide could not answer right now. Try again in a moment.' }, 502);
+        return json({ error: 'The guide could not answer right now. Try again in a moment.' }, 503);
     }
 }

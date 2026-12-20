@@ -3,7 +3,7 @@
 ## The rule
 
 **Database first, code second.** New code may read new columns. If it ships before its migration, every query that touches the column
-fails (for example every sign-in, when `getAuth` started reading `orgs.plan`). Cloudflare Pages deploys on every push to `main`, so:
+fails (for example every sign-in, when `getAuth` started reading `orgs.plan`). Cloudflare Pages project `commet` is connected to `escalatevai/commintelligence`, and it deploys on every push to `main`, so:
 
 1. **Check locally before you push:** `npm run verify` (migration check, typecheck, lint, all tests). A git pre-push hook runs it for you (see below).
 2. **Apply new migrations to production first** (see "Applying migrations").

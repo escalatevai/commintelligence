@@ -25,7 +25,13 @@ export function initInstall(notify: (message: string) => void) {
     };
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* installing still works in most browsers without it */ }); });
+        // updateViaCache: 'none' makes the browser check /sw.js on the network, never from its HTTP cache.
+        // The extra update() also asks for a check on every load, so a new worker is picked up right after a deploy.
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+                .then((reg) => reg.update().catch(() => { /* offline or blocked */ }))
+                .catch(() => { /* installing still works in most browsers without it */ });
+        });
     }
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; sync(); });
     window.addEventListener('appinstalled', () => { deferred = null; sync(); notify('PRVAIL is installed. Open it from your home screen or app list.'); });

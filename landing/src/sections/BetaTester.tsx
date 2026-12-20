@@ -30,15 +30,15 @@ export function BetaTester() {
   return (
     <section id="beta" className="scroll-mt-24 bg-band py-20 sm:py-28">
       <Container>
-        <Reveal className="mx-auto max-w-[900px]">
-          <div className="depth relative rounded-card bg-surface p-8 shadow-glow sm:p-12">
+        <Reveal>
+          <div className="depth relative rounded-card bg-surface p-6 shadow-glow sm:p-12">
             <p className="text-[12px] uppercase tracking-[0.08em] text-faint">{beta.kicker}</p>
-            <h2 className="mt-3 max-w-md text-balance text-[30px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">
+            <h2 className="mt-3 max-w-xl text-[30px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[38px]">
               {beta.title}
             </h2>
-            <p className="mt-5 max-w-[46ch] text-pretty text-[15.5px] leading-[1.7] text-fg/75">{beta.intro}</p>
+            <p className="prose-measure mt-5 text-[15.5px] leading-[1.7] text-fg/75">{beta.intro}</p>
 
-            <ul className="mt-6 flex max-w-[52ch] flex-col gap-3.5">
+            <ul className="mt-6 flex flex-col gap-3.5">
               {beta.points.map((point) => (
                 <li key={point.label} className="text-[15px] leading-[1.7] text-fg/75">
                   <span className="font-semibold text-fg">{point.label}</span> {point.body}
@@ -52,7 +52,7 @@ export function BetaTester() {
                 {beta.contact.email}
               </a>{' '}
               or{' '}
-              <a href={`tel:${beta.contact.phone.replace(/[^+\d]/g, '')}`} className="font-medium text-fg underline underline-offset-4 hover:text-accent">
+              <a href={`tel:${beta.contact.phone.replace(/[^+\d]/g, '')}`} className="whitespace-nowrap font-medium text-fg underline underline-offset-4 hover:text-accent">
                 {beta.contact.phone}
               </a>
             </p>

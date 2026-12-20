@@ -499,6 +499,52 @@ document.addEventListener('DOMContentLoaded', () => {
         /**
          * Renders the Verify (Content Verification) view.
          */
+        /** Verify workspace: one place to choose what to validate (a file, a claim, a text) and to see what counts as evidence. */
+        function renderVeritasWorkspaceView() {
+            const container = document.getElementById('veritas-workspace-view');
+            if (!container) return;
+            const tracks: { view: string; kicker: string; title: string; body: string; action: string }[] = [
+                { view: 'veritas-deepfake-view', kicker: 'Validate a file', title: 'Check an image', body: 'Reads the file\'s own provenance data (Content Credentials, metadata and AI markers) and adds an AI visual review. It cannot prove an image is real.', action: 'Check an image' },
+                { view: 'veritas-claim-view', kicker: 'Verify a claim', title: 'Claim Check', body: 'Compares a claim or rumour in English, Malay, Chinese or Tamil with the Malaysian news the platform has stored. Every point links to its source.', action: 'Check a claim' },
+                { view: 'veritas-cases-view', kicker: 'Record the review', title: 'Case Files', body: 'Log the evidence you gather in order, then record a conclusion. Corroborated or disputed needs an independent source.', action: 'Open Case Files' },
+                { view: 'veritas-integrity-view', kicker: 'Read a text', title: 'Content Risk Check', body: 'Paste a message or post for an AI reading of manipulation signals and sensitivity risk. It is an opinion to guide your next check.', action: 'Check a text' },
+            ];
+            container.innerHTML = `
+                <div class="view-header"><div>
+                    <h2>Verification workspace</h2>
+                    <p class="text-secondary">Validate and verify what you are shown: check AI-made content, check claims, and keep a record of the evidence. Every result is a lead for a person to check, not a verdict.</p>
+                </div></div>
+                <div class="vw-tracks">
+                    ${tracks.map((t) => `<div class="card vw-track"><div class="card-body">
+                        <p class="vw-track__kicker">${escapeHtml(t.kicker)}</p>
+                        <h3>${escapeHtml(t.title)}</h3>
+                        <p class="text-secondary">${escapeHtml(t.body)}</p>
+                        <button type="button" class="btn btn-outline" data-vw-go="${t.view}">${escapeHtml(t.action)}</button>
+                    </div></div>`).join('')}
+                </div>
+                <div class="vw-guides">
+                    <div class="card"><div class="card-body">
+                        <h3>What counts as evidence</h3>
+                        <dl class="vw-levels">
+                            <div><dt>Firm evidence</dt><dd>A valid signed Content Credential (it shows who signed the file and that it is unchanged, not that the picture is true); an independent source with a link; a second outlet that confirms the same fact on its own.</dd></div>
+                            <div><dt>Supporting signals</dt><dd>Metadata markers in a file (an AI marker, a named generator, camera data); several stored headlines on the same point; a file hash, which identifies a file but not where it came from.</dd></div>
+                            <div><dt>AI opinion</dt><dd>An AI visual review, a text risk reading or a claim assessment. These are labelled estimates. They can be wrong and never prove that a picture is real or a claim is false.</dd></div>
+                        </dl>
+                    </div></div>
+                    <div class="card"><div class="card-body">
+                        <h3>How to validate in three steps</h3>
+                        <ol class="vw-steps">
+                            <li><strong>Find the original.</strong> Who published it first? Look for Content Credentials in the file with Check an image.</li>
+                            <li><strong>Check it against independent sources.</strong> Run the claim through Claim Check, then open the stored headlines and the original outlet.</li>
+                            <li><strong>Record what you found.</strong> Keep observations and conclusions apart in Case Files, with links and hashes, and export a report.</li>
+                        </ol>
+                        <p class="text-secondary">No tool here proves an image is real or a claim is false. A missing signal, or a clean review, is not proof.</p>
+                        <p><a href="/responsible-ai.html" target="_blank" rel="noopener noreferrer">Read the Responsible AI and Legal Notice</a></p>
+                    </div></div>
+                </div>`;
+            container.querySelectorAll<HTMLElement>('[data-vw-go]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.vwGo || 'veritas-claim-view')));
+        }
+
         function renderVeritasIntegrityView() {
             const container = document.getElementById('veritas-integrity-view');
             if (!container) return;
@@ -506,8 +552,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = `
                 <div class="view-header">
                     <div>
-                        <h2>Risk summary</h2>
-                        <p class="text-secondary">AI suggestions for a person to check. Nothing is hidden or reported automatically.</p>
+                        <h2>Content Risk Check</h2>
+                        <p class="text-secondary">Read a text for risk signals, and review the AI risk flags across your coverage. They are suggestions for a person to check. Nothing is hidden or reported automatically.</p>
                     </div>
                     <button id="export-vetting-pdf-button" class="btn btn-outline" style="display: none;">Export as PDF</button>
                 </div>
@@ -515,12 +561,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="input-panel">
                          <div class="card">
                             <div class="card-body pb-0">
-                                <h3>Check a piece of content</h3>
-                                <p class="text-secondary">Paste a message to get an AI read on it.</p>
+                                <h3>Check a text</h3>
+                                <p class="text-secondary">Paste a message, post or statement. The AI reads it for manipulation signals, sensitivity risk and what to verify next.</p>
                             </div>
                             <div class="card-body">
-                                <textarea id="content-verification-input" class="textarea textarea-bordered w-full" placeholder="Enter content here..."></textarea>${exampleChips('integrity')}
-                                <button id="verify-content-button" class="btn btn-primary">Analyze Content</button>
+                                <textarea id="content-verification-input" class="textarea textarea-bordered w-full" placeholder="Paste a message, post or statement to check..."></textarea>${exampleChips('integrity')}
+                                <button id="verify-content-button" class="btn btn-primary">Read the text</button>
                             </div>
                         </div>
                     </div>
@@ -528,13 +574,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div id="vetting-results-container">
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"></path><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                                <h4>Ready to Analyze</h4>
-                                <p>Your content verification results will appear here.</p>
+                                <h4>Ready to check</h4>
+                                <p>The risk reading will appear here.</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div id="risk-summary" style="margin-top:1.5rem;"></div>
+                <h3 class="vw-section-title">AI risk flags across your coverage</h3>
+                <div id="risk-summary"></div>
             `;
             renderRiskSummary(document.getElementById('risk-summary') as HTMLElement);
 
@@ -987,6 +1034,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const stampOf = (unixSeconds: number) => `${new Date(unixSeconds * 1000).toLocaleString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'medium', timeStyle: 'short' })} MYT`;
 
         const feedFilters = { sector: '', sentiment: '', audience: '', risk: '', state: '' };
+        const feedPeriod = { from: '', to: '' };
+        const syncFeedPeriodBadge = () => {
+            const badge = document.getElementById('feed-period-filter');
+            if (!badge) return;
+            const active = !!feedPeriod.from && !!feedPeriod.to;
+            badge.hidden = !active;
+            if (active) {
+                const from = new Date(Number(feedPeriod.from) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                const to = new Date((Number(feedPeriod.to) - 1) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                badge.querySelector('span')!.textContent = `Date range: ${from} to ${to}`;
+            }
+        };
         let feedStateTouched = false; // until the user picks a state, the feed opens on the current client's home state
         let feedChannel: 'news' | 'social' | 'whatsapp' | 'facebook' | 'threads' | 'telegram' = 'news';
         // The feed opens on every article (broad) with routine weather and traffic bulletins left out. Both choices are remembered on this device.
@@ -1354,6 +1413,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const status = document.getElementById('intel-feed-status');
             if (!list || !status) return null;
             const qs = new URLSearchParams({ limit: '60' });
+            if (feedPeriod.from) qs.set('from', feedPeriod.from);
+            if (feedPeriod.to) qs.set('to', feedPeriod.to);
             (Object.keys(feedFilters) as (keyof typeof feedFilters)[]).forEach(k => { if (feedFilters[k]) qs.set(k, feedFilters[k]); });
             try {
                 const res = await apiFetch(`/api/feed?${qs}`);
@@ -1366,6 +1427,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         : `<div class="empty-state"><h3>No articles yet</h3><p>Malaysian headlines appear here as the app collects them, every 5 minutes.</p></div>`;
                     list.querySelector('[data-clear-feed-filters]')?.addEventListener('click', () => {
                         (['sector', 'sentiment', 'audience', 'risk', 'state'] as const).forEach((k) => { feedFilters[k] = ''; const el = document.getElementById(`feed-filter-${k}`) as HTMLSelectElement | null; if (el) el.value = ''; });
+                        feedPeriod.from = ''; feedPeriod.to = ''; syncFeedPeriodBadge();
                         feedStateTouched = true; loadFeed();
                     });
                 } else {
@@ -1484,6 +1546,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span id="nl-status" class="text-secondary" role="status" aria-live="polite"></span>
                 </div>
                 <div id="nl-results" class="monitor-nl-results"></div>
+                <button type="button" class="btn btn-outline feed-filters-toggle" id="feed-filters-toggle" aria-expanded="false" aria-controls="feed-filters-panel">Filters</button>
+                <div class="feed-filters-panel" id="feed-filters-panel">
                 <div class="monitor-filter-row">
                     <div class="segmented" role="group" aria-label="Which articles">
                         <button type="button" class="segmented__btn" data-scope="client" aria-pressed="false" title="Only articles that name the client or its watchlist terms">Direct Client Mentions</button>
@@ -1499,13 +1563,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     <select id="feed-filter-state" aria-label="Filter news by state" class="select select-bordered w-full" title="Applies to news: headlines that name the state.">${stateOptionsHtml('', 'All Malaysia')}</select>
                     <select id="feed-filter-audience" aria-label="Filter by stakeholder audience" class="select select-bordered w-full">${opt(INTEL_AUDIENCES, 'All stakeholder audiences')}</select>
                 </div>
+                </div>
+                <div id="feed-period-filter" class="flex flex-wrap items-center gap-2 text-sm text-secondary" hidden><span></span><button type="button" class="link-button" aria-label="Clear date range">Clear date range</button></div>
                 <p class="text-secondary" style="margin:0 0 0.6rem;font-size:0.8rem;">Sentiment tags are AI estimates from the headline. Check the story before you act on one. A tag marked <em>reviewed</em> was checked by a person.</p>
                 <div class="feed-split">
                     <div class="signal-feed-column" id="intel-feed-list"></div>
                     <aside class="feed-inspector" id="feed-inspector" aria-label="Article inspector" aria-live="polite"><p class="text-secondary">Choose a story on the left to read it here, correct its tags and act on it.</p></aside>
                 </div>
             `;
+            const ftog = container.querySelector<HTMLButtonElement>('#feed-filters-toggle');
+            ftog?.addEventListener('click', () => {
+                const open = container.classList.toggle('feed-filters-open');
+                ftog.setAttribute('aria-expanded', String(open));
+            });
             wireNlSearch(container);
+            syncFeedPeriodBadge();
+            container.querySelector('#feed-period-filter button')?.addEventListener('click', () => { feedPeriod.from = ''; feedPeriod.to = ''; syncFeedPeriodBadge(); loadFeed(); });
             // Article inspector (wide screens): choosing a story shows it large on the right. The panel is a copy, and every control in it hands its
             // action to the same control on the story itself, so tagging, correcting and sending to Verify or a report work exactly as in the list.
             (() => {
@@ -2806,8 +2879,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = `
                 <div class="view-header">
                     <div>
-                        <h2>Deepfake Detection <span class="badge badge-ghost">Experimental</span></h2>
-                        <p class="text-secondary">Reads an image's own provenance data (Content Credentials, metadata) and adds an opinion from a general AI model.</p>
+                        <h2>Image Check <span class="badge badge-ghost">Experimental</span></h2>
+                        <p class="text-secondary">Validates what the file itself says about where it came from (Content Credentials and metadata), then adds an AI visual review. It is not a forensic detector.</p>
                         <div class="compliance-card compliance-card--high-risk" role="note" style="margin-top:0.75rem;">
                             <div class="compliance-card-body pb-0"><span class="compliance-card__title">This tool cannot tell you that an image is real</span></div>
                             <p>It is not a forensic detector. Realistic AI images, and edits of real photos, often pass it, and real photos are sometimes flagged. Only a valid signed Content Credential or an AI marker in the file is firm evidence. Otherwise the answer is "cannot tell": find the original source before you rely on, or publish, any image.</p>
@@ -2818,7 +2891,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="veritas-grid" id="deepfake-export-content">
                     <div class="input-panel">
                          <div class="card">
-                            <div class="card-body pb-0"><h3>Image Authenticity Check</h3></div>
+                            <div class="card-body pb-0"><h3>Check an image</h3>
+                                <p class="text-secondary">Three things happen, in this order:</p>
+                                <ol class="vw-steps vw-steps--compact">
+                                    <li><strong>Content Credentials.</strong> Your browser checks the file's signed provenance record without uploading the image.</li>
+                                    <li><strong>File metadata.</strong> The file is read for an AI marker, a named generator and camera data.</li>
+                                    <li><strong>AI visual review.</strong> AI models look for located signs of generation and report an opinion, not a verdict.</li>
+                                </ol>
+                            </div>
                             <div class="card-body">
                                 <div id="deepfake-upload-dropzone" class="image-dropzone">
                                     <input type="file" id="deepfake-upload-input" accept="image/*" style="display: none;">
@@ -2827,7 +2907,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div id="deepfake-preview-container" class="image-preview hidden">
                                     <img id="deepfake-preview-element" src="#" alt="Image preview" />
                                 </div>
-                                <button id="analyze-deepfake-button" class="btn btn-primary" disabled>Check Authenticity</button>
+                                <button id="analyze-deepfake-button" class="btn btn-primary" disabled>Check image</button>
                             </div>
                         </div>
                     </div>
@@ -2836,7 +2916,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z"/></svg>
                                 <h4>Awaiting Image</h4>
-                                <p>Upload an image to assess its authenticity.</p>
+                                <p>Upload an image to read its provenance and check it for AI signs.</p>
                             </div>
                         </div>
                     </div>
@@ -3095,7 +3175,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('deepfake-retry')?.addEventListener('click', () => handleDeepfakeDetection());
             } finally {
                 button.disabled = false;
-                button.innerHTML = 'Check Authenticity';
+                button.innerHTML = 'Check image';
             }
         }
         
@@ -4320,7 +4400,8 @@ Return a single valid JSON object with these keys:
             if (!container) return;
             container.innerHTML = `<div class="view-header"><div><h2>${opts.videoOnly ? 'Video Analysis' : 'Audio Coverage'}</h2><p class="text-secondary">${opts.videoOnly ? 'Upload a video or paste a link to a video file. The app reads the sound, writes the transcript, finds every mention of a brand, and looks at six still frames for clients shown on screen but never spoken. Sentiment is an AI estimate, not a fact: listen before you rely on it.' : 'Play a broadcast or podcast clip, read the transcript, and jump to every mention of a brand. Sentiment is an AI estimate, not a fact: listen before you rely on it.'}</p></div><button type="button" id="au-pdf" class="btn btn-outline">Export PDF</button></div>
                 <details class="card pnew" id="au-add" style="margin-bottom:1rem;"><summary class="card-body pb-0"><h3>Add a clip</h3></summary><div class="card-body">
-                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'} For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p>
+                    <p class="text-secondary">${opts.videoOnly ? 'Upload a video clip (about 4 minutes) or paste a direct link to a video file. A page on YouTube, Facebook or TikTok is not a file: save the video and upload it.' : 'Upload a broadcast or podcast clip, or a video clip (audio up to 8 MB; video up to about 4 minutes).'}</p>
+                    <details class="au-how"><summary>How this works</summary><p class="text-secondary">For a video, its sound and six still frames are taken in your browser, and the video is kept with the clip so it plays on this page (MP4, WebM or MOV, up to 50 MB). AI transcribes the sound, your clients' names are searched for, and each spoken mention is rated, with a short summary and topics. The frames are checked for on-screen text and logos, which can reveal a client that is shown but never spoken; those are marked "On screen" and are not rated. Only six moments are looked at, so something shown between them is missed. This takes about a minute. Check the transcript before you rely on it.</p></details>
                     <div class="cmp-fields">
                         <div class="form-control"><label for="au-file">${opts.videoOnly ? 'Video file' : 'Audio or video file'}</label><input id="au-file" type="file" accept="${opts.videoOnly ? 'video/*' : 'audio/*,video/*'}" class="input input-bordered w-full" /></div>
                         <div class="form-control"><label for="au-source">Where it is from</label><input id="au-source" class="input input-bordered w-full" maxlength="120" placeholder="e.g. Bernama Radio, morning news" /></div>
@@ -4379,11 +4460,14 @@ Return a single valid JSON object with these keys:
                     if (video) { // a few frames, to find a client shown or named on screen but never spoken
                         msg.textContent = 'Looking at the video…';
                         const frames = await extractFrames(file);
+                        if (!frames.length) screen = ' No still frames could be taken from this video, so nothing was checked on screen.';
                         if (frames.length) {
                             try {
                                 const fr = await readApiJson(await apiFetch(`/api/audio-frames?id=${encodeURIComponent(out.id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ frames }) }));
-                                if (!fr.error && fr.mentions) screen = ` ${fr.mentions} seen on screen.`;
-                            } catch { /* the speech analysis stands without it */ }
+                                if (fr.error) screen = ' The on-screen check did not run: ' + fr.error;
+                                else if (fr.mentions) screen = ` ${fr.mentions} seen on screen.`;
+                                else screen = ' No client was seen on screen in the frames checked.';
+                            } catch { screen = ' The on-screen check did not run. The speech analysis above still stands.'; }
                         }
                     }
                     showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${screen}${keptNote ? ` ${keptNote}` : ''}`);
@@ -4403,7 +4487,7 @@ Return a single valid JSON object with these keys:
                     const out = await readApiJson(res);
                     if (out.error) throw new Error(out.error);
                     audioCurrentId = out.id;
-                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.`);
+                    showToast(`Clip added. ${out.mentions} mention${out.mentions === 1 ? '' : 's'} found.${out.kind === 'video' ? (out.frames ? ` ${out.frames} seen on screen.` : ' The on-screen check did not run for this link.') : ''}`);
                     renderAudioView(opts);
                 } catch (e: any) { msg.className = 'error-message'; msg.textContent = e.message || 'Could not add the clip.'; btn.disabled = false; }
             });
@@ -4413,7 +4497,7 @@ Return a single valid JSON object with these keys:
             try {
                 const out = await readApiJson(await apiFetch('/api/audio'));
                 if (out.error) throw new Error(out.error);
-                list = out.transcripts || [];
+                list = (out.transcripts || []).filter((t: any) => !opts.videoOnly || t.kind === 'video');
             } catch (e: any) { fail(e.message, () => renderAudioView(opts)); return; }
             if (!list.length) { body.innerHTML = `<div class="empty-state"><h4>${opts.videoOnly ? 'No videos yet' : 'No audio coverage yet'}</h4><p>${opts.videoOnly ? 'Add a video above: upload a video file or paste a direct link to one. It is transcribed, searched for your clients\' names, and checked frame by frame for clients shown on screen.' : 'Open “Add a clip” above to upload a broadcast or podcast clip. It is transcribed and searched for your clients\' names.'}</p></div>`; const addBox = document.getElementById('au-add'); if (addBox instanceof HTMLDetailsElement) addBox.open = true; return; }
             if (!audioCurrentId || !list.some((t) => t.id === audioCurrentId)) audioCurrentId = list[0].id;
@@ -6133,6 +6217,8 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const insights = cov && cov.mentions > 0 ? coverageInsights(cov, client.name) : [];
             const insightsHtml = !insights.length ? '' : `<div class="card cc-insights" style="margin-bottom:1.5rem;"><div class="card-body pb-0"><h3>What changed</h3><span class="text-secondary">${prev ? `Compared with ${escapeHtml(prev.from)} to ${escapeHtml(prev.to)}` : 'This period'}. Worked out from the numbers on this page, with no AI.</span></div>
                 <div class="card-body"><ul class="cc-insights__list">${insights.map((i) => `<li class="cc-insight cc-insight--${i.tone}"><span class="cc-insight__tag">${i.tone === 'bad' ? 'Watch' : i.tone === 'good' ? 'Good' : 'Note'}</span><span>${escapeHtml(i.text)}</span></li>`).join('')}</ul></div></div>`;
+            const linkedinRelevance = cov?.linkedinRelevance;
+            const linkedinRelevanceHtml = !linkedinRelevance ? '' : `<div class="card" style="margin-bottom:1.5rem;"><div class="card-body"><h3>Bluesky matches for LinkedIn</h3><p class="text-secondary">${linkedinRelevance.company} company-related post${linkedinRelevance.company === 1 ? '' : 's'} count as LinkedIn coverage. Excluded from coverage: ${linkedinRelevance.link_only} link-only, ${linkedinRelevance.platform} platform-use and ${linkedinRelevance.incidental} incidental match${linkedinRelevance.incidental === 1 ? '' : 'es'}.${linkedinRelevance.capped ? ' The candidate scan reached its limit, so these counts may be partial.' : ''}</p></div></div>`;
             const periodLabel = coverageRange ? `${coverageRange.from} to ${coverageRange.to}` : (COVERAGE_PERIODS.find(([d]) => d === r.days) || [0, `Last ${r.days} days`])[1] as string;
             const mentionLi = (m: any) => `
                 <li class="mention-card" data-sent="${escapeHtml(String(m.sentiment || ''))}"><div class="mention-card-body">
@@ -6197,6 +6283,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 ${cov && cov.truncated ? `<div class="card" style="margin-bottom:1rem;" role="status"><div class="card-body"><strong>More stories match than can be read at once.</strong> This view covers the newest ones, back to ${new Date((cov.coveredFrom || 0) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. To see older ones, choose <em>Custom dates…</em> and pick the dates you want.</div></div>` : ''}
                 ${form}
                 ${zeroState}
+                ${linkedinRelevanceHtml}
                 ${zero ? termsCard : ''}
                 ${cov && !zero ? `
                 ${insightsHtml}
@@ -7177,14 +7264,16 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const headlines = headlineHtml(hideOther);
             // Every number on this page stands on coverage a person can read. `openEvidence` opens the feed showing exactly that coverage:
             // the dashboard counts national news, so the client's home state is cleared, and the channel is set back to news.
-            const openEvidence = (e: { sentiment?: string; sector?: string }) => {
-                void openEvidenceDrawer({ title: [e.sentiment, e.sector].filter(Boolean).join(' · ') + (e.sentiment || e.sector ? ' coverage' : 'Newest coverage'), sector: e.sector, sentiment: e.sentiment, onMonitor: () => goFeedEvidence(e) });
+            const openEvidence = (e: { sentiment?: string; sector?: string; from?: number; to?: number; label?: string }) => {
+                void openEvidenceDrawer({ title: e.label || ([e.sentiment, e.sector].filter(Boolean).join(' · ') + (e.sentiment || e.sector ? ' coverage' : 'Newest coverage')), sector: e.sector, sentiment: e.sentiment, from: e.from, to: e.to, onMonitor: () => goFeedEvidence(e) });
             };
-            const goFeedEvidence = (e: { sentiment?: string; sector?: string }) => {
+            const goFeedEvidence = (e: { sentiment?: string; sector?: string; from?: number; to?: number }) => {
                 feedChannel = 'news';
                 feedFilters.sector = e.sector || '';
                 feedFilters.sentiment = e.sentiment || '';
                 feedFilters.audience = ''; feedFilters.risk = '';
+                feedPeriod.from = e.from === undefined ? '' : String(e.from);
+                feedPeriod.to = e.to === undefined ? '' : String(e.to);
                 feedFilters.state = ''; feedStateTouched = true; // the figures above are national, so the evidence must be too
                 switchView('signal-feed-view');
             };
@@ -7233,6 +7322,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 ],
                 watchHtml, otherCount,
                 headlinesHtml: headlines, hideOther, estimateBadgeHtml: estimateBadge(), verifiedBadgeHtml: verifiedBadge(),
+                comparison: { current: d.articles24h, previous: d.articlesPrev24h, from: d.generatedAt - 86400, to: d.generatedAt, sentiment: d.sentimentComparison },
                 socialClientName: socialClient ? socialClient.name : null,
                 taggedPct: d.quality.total ? Math.round((d.quality.tagged / d.quality.total) * 100) : 0,
                 sourcesText: d.sources.map((s: any) => `${s.source} (${s.n})`).join(', '),
@@ -7847,7 +7937,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             container.innerHTML = `
                 <div class="view-header"><div>
                     <h2>Claim Check</h2>
-                    <p class="text-secondary">Paste a claim or rumour, in English, Malay, Chinese or Tamil. It is checked against the Malaysian news the platform has stored, and every point links to its source.</p>
+                    <p class="text-secondary">Paste a claim or rumour in English, Malay, Chinese or Tamil. It is compared with the Malaysian news the platform has stored. Every point links to its source, and the verdict is a lead, not proof.</p>
                 </div><button id="claim-pdf-button" class="btn btn-outline" style="display: none;">Export as PDF</button></div>
                 <div class="card" style="margin-bottom:1rem;"><div class="card-body">
                     <form class="claim-form" novalidate>
@@ -8657,6 +8747,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
             'nusapulse-insights-view': renderSectorInsightsView,
             'aegis-reputation-view': renderReputationMonitorView,
             'duediligence-vetting-view': renderEntitySearchView,
+            'veritas-workspace-view': renderVeritasWorkspaceView,
             'veritas-integrity-view': renderVeritasIntegrityView,
             'veritas-claim-view': renderClaimCheckView,
             'aegis-3r-view': () => { const el = document.getElementById('aegis-3r-view'); if (el) void renderR3View(el); },
@@ -8727,7 +8818,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                 if (!item.hasAttribute('tabindex')) item.setAttribute('tabindex', '0');
                 if (!item.getAttribute('role')) item.setAttribute('role', 'button');
                 const label = item.querySelector('.nav-item__text')?.textContent?.trim();
-                if (label) item.setAttribute('aria-label', label);
+                if (label) { item.setAttribute('aria-label', label); item.title = label; } // the title names the icon when the sidebar is folded to its rail
                 item.setAttribute('aria-expanded', item.classList.contains('open') ? 'true' : 'false');
                 if (!item.dataset.kbd) {
                     item.dataset.kbd = '1';
@@ -8906,10 +8997,11 @@ const AUDIT_LABELS: { [k: string]: string } = {
                                 <svg class="nav-item__arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             </div>
                              <ul class="sub-nav-list">
+                                <li><a class="sub-nav-item" data-view="veritas-workspace-view">Verification workspace</a></li>
                                 <li><a class="sub-nav-item" data-view="veritas-claim-view">Claim Check</a></li>
-                                <li><a class="sub-nav-item" data-view="veritas-deepfake-view">Deepfake Detection</a></li>
+                                <li><a class="sub-nav-item" data-view="veritas-deepfake-view">Image Check</a></li>
                                 <li><a class="sub-nav-item" data-view="veritas-cases-view">Case Files</a></li>
-                                <li><a class="sub-nav-item" data-view="veritas-integrity-view">Risk summary</a></li>
+                                <li><a class="sub-nav-item" data-view="veritas-integrity-view">Content Risk Check</a></li>
                             </ul>
                         </div>
                          <div class="nav-pillar">
@@ -9008,6 +9100,7 @@ const AUDIT_LABELS: { [k: string]: string } = {
                         <div id="aegis-3r-view" class="view view-hidden"></div>
                         <div id="aegis-reputation-view" class="view view-hidden"></div>
                         <div id="duediligence-vetting-view" class="view view-hidden"></div>
+                        <div id="veritas-workspace-view" class="view view-hidden"></div>
                         <div id="veritas-integrity-view" class="view view-hidden"></div>
                         <div id="veritas-claim-view" class="view view-hidden"></div>
                         <div id="veritas-cases-view" class="view view-hidden"></div>
@@ -9057,7 +9150,9 @@ const AUDIT_LABELS: { [k: string]: string } = {
             const stored = localStorage.getItem('theme');
             // Light is the default, as in the approved design; dark only when the person chose it.
             const theme = stored === 'dark' ? 'dark' : 'light';
-            document.body.className = theme;
+            // Only the theme class changes here: a plain assignment would also drop sidebar-collapsed and nav-open.
+            document.body.classList.remove('light', 'dark');
+            document.body.classList.add(theme);
             document.documentElement.setAttribute('data-theme', theme);
             const sunIcon = document.getElementById('theme-icon-sun');
             const moonIcon = document.getElementById('theme-icon-moon');
@@ -9296,6 +9391,17 @@ const AUDIT_LABELS: { [k: string]: string } = {
         setupEventListeners();
         initInstall((m) => showToast(m));
         initAccess(document.getElementById('landing-page') || document);
+        if (location.pathname.startsWith('/workspace')) {
+            const access = new URLSearchParams(location.search).get('access');
+            if (access) {
+                setTimeout(() => {
+                    document.querySelector<HTMLElement>('[data-request-access]')?.click();
+                    if (access === 'invite') setTimeout(() => document.getElementById('access-tab-code')?.click(), 0);
+                }, 0);
+            } else if (new URLSearchParams(location.search).has('signin')) {
+                setTimeout(() => document.querySelector<HTMLElement>('[data-launch]')?.click(), 0);
+            }
+        }
         initTableSort(); // click-to-sort on every analysis table
         // Particle background disabled for enterprise aesthetic
         initVoice(async (clip, language) => { // voice typing: PRVAiL's own transcription; the recording is not kept

@@ -63,7 +63,7 @@ export async function onRequestGet({ request, env, data }) {
     if (!(await allowAttempt(env, `cov:${orgId}`, PER_ORG_PER_HOUR, 3600))) return json({ error: 'Too many requests. Try again shortly.' }, 429);
 
     const effective = withClientName(watchlist, client.name); // the saved watchlist (if any) plus the client's own name
-    const rows = await fetchCandidates(env.DB, effective, w.sinceTs, orgId, w.untilTs);
+    const rows = await fetchCandidates(env.DB, effective, w.sinceTs, orgId, w.untilTs, { clientName: client.name });
 
     if (u.searchParams.get('export') === 'csv') return exportCsv({ request, env, data, client, rows, effective, w, now });
 
@@ -73,7 +73,8 @@ export async function onRequestGet({ request, env, data }) {
         return json({ ...base, ...mentionsPage(rows, effective, { offset, limit }), offset, limit }, 200, { 'Cache-Control': 'no-store' });
     }
     const coverage = analyze(rows, effective, { days: w.days, now, windowStart: w.windowStart, windowEnd: w.windowEnd, storedTerms: watchlist ? watchlist.include : [] });
-    coverage.previous = await previousPeriod(env, { effective, orgId, w, now, current: rows });
+    if (rows.linkedinRelevance) coverage.linkedinRelevance = rows.linkedinRelevance;
+    coverage.previous = await previousPeriod(env, { effective, clientName: client.name, orgId, w, now, current: rows });
     track(env, 'coverage_view', [w.custom ? 'custom' : String(w.days)], [rows.length], orgId); // a client's coverage was opened
     return json({ ...base, coverage, generatedAt: now }, 200, { 'Cache-Control': 'no-store' });
 }
@@ -120,16 +121,16 @@ async function portfolio({ request, env, data, u }) {
  * Not offered for "all time" (nothing comes before it), and withheld when either period was cut short by the row cap, because comparing
  * a complete period with a partial one would show a change that is not real.
  */
-async function previousPeriod(env, { effective, orgId, w, current }) {
+async function previousPeriod(env, { effective, clientName, orgId, w, current }) {
     if (!w.custom && w.days >= ALL_TIME_DAYS) return null;
     if (current.truncated) return null;
     const length = w.untilTs ? w.untilTs - w.sinceTs : w.days * DAY;
     const since = w.sinceTs - length, until = w.sinceTs;
     if (since < dayStart(FIRST_DAY)) return null;
-    const rows = await fetchCandidates(env.DB, effective, since, orgId, until);
+    const rows = await fetchCandidates(env.DB, effective, since, orgId, until, { clientName });
     if (rows.truncated) return null;
     const ymd = (t) => new Date(t * 1000).toISOString().slice(0, 10);
-    return { ...summarize(rows, effective), from: ymd(since), to: ymd(until - 1) };
+    return { ...summarize(rows, effective), ...(rows.linkedinRelevance ? { linkedinRelevance: rows.linkedinRelevance } : {}), from: ymd(since), to: ymd(until - 1) };
 }
 
 // One spreadsheet cell. A value that starts with = + - @ (or a tab or return) would run as a formula when opened in Excel, so it gets a leading apostrophe.

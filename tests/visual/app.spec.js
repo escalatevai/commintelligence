@@ -138,22 +138,88 @@ test.describe('Boot', () => {
   });
 });
 
+test.describe('Dashboard evidence handoff', () => {
+  test('date-filtered negative evidence keeps the exact range and sentiment in Monitor', async ({ page, context }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('prvail.dash.start.tour', '1'); } catch { /* storage blocked */ } });
+    await signIn(page, context);
+
+    let comparisonEnd;
+    await page.route('**/api/overview*', async (route) => {
+      const response = await route.fetch();
+      const overview = await response.json();
+      comparisonEnd = overview.generatedAt;
+      overview.sentimentComparison = {
+        current: { tagged: 10, negative: 7 },
+        previous: { tagged: 10, negative: 1 },
+      };
+      await route.fulfill({ response, json: overview });
+    });
+
+    await page.getByRole('tab', { name: 'This week' }).click();
+    await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText(/Negative share rose 60 percentage points/)).toBeVisible();
+
+    const expectedFrom = comparisonEnd - 86400;
+    const expectedTo = comparisonEnd;
+    const evidenceRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '30'
+        && url.searchParams.get('sentiment') === 'Negative';
+    });
+    await page.getByRole('button', { name: 'Current period articles' }).click();
+    const evidenceUrl = new URL((await evidenceRequest).url());
+    expect(evidenceUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(evidenceUrl.searchParams.get('to')).toBe(String(expectedTo));
+
+    await expect(page.getByRole('heading', { name: 'Current period negative articles' })).toBeVisible();
+    const monitorRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/feed' && url.searchParams.get('limit') === '60';
+    });
+    await page.getByRole('button', { name: 'Open all in Monitor' }).click();
+    const monitorUrl = new URL((await monitorRequest).url());
+    expect(monitorUrl.searchParams.get('from')).toBe(String(expectedFrom));
+    expect(monitorUrl.searchParams.get('to')).toBe(String(expectedTo));
+    expect(monitorUrl.searchParams.get('sentiment')).toBe('Negative');
+    await expect(page.locator('#feed-period-filter')).toContainText('Date range:');
+    await expect(page.locator('#feed-filter-sentiment')).toHaveValue('Negative');
+  });
+});
+
 test.describe('Brand', () => {
-  // One teal primary across the landing and the app; indigo #6366F1 stays reserved for AI-assisted content.
-  test('landing CTA, app active nav and the primary button share the brand teal; AI keeps indigo', async ({ page, context }) => {
-    const TEAL = 'rgb(15, 118, 110)'; // #0F766E, the contrast-tested --brand-teal
+  // The app has one action colour: Tide green #0C5D24 with white text, in light and dark mode. The landing keeps its own
+  // bright amber call to action with near-black text. Indigo #6366F1 stays reserved for AI-assisted content.
+  test('the app primary is Tide green in both themes, the landing call to action stays amber, and AI keeps indigo', async ({ page, context }) => {
+    const GREEN = 'rgb(12, 93, 36)'; // #0C5D24, the app primary
+    const ON_FILL = 'rgb(255, 255, 255)'; // .btn-primary text
+    const MENU_WORD = 'rgb(138, 231, 178)'; // mint words on the ink rail
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(await page.locator('.nav-request').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
-    // The wordmark V is teal on the landing too, not the old amber gradient.
-    expect(await page.locator('.landing-logo .wm-v').evaluate((el) => getComputedStyle(el).color)).toBe(TEAL);
+    expect(await page.locator('.nav-request').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(234, 179, 8)');
 
     await page.addInitScript(() => { try { localStorage.setItem('prvail.dash.start.tour', '1'); } catch { /* storage blocked */ } });
     await signIn(page, context);
     await page.getByRole('tab', { name: 'This week' }).click();
     await expect(page.locator('#dash-export-content')).toBeVisible({ timeout: 60000 });
-    expect(await page.locator('.sub-nav-item.active').first().evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
-    expect(await page.locator('#dash-weekly-report').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(TEAL);
+    const report = page.locator('#dash-weekly-report');
+    expect(await report.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    // The row for the open screen is a quiet wash with mint words, not a solid block.
+    expect(await page.locator('.sub-nav-item.active').first().evaluate((el) => getComputedStyle(el).color)).toBe(MENU_WORD);
+    // The filled buttons read white on green in dark mode too, not near-black on the deep green.
+    await page.locator('#theme-toggle-button').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await report.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    expect(await report.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(254, 255, 255)');
+    const objective = page.getByRole('button', { name: 'Set an objective' });
+    await expect(objective).toBeVisible();
+    expect(await objective.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    // A dialog is appended to <body>, outside #app-container, and must take the same fill and text.
+    await page.locator('#feedback-open').first().click();
+    const send = page.getByRole('button', { name: 'Send feedback' });
+    await expect(send).toBeVisible();
+    expect(await send.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(GREEN);
+    expect(await send.evaluate((el) => getComputedStyle(el).color)).toBe(ON_FILL);
+    await page.keyboard.press('Escape');
     // Tailwind v4 serialises indigo-500 as oklch; older builds as rgb. Both are #6366F1.
     const aiBorder = await page.locator('.dash-ai-card').evaluate((el) => getComputedStyle(el).borderTopColor);
     expect(['rgb(99, 102, 241)', 'oklch(0.585 0.233 277.117)']).toContain(aiBorder);
@@ -184,11 +250,15 @@ test.describe('Layout', () => {
 });
 
 test.describe('Invite blast', () => {
+  // The passcode route allows 5 attempts per 15 minutes from one address. Every test comes from 127.0.0.1, so a parallel run
+  // spent that limit and the card never appeared. The harness now makes the admin session once at boot and serves it at
+  // /__login?admin=1, which is the same session the passcode route would return.
   test('the admin waitlist card offers Send invite and says plainly when outbound mail is unconfigured', async ({ page, context }) => {
     await page.addInitScript(() => { try { localStorage.setItem('prvail.wizard.done', '1'); } catch { /* storage blocked */ } });
-    await context.request.post('http://127.0.0.1:4173/api/auth/waitlist', { data: { email: 'blast@example.com', role: 'PR agency', acceptTerms: true } });
-    const res = await context.request.post('http://127.0.0.1:4173/api/auth/admin', { data: { passcode: 'harness-passcode-1' } });
-    const pair = res.headers()['set-cookie'].split(';')[0];
+    const res = await context.request.get('http://127.0.0.1:8788/__login?admin=1', { maxRedirects: 0 });
+    const raw = res.headers()['set-cookie'];
+    expect(raw, 'the harness must issue an admin session cookie').toBeTruthy();
+    const pair = raw.split(';')[0];
     const eq = pair.indexOf('=');
     await context.addCookies([{ name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), url: 'http://127.0.0.1:4173/' }]);
     await page.goto('/');
@@ -197,9 +267,16 @@ test.describe('Invite blast', () => {
     const card = page.locator('#team-access');
     await expect(card.locator('[data-access-invite]').first()).toBeVisible({ timeout: 30000 });
     await expect(card.locator('[data-access-invite-bulk]')).toBeVisible();
-    // Data density: a sticky head and tightened desktop rows on the real table.
-    expect(await card.locator('table thead th').first().evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-    expect(await card.locator('table tbody td').first().evaluate((el) => getComputedStyle(el).paddingTop)).toBe('8.8px');
+    // Data density: a sticky head and tightened desktop rows on the real table. Read both in one call: the waitlist
+    // refreshes on its own, so a stored element handle can be replaced between two reads.
+    const density = await page.evaluate(() => {
+      const el = document.querySelector('#team-access');
+      const th = el && el.querySelector('table thead th');
+      const td = el && el.querySelector('table tbody td');
+      return { head: th && getComputedStyle(th).position, pad: td && getComputedStyle(td).paddingTop };
+    });
+    expect(density.head).toBe('sticky');
+    expect(density.pad).toBe('8.8px');
     // The harness has no mail relay, so the honest outcome is a clear refusal, not a silent success.
     await card.locator('[data-access-invite]').first().click();
     await expect(page.getByText('Outbound email is not configured.')).toBeVisible({ timeout: 15000 });

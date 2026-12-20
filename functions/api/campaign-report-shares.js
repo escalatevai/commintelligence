@@ -1,4 +1,5 @@
 import { json, sha256 } from '../_lib/intel.js';
+import { appOrigin } from '../_lib/email.js';
 import { encryptSecret, decryptSecret, mfaConfigured } from '../_lib/totp.js';
 import { auditAs } from '../_lib/audit.js';
 import { requireOwner } from '../_lib/roles.js';
@@ -51,7 +52,7 @@ async function shareRow(env, origin, s, nowSec) {
 export async function onRequestGet({ request, env, data }) {
     const denied = requireOwner(data); if (denied) return denied;
     const nowSec = Math.floor(Date.now() / 1000);
-    const origin = new URL(request.url).origin;
+    const origin = appOrigin(request, env);
     const { results } = await env.DB.prepare(
         'SELECT id, snapshot_key AS snapshotKey, title, expires_at AS expiresAt, revoked_at AS revokedAt, views, last_viewed_at AS lastViewedAt, created_at AS createdAt, url_enc AS urlEnc FROM report_shares WHERE org_id = ? ORDER BY created_at DESC LIMIT 200',
     ).bind(data.auth.org.id).all();
@@ -99,7 +100,7 @@ export async function onRequestPost({ request, env, data }) {
     await env.DB.prepare('INSERT INTO report_shares (id, org_id, snapshot_key, title, token_hash, expires_at, created_by, created_at, url_enc) VALUES (?,?,?,?,?,?,?,?,?)')
         .bind(id, orgId, key, title, await sha256(token), nowSec + days * 86400, data.auth.user.id, nowSec, urlEnc).run();
     await auditAs(env, data, request, 'campaign.report_shared', title, `${days} days`);
-    return json({ ok: true, id, url: `${new URL(request.url).origin}/r/${token}`, expiresAt: nowSec + days * 86400 });
+    return json({ ok: true, id, url: `${appOrigin(request, env)}/r/${token}`, expiresAt: nowSec + days * 86400 });
 }
 
 export async function onRequestDelete({ request, env, data }) {

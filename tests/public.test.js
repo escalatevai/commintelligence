@@ -76,7 +76,7 @@ test('robots.txt: valid per RFC 9309, with explicit AI-crawler rules, the API al
     assert.deepEqual(signals(groupFor(robots, 'GPTBot')), { 'ai-train': 'no', search: 'no', 'ai-input': 'no' });
     for (const g of robots.groups) assert.equal(signals(g)['ai-train'], 'no', 'nobody may train on the content: ' + g.agents.join(', '));
 
-    assert.deepEqual(robots.sitemaps, ['https://prvail.my/sitemap.xml'], 'an absolute URL on the official domain');
+    assert.deepEqual(robots.sitemaps, ['https://prvail.my/sitemap.xml'], 'an absolute URL on the main domain');
     assert.ok(fs.existsSync(path.join(pub, 'sitemap.xml')), 'the sitemap it names exists');
 });
 

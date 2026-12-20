@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
         return json({ error: 'Too many sign-ups from this network. Try again later.' }, 429);
     }
 
-    if (!(await verifyTurnstile(env, b.turnstile, clientIp(request), new URL(request.url).hostname))) return json({ error: 'The bot check did not pass. Reload the page and try again.' }, 400);
+    if (!(await verifyTurnstile(env, b.turnstile, clientIp(request), new URL(appOrigin(request, env)).hostname))) return json({ error: 'The bot check did not pass. Reload the page and try again.' }, 400);
     if (b.acceptTerms !== true) return json({ error: 'Please accept the Terms of Service and Privacy Policy to continue.' }, 400);
     const email = String(b.email || '').trim().toLowerCase();
     const password = String(b.password || '');
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
 
     if (mustVerify) {
         const verifyToken = await createToken(env, userId, 'verify');
-        const url = `${appOrigin(request)}/?verify=${encodeURIComponent(verifyToken)}`;
+        const url = `${appOrigin(request, env)}/?verify=${encodeURIComponent(verifyToken)}`;
         const { text, html } = linkEmail({
             heading: 'Confirm your email address', lines: ['Welcome to PRVAIL. Confirm this email address to finish setting up your account.'],
             buttonText: 'Confirm email', url, footer: 'If you did not create an account, you can ignore this email.',

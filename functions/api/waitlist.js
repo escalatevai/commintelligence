@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env, data }) {
     const unused = await env.DB.prepare('SELECT COUNT(*) AS n FROM trial_invites WHERE used_at IS NULL AND revoked_at IS NULL AND expires_at > ?').bind(now).first();
     if (unused.n + targets.length > MAX_UNUSED) return json({ error: `At most ${MAX_UNUSED} unused trial links at once. Cancel some first.` }, 409);
 
-    const origin = appOrigin(request);
+    const origin = appOrigin(request, env);
     const sent = [], failed = [];
     for (const t of targets) {
         const raw = newTrialCode();

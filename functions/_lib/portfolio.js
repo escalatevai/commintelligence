@@ -35,7 +35,7 @@ export async function portfolioCoverage(env, auth, { days, now = Math.floor(Date
     for (let i = 0; i < stmts.length; i += CHUNK) results.push(...(await env.DB.batch(stmts.slice(i, i + CHUNK))));
 
     const rows = lists.map(({ c, wl }, i) => {
-        const all = shapeCandidates(results[2 * i].results, results[2 * i + 1].results);
+        const all = shapeCandidates(results[2 * i].results, results[2 * i + 1].results, { clientName: c.name, watchlist: wl });
         const partial = all.truncated && all.coveredFrom > since; // the newest stories do not even fill this period
         const comparable = !(all.truncated && all.coveredFrom > prevSince);
         const cur = findMentions(all.filter((r) => r.publishedAt >= since), wl).mentions; // newest first
@@ -46,6 +46,7 @@ export async function portfolioCoverage(env, auth, { days, now = Math.floor(Date
         return {
             id: c.id, name: c.name, industry: c.industry || '', hasWatchlist: !!parseStored(c.watchlist),
             ...tally(cur), previous: prev ? { mentions: prev.mentions, negative: prev.negative, tagged: prev.tagged, netSentiment: prev.netSentiment } : null,
+            ...(all.linkedinRelevance ? { linkedinRelevance: all.linkedinRelevance } : {}),
             series, partial,
             latestNegative: neg ? { title: String(neg.title).slice(0, 200), url: /^https?:\/\//i.test(neg.url || '') ? neg.url : null, source: neg.source, publishedAt: neg.publishedAt } : null,
         };

@@ -137,7 +137,10 @@ async function performance(container: HTMLElement, hooks: MarketingHooks) {
             out.append(k, el('h3', '', 'Mentions per day'), spark(r.byDay), el('h3', '', 'Sentiment'), mix(r.sentiment), el('h3', '', 'Outlets'), bars(r.topSources.map((s: any) => ({ name: s.source, n: s.n })), 'No outlets in this period.'));
             if (r.shareOfVoice.length > 1) out.append(el('h3', '', 'Share of voice'), bars(r.shareOfVoice.map((v: any) => ({ name: v.name, n: v.mentions, label: v.share === null ? '' : v.share + '%', highlight: v.isClient })), ''));
             if (r.truncated) out.appendChild(note('The period holds more stories than one request examines, so counts are a floor.', 'text-warning'));
-            out.appendChild(btn('Export PDF', 'btn btn-primary', () => void hooks.pdf({ client: r.client.name, campaign: r.campaign.name, status: r.campaign.status, from: r.from, to: r.to, previous: r.previous, mentions: r.mentions, before: r.before, delta: r.delta, sentiment: r.sentiment, netSentiment: r.netSentiment, beforeNet: r.beforeNet, byDay: r.byDay, topSources: r.topSources, shareOfVoice: r.shareOfVoice, latest: r.latest, truncated: r.truncated, plan: r.plan })));
+            const exportBtn = btn('Export PDF', 'btn btn-primary mk-export', () => void hooks.pdf({ client: r.client.name, campaign: r.campaign.name, status: r.campaign.status, from: r.from, to: r.to, previous: r.previous, mentions: r.mentions, before: r.before, delta: r.delta, sentiment: r.sentiment, netSentiment: r.netSentiment, beforeNet: r.beforeNet, byDay: r.byDay, topSources: r.topSources, shareOfVoice: r.shareOfVoice, latest: r.latest, truncated: r.truncated, plan: r.plan }));
+            // One primary action, top right (and full width under the title on a phone): the header holds it, not the end of a long page.
+            const head = container.querySelector('.view-header');
+            if (head) { head.querySelectorAll('.mk-export').forEach((n) => n.remove()); head.appendChild(exportBtn); } else out.appendChild(exportBtn);
         } catch (e: any) { out.replaceChildren(note(e.message, 'text-error')); }
     };
     sel.addEventListener('change', () => void go());

@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env, data }) {
     const days = Math.min(Math.max(parseInt(b.days, 10) || 30, 7), 180);
     const wl = withClientName(parseStored(client.watchlist), client.name);
     const now = Math.floor(Date.now() / 1000);
-    const rows = await fetchCandidates(env.DB, wl, now - days * DAY, orgId, null);
+    const rows = await fetchCandidates(env.DB, wl, now - days * DAY, orgId, null, { clientName: client.name });
     const coverage = analyze(rows, wl, { days, now });
     if (!coverage.mentions) return json({ error: `No stored coverage of ${client.name} in the last ${days} days, so there is nothing to ground a brief in. Widen the period or add watchlist terms.` }, 422);
     const quota = await consume(env, data.auth, 'ai_request');

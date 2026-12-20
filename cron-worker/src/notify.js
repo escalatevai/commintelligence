@@ -5,5 +5,5 @@ export async function notifyHub(env, kind, n = 1) {
         const stub = env.LIVE_HUB.get(env.LIVE_HUB.idFromName('main'));
         await stub.fetch('https://hub/publish', { method: 'POST', body: JSON.stringify({ type: 'coverage', kind, n, at: Math.floor(Date.now() / 1000) }) });
         return true;
-    } catch (e) { console.warn('live hub notify failed', String((e && e.message) || e).slice(0, 120)); return false; }
+    } catch (e) { console.warn(JSON.stringify({ level: 'warn', message: 'live hub notify failed', error: String((e && e.message) || e).slice(0, 120) })); return false; }
 }
