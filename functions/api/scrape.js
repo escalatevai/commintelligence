@@ -20,8 +20,8 @@ async function scrapeAndReply(env, url) {
             const status = e.code === 'invalid' || e.code === 'social' ? 400 : 422;
             return json({ error: e.message, code: e.code }, status);
         }
-        console.error('scrape failed', e && e.message);
-        return json({ error: 'Could not read that page. Try again later.', code: 'failed' }, 500);
+        console.error('scrape failed', e && e.message, e && e.code);
+        return json({ error: e.message || 'Could not read that page.', code: e && e.code || 'failed' }, 500);
     }
 }
 
