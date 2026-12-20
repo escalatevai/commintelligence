@@ -1,4 +1,4 @@
-// Page scraper for Claim Check: reads one public web page and caches it in D1 (scraped_sources), keyed by its address.
+// Page scraper for Claim Check: reads public web pages and caches them in D1 (scraped_sources), keyed by address.
 // The address comes from a user, and the server fetches it, so the same rules as client websites apply (functions/_lib/site.js):
 // public http/https addresses only (no IP addresses, local names or unusual ports), redirects followed by hand and re-checked,
 // a short timeout, a size cap and HTML only. In addition, robots.txt is honoured, the reader says who it is, and a page that answers with a block or a challenge is left alone: nothing here tries to get around one.
@@ -6,6 +6,7 @@ import { SiteError, isPublicHost, extractSignals, readCapped } from './site.js';
 import { READER_UA, robotsOk } from './pagereader.js';
 
 export const SCRAPED_CACHE_TTL = 24 * 3600; // seconds; a cached page older than this is read again
+export const MAX_PAGES = 5; // upper limit for one multi-page scrape
 const MAX_URL_CHARS = 300;
 const MAX_BYTES = 400 * 1024;
 const TIMEOUT_MS = 8000;
@@ -42,6 +43,35 @@ function publishedAtOf(html) {
     return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
 }
 
+const NEXT_LABEL = /^(next|next page|next\s*[»›>]+|older|older posts|continue|[»›])$/i;
+const NEXT_REL = /(^|\s)next(\s|$)/i;
+
+/** Same-host links that point to the next page of a series (rel="next", text "Next", "Older", "›"), in page order. */
+export function extractPaginationLinks(html, baseUrl, host) {
+    const out = [];
+    const source = String(html || '');
+    const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+    let m;
+    while ((m = re.exec(source))) {
+        const attrs = m[1];
+        const href = (attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i) || attrs.match(/\bhref\s*=\s*([^\s>]+)/i) || [])[1];
+        if (!href) continue;
+        const rel = (attrs.match(/\brel\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+        const aria = (attrs.match(/\baria-label\s*=\s*["']([^"']+)["']/i) || [])[1] || '';
+        const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const isNext = NEXT_REL.test(rel) || NEXT_LABEL.test(text) || NEXT_LABEL.test(aria.trim());
+        if (!isNext) continue;
+        let u;
+        try { u = new URL(href, baseUrl); } catch { continue; }
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') continue;
+        if (u.hostname.toLowerCase() !== String(host || '').toLowerCase()) continue;
+        u.hash = '';
+        const next = u.toString();
+        if (next !== baseUrl && !out.includes(next)) out.push(next);
+    }
+    return out;
+}
+
 /** Fetches the page as our reader, re-checking every redirect. Returns the HTML. Throws SiteError. */
 async function fetchHtml(url, fetchFn) {
     let current = url;
@@ -75,6 +105,7 @@ async function fetchHtml(url, fetchFn) {
     throw new SiteError('unreachable', 'The page redirected too many times.');
 }
 
+/** Reads one page and returns { page, links } where links are same-host next-page links (empty for PDFs). */
 async function scrapePageOnce(env, url, host, fetchFn, now) {
     // PDF support: if the URL ends with .pdf, fetch and extract text.
     if (url.toLowerCase().endsWith('.pdf')) {
@@ -101,7 +132,7 @@ async function scrapePageOnce(env, url, host, fetchFn, now) {
                 'INSERT INTO scraped_sources (url, title, description, text, source, published_at, fetched_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title = excluded.title, description = excluded.description, text = excluded.text, source = excluded.source, published_at = excluded.published_at, fetched_at = excluded.fetched_at'
             ).bind(url, title, description, pdfText, source, null, now).run();
         } catch (e) { console.warn('scraped_sources write failed', e && e.message); }
-        return { url, title, description, text: pdfText, source, publishedAt: null, cached: false };
+        return { page: { url, title, description, text: pdfText, source, publishedAt: null, cached: false }, links: [] };
     }
 
     const html = await fetchHtml(url, fetchFn);
@@ -117,14 +148,14 @@ async function scrapePageOnce(env, url, host, fetchFn, now) {
         ).bind(url, title, description, sig.text, source, publishedAt, now).run();
     } catch (e) { console.warn('scraped_sources write failed', e && e.message); }
 
-    return { url, title, description, text: sig.text, source, publishedAt, cached: false };
+    return {
+        page: { url, title, description, text: sig.text, source, publishedAt, cached: false },
+        links: extractPaginationLinks(html, url, host),
+    };
 }
 
-/**
- * Reads one public page, using the scraped_sources cache when it is fresh. Returns { url, title, description, text, source,
- * publishedAt, cached }. Throws SiteError in error cases: invalid, social, blocked, not_found, not_html, unreachable.
- */
-export async function scrapePage(env, input, { fetchFn = fetch, now = Math.floor(Date.now() / 1000), ttl = SCRAPED_CACHE_TTL, useCache = true } = {}) {
+/** Reads one page: cache check, robots check, retry on transient errors. Returns { page, links }. */
+async function scrapePageDetailed(env, input, { fetchFn = fetch, now = Math.floor(Date.now() / 1000), ttl = SCRAPED_CACHE_TTL, useCache = true } = {}) {
     const target = scrapeTarget(input);
     if (target.error) throw new SiteError(target.code, target.error);
     const { url, host } = target;
@@ -135,7 +166,7 @@ export async function scrapePage(env, input, { fetchFn = fetch, now = Math.floor
                 'SELECT url, title, description, text, source, published_at AS publishedAt, fetched_at AS fetchedAt FROM scraped_sources WHERE url = ?'
             ).bind(url).first();
             if (row && row.fetchedAt && now - row.fetchedAt < ttl) {
-                return { url: row.url, title: row.title, description: row.description, text: row.text, source: row.source, publishedAt: row.publishedAt, cached: true };
+                return { page: { url: row.url, title: row.title, description: row.description, text: row.text, source: row.source, publishedAt: row.publishedAt, cached: true }, links: [] };
             }
         } catch (e) { console.warn('scraped_sources read failed', e && e.message); }
     }
@@ -154,4 +185,54 @@ export async function scrapePage(env, input, { fetchFn = fetch, now = Math.floor
         }
     }
     throw lastError;
+}
+
+/**
+ * Reads one public page, using the scraped_sources cache when it is fresh. Returns { url, title, description, text, source,
+ * publishedAt, cached }. Throws SiteError in error cases: invalid, blocked, not_found, not_html, unreachable.
+ */
+export async function scrapePage(env, input, opts = {}) {
+    const { page } = await scrapePageDetailed(env, input, opts);
+    return page;
+}
+
+/**
+ * Reads a page and up to maxPages - 1 more pages linked by "next" links on the same host.
+ * Returns { url, title, description, text, source, publishedAt, cached, pages, pageCount } where `text` joins all pages
+ * and `pages` lists each page read. Multi-page reads are not cached across calls so that the links are fresh.
+ * A failed next page ends the chain early; pages already read are still returned.
+ */
+export async function scrapePages(env, input, { maxPages = 1, fetchFn = fetch, now = Math.floor(Date.now() / 1000), ttl = SCRAPED_CACHE_TTL, useCache = true } = {}) {
+    const wanted = Math.min(Math.max(1, Math.floor(Number(maxPages) || 1)), MAX_PAGES);
+    if (wanted <= 1) {
+        const page = await scrapePage(env, input, { fetchFn, now, ttl, useCache });
+        return { ...page, pages: [page], pageCount: 1 };
+    }
+
+    const target = scrapeTarget(input);
+    if (target.error) throw new SiteError(target.code, target.error);
+    const opts = { fetchFn, now, ttl, useCache: false };
+
+    const visited = new Set([target.url]);
+    const first = await scrapePageDetailed(env, target.url, opts);
+    const pages = [first.page];
+    const queue = [...first.links];
+
+    while (pages.length < wanted && queue.length) {
+        const next = queue.shift();
+        if (visited.has(next)) continue;
+        visited.add(next);
+        try {
+            const more = await scrapePageDetailed(env, next, opts);
+            pages.push(more.page);
+            for (const link of more.links) if (!visited.has(link)) queue.push(link);
+        } catch (e) {
+            console.warn('multi-page scrape stopped', next, (e && e.code) || (e && e.message));
+            break;
+        }
+    }
+
+    const firstPage = pages[0];
+    const text = pages.map((p) => p.text || '').filter(Boolean).join('\n\n');
+    return { ...firstPage, text, pages, pageCount: pages.length };
 }

@@ -208,3 +208,94 @@ test('scrape endpoint: a redirect to an unsafe host is rejected', async () => {
         assert.ok(!m.calls.some((c) => c.url === 'https://127.0.0.1/secret'), 'the unsafe redirect target is never fetched');
     } finally { m.restore(); }
 });
+
+const pagedHtml = (n, next) => '<!doctype html><html><head><title>Story page ' + n + '</title></head><body><h1>Story page ' + n + '</h1>'
+    + '<p>Body text of page ' + n + '.</p>'
+    + (next ? '<a rel="next" href="' + next + '">Next</a>' : '') + '</body></html>';
+
+test('scrape endpoint: pages option follows next links on the same host up to the limit', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Multi Page Agency' });
+    const p1 = 'https://example.com/news/story';
+    const p2 = 'https://example.com/news/story?page=2';
+    const p3 = 'https://example.com/news/story?page=3';
+    const p4 = 'https://example.com/news/story?page=4';
+    const m = mockFetch({
+        [p1]: () => page(pagedHtml(1, p2)),
+        [p2]: () => page(pagedHtml(2, p3)),
+        [p3]: () => page(pagedHtml(3, p4)),
+        [p4]: () => page(pagedHtml(4, null)),
+    });
+    try {
+        const r = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(p1) + '&pages=3', cookie: u.cookie });
+        assert.equal(r.status, 200);
+        assert.equal(r.body.pageCount, 3);
+        assert.deepEqual(r.body.pages.map((p) => p.url), [p1, p2, p3]);
+        assert.equal(r.body.title, 'Story page 1');
+        assert.match(r.body.text, /page 1/);
+        assert.match(r.body.text, /page 2/);
+        assert.match(r.body.text, /page 3/);
+        assert.doesNotMatch(r.body.text, /page 4/);
+        assert.ok(!m.calls.some((c) => c.url === p4), 'the page after the limit is not fetched');
+        assert.equal(env.sql.prepare('SELECT COUNT(*) AS n FROM scraped_sources').get().n, 3, 'each page is cached');
+
+        // POST accepts pages too.
+        const posted = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: p1, pages: 2 } });
+        assert.equal(posted.status, 200);
+        assert.equal(posted.body.pageCount, 2);
+    } finally { m.restore(); }
+});
+
+test('scrape endpoint: default pages is 1 and a bad pages value is refused', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Page Limit Agency' });
+    const p1 = 'https://example.com/news/story';
+    const p2 = 'https://example.com/news/story?page=2';
+    const m = mockFetch({ [p1]: () => page(pagedHtml(1, p2)), [p2]: () => page(pagedHtml(2, null)) });
+    try {
+        const one = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(p1), cookie: u.cookie });
+        assert.equal(one.status, 200);
+        assert.equal(one.body.pageCount, 1);
+        assert.ok(!m.calls.some((c) => c.url === p2), 'next page is not fetched when pages is not set');
+
+        for (const bad of ['0', '6', 'abc', '1.5']) {
+            const r = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(p1) + '&pages=' + bad, cookie: u.cookie });
+            assert.equal(r.status, 400, bad);
+            assert.equal(r.body.code, 'invalid', bad);
+        }
+        const badPost = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: p1, pages: 10 } });
+        assert.equal(badPost.status, 400);
+        assert.equal(badPost.body.code, 'invalid');
+    } finally { m.restore(); }
+});
+
+test('scrape endpoint: a next link to another host is ignored', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Host Guard Agency' });
+    const p1 = 'https://example.com/news/story';
+    const otherHost = 'https://other.example.net/news/story?page=2';
+    const m = mockFetch({ [p1]: () => page(pagedHtml(1, otherHost)) });
+    try {
+        const r = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(p1) + '&pages=3', cookie: u.cookie });
+        assert.equal(r.status, 200);
+        assert.equal(r.body.pageCount, 1);
+        assert.ok(!m.calls.some((c) => c.url === otherHost), 'links on another host are never followed');
+    } finally { m.restore(); }
+});
+
+test('scrape endpoint: a failed next page ends the chain and keeps the pages already read', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Broken Chain Agency' });
+    const p1 = 'https://example.com/news/story';
+    const p2 = 'https://example.com/news/story?page=2';
+    const m = mockFetch({
+        [p1]: () => page(pagedHtml(1, p2)),
+        [p2]: () => page('not found', { status: 404 }),
+    });
+    try {
+        const r = await api(env, 'scrape', 'GET', { qs: '?url=' + encodeURIComponent(p1) + '&pages=3', cookie: u.cookie });
+        assert.equal(r.status, 200);
+        assert.equal(r.body.pageCount, 1);
+        assert.equal(r.body.title, 'Story page 1');
+    } finally { m.restore(); }
+});
