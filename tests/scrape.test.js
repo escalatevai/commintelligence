@@ -165,3 +165,41 @@ test('claim check: an unreadable link does not stop the check', async () => {
         assert.equal(stored.evidence_json, '[]');
     } finally { m.restore(); }
 });
+
+test('scrape endpoint: POST refuses social hosts and unsafe addresses without fetching', async () => {
+    const env = makeEnv({ extra: { CACHE: undefined } });
+    const u = await signUp(env, { orgName: 'Post Guard Agency' });
+    const m = mockFetch({});
+    try {
+        const social = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: 'https://www.facebook.com/x/posts/1' } });
+        assert.equal(social.status, 400);
+        assert.equal(social.body.code, 'social');
+        const unsafe = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: 'https://127.0.0.1/x' } });
+        assert.equal(unsafe.status, 400);
+        assert.equal(unsafe.body.code, 'invalid');
+        const local = await api(env, 'scrape', 'POST', { cookie: u.cookie, body: { url: 'http://localhost:8080/x' } });
+        assert.equal(local.status, 400);
+        assert.equal(local.body.code, 'invalid');
+        assert.equal(m.calls.length, 0, 'nothing is fetched for refused addresses');
+    } finally { m.restore(); }
+});
+
+test('claim check: an unsafe link is skipped like a social one', async () => {
+    const prompts = [];
+    const env = makeEnv({
+        extra: { CACHE: undefined },
+        ai: { run: async (_model, input) => { prompts.push(JSON.stringify(input)); return { response: JSON.stringify({ verdict: 'Supported', confidence: 'high', reasoning: 'The page confirms it.', risk: 'Low', riskReason: '', supporting: [1], contradicting: [] }) }; } },
+    });
+    const u = await signUp(env, { orgName: 'Unsafe Skip Agency' });
+    const m = mockFetch({ [ARTICLE_URL]: () => page(ARTICLE_HTML) });
+    try {
+        const r = await api(env, 'claim', 'POST', { cookie: u.cookie, body: { claim: 'Malaysia will keep fuel subsidies in 2027.', urls: [ARTICLE_URL, 'http://localhost/x', 'https://127.0.0.1/y'] } });
+        assert.equal(r.status, 200);
+        assert.equal(r.body.verdict, 'Supported');
+        assert.equal(r.body.evidence.length, 1, 'only the readable page is evidence; unsafe links are skipped');
+        assert.equal(r.body.evidence[0].title, 'Fuel subsidy story | Bernama');
+        assert.ok(!m.calls.some((c) => /localhost|127\.0\.0\.1/.test(c.url)), 'unsafe addresses are not fetched');
+        const stored = env.sql.prepare('SELECT evidence_json FROM claim_checks WHERE org_id = ? ORDER BY created_at DESC').get(u.org.id);
+        assert.equal(JSON.parse(stored.evidence_json).length, 1);
+    } finally { m.restore(); }
+});
