@@ -128,6 +128,8 @@ const REVIEWED_WITHOUT_ORG = [
     { file: 'functions/_lib/auth.js', startsWith: 'DELETE FROM audit_log WHERE created_at', why: SYSTEM_JOB + ' (audit retention)' },
     { file: 'functions/_lib/auth.js', startsWith: 'DELETE FROM invites WHERE expires_at', why: SYSTEM_JOB },
     { file: 'functions/_lib/auth.js', startsWith: 'DELETE FROM sessions WHERE user_id', why: 'ends one person\'s own sessions (their password changed or they were removed)' },
+    { file: 'functions/_lib/rechecks.js', startsWith: 'SELECT * FROM rechecks WHERE active = 1 AND next_at', why: SYSTEM_JOB + ' (the scheduler picks every due watch; each row is then updated with its own org_id)' },
+    { file: 'functions/_lib/retention.js', startsWith: 'SELECT org_id, audit_days, vision_days, webhook_days FROM org_retention', why: SYSTEM_JOB + ' (the daily cleanup applies each organisation\'s own rule; each delete is then scoped to one org_id)' },
     { file: 'functions/api/feedback.js', startsWith: 'SELECT id, email, screen, rating, message, created_at AS createdAt FROM feedback', why: 'site admin only (requireSiteAdmin): reads the testers\' feedback across organisations' },
     { file: 'functions/api/pilot-digest.js', startsWith: 'SELECT COUNT(*) AS issued,', why: PLATFORM_ADMIN + ' (the pilot digest counts trial links across organisations)', ensures: /requireSiteAdmin/ },
     { file: 'functions/api/pilot-digest.js', startsWith: 'SELECT COUNT(*) AS total, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS recent, AVG(rating)', why: PLATFORM_ADMIN + ' (the pilot digest summarises tester feedback across organisations)', ensures: /requireSiteAdmin/ },

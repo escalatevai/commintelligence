@@ -21,34 +21,45 @@ import * as r17 from '../auth/reset.js';
 import * as r18 from '../auth/signup.js';
 import * as r19 from '../auth/verify.js';
 import * as r20 from '../auth/waitlist.js';
-import * as r21 from '../cases.js';
-import * as r22 from '../claim.js';
-import * as r23 from '../client-detect.js';
-import * as r24 from '../client-logo.js';
-import * as r25 from '../clients.js';
-import * as r26 from '../cron/alerts.js';
-import * as r27 from '../cron/backup.js';
-import * as r28 from '../cron/webhooks.js';
-import * as r29 from '../detect.js';
-import * as r30 from '../event.js';
-import * as r31 from '../evidence.js';
-import * as r32 from '../feedback.js';
-import * as r33 from '../health.js';
-import * as r34 from '../keys.js';
-import * as r35 from '../mfa.js';
-import * as r36 from '../org.js';
-import * as r37 from '../org-data.js';
-import * as r38 from '../pilot-digest.js';
-import * as r39 from '../plan.js';
-import * as r40 from '../scrape.js';
-import * as r41 from '../sessions.js';
-import * as r42 from '../speech.js';
-import * as r43 from '../stream.js';
-import * as r44 from '../team.js';
-import * as r45 from '../trials.js';
-import * as r46 from '../vision/analyze.js';
-import * as r47 from '../waitlist.js';
-import * as r48 from '../webhooks.js';
+import * as r21 from '../batch.js';
+import * as r22 from '../cases.js';
+import * as r23 from '../claim.js';
+import * as r24 from '../client-detect.js';
+import * as r25 from '../client-logo.js';
+import * as r26 from '../clients.js';
+import * as r27 from '../cron/alerts.js';
+import * as r28 from '../cron/backup.js';
+import * as r29 from '../cron/rechecks.js';
+import * as r30 from '../cron/webhooks.js';
+import * as r31 from '../detect.js';
+import * as r32 from '../event.js';
+import * as r33 from '../evidence.js';
+import * as r34 from '../face.js';
+import * as r35 from '../feedback.js';
+import * as r36 from '../health.js';
+import * as r37 from '../keys.js';
+import * as r38 from '../lipsync.js';
+import * as r39 from '../mfa.js';
+import * as r40 from '../org.js';
+import * as r41 from '../org-data.js';
+import * as r42 from '../pilot-digest.js';
+import * as r43 from '../plan.js';
+import * as r44 from '../rechecks.js';
+import * as r45 from '../retention.js';
+import * as r46 from '../scrape.js';
+import * as r47 from '../scrape-analytics.js';
+import * as r48 from '../scrape-history.js';
+import * as r49 from '../scrape-search.js';
+import * as r50 from '../scrape-webhook.js';
+import * as r51 from '../sessions.js';
+import * as r52 from '../siem.js';
+import * as r53 from '../speech.js';
+import * as r54 from '../stream.js';
+import * as r55 from '../team.js';
+import * as r56 from '../trials.js';
+import * as r57 from '../vision/analyze.js';
+import * as r58 from '../waitlist.js';
+import * as r59 from '../webhooks.js';
 
 export const ROUTES = {
     '/api/admin/erase-tenant': r0,
@@ -72,32 +83,43 @@ export const ROUTES = {
     '/api/auth/signup': r18,
     '/api/auth/verify': r19,
     '/api/auth/waitlist': r20,
-    '/api/cases': r21,
-    '/api/claim': r22,
-    '/api/client-detect': r23,
-    '/api/client-logo': r24,
-    '/api/clients': r25,
-    '/api/cron/alerts': r26,
-    '/api/cron/backup': r27,
-    '/api/cron/webhooks': r28,
-    '/api/detect': r29,
-    '/api/event': r30,
-    '/api/evidence': r31,
-    '/api/feedback': r32,
-    '/api/health': r33,
-    '/api/keys': r34,
-    '/api/mfa': r35,
-    '/api/org': r36,
-    '/api/org-data': r37,
-    '/api/pilot-digest': r38,
-    '/api/plan': r39,
-    '/api/scrape': r40,
-    '/api/sessions': r41,
-    '/api/speech': r42,
-    '/api/stream': r43,
-    '/api/team': r44,
-    '/api/trials': r45,
-    '/api/vision/analyze': r46,
-    '/api/waitlist': r47,
-    '/api/webhooks': r48,
+    '/api/batch': r21,
+    '/api/cases': r22,
+    '/api/claim': r23,
+    '/api/client-detect': r24,
+    '/api/client-logo': r25,
+    '/api/clients': r26,
+    '/api/cron/alerts': r27,
+    '/api/cron/backup': r28,
+    '/api/cron/rechecks': r29,
+    '/api/cron/webhooks': r30,
+    '/api/detect': r31,
+    '/api/event': r32,
+    '/api/evidence': r33,
+    '/api/face': r34,
+    '/api/feedback': r35,
+    '/api/health': r36,
+    '/api/keys': r37,
+    '/api/lipsync': r38,
+    '/api/mfa': r39,
+    '/api/org': r40,
+    '/api/org-data': r41,
+    '/api/pilot-digest': r42,
+    '/api/plan': r43,
+    '/api/rechecks': r44,
+    '/api/retention': r45,
+    '/api/scrape': r46,
+    '/api/scrape-analytics': r47,
+    '/api/scrape-history': r48,
+    '/api/scrape-search': r49,
+    '/api/scrape-webhook': r50,
+    '/api/sessions': r51,
+    '/api/siem': r52,
+    '/api/speech': r53,
+    '/api/stream': r54,
+    '/api/team': r55,
+    '/api/trials': r56,
+    '/api/vision/analyze': r57,
+    '/api/waitlist': r58,
+    '/api/webhooks': r59,
 };

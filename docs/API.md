@@ -29,6 +29,7 @@ Every route under `/api` passes through `functions/api/_middleware.js`, which ad
 | `/api/auth/signup` | POST | anyone (rate-limited) | - | own entries | yes | - |
 | `/api/auth/verify` | POST | anyone (rate-limited) | - | n/a (auth flow) | yes | - |
 | `/api/auth/waitlist` | POST | anyone (rate-limited) | - | n/a (auth flow) | yes | - |
+| `/api/batch` | POST | signed in | blocked | automatic | yes | yes |
 | `/api/cases` | GET, POST, PATCH | signed in | blocked | specific entries | - | - |
 | `/api/claim` | GET, POST | signed in | blocked | automatic | yes | yes |
 | `/api/client-detect` | POST | signed in | blocked | exempt (see middleware) | yes | yes |
@@ -36,20 +37,30 @@ Every route under `/api` passes through `functions/api/_middleware.js`, which ad
 | `/api/clients` | GET, POST, PATCH, DELETE | signed in; owner for some actions | blocked | specific entries | - | yes |
 | `/api/cron/alerts` | POST | cron secret | - | n/a (system) | - | - |
 | `/api/cron/backup` | POST | cron secret | - | n/a (system) | - | - |
+| `/api/cron/rechecks` | POST | cron secret | - | n/a (system) | - | - |
 | `/api/cron/webhooks` | POST | cron secret | - | n/a (system) | - | - |
 | `/api/detect` | POST | signed in | blocked | exempt (see middleware) | yes | yes |
 | `/api/event` | POST | signed in | blocked | automatic | yes | - |
 | `/api/evidence` | GET, POST | signed in | blocked | specific entries | - | - |
+| `/api/face` | POST | signed in | blocked | automatic | yes | - |
 | `/api/feedback` | POST, GET | platform admin | blocked | automatic | yes | - |
 | `/api/health` | GET | anyone | - | - | - | - |
 | `/api/keys` | GET, POST, DELETE | signed in; owner for some actions | blocked | specific entries | - | - |
+| `/api/lipsync` | POST | signed in | blocked | automatic | yes | - |
 | `/api/mfa` | GET, POST | signed in | yes (own security) | specific entries | yes | - |
 | `/api/org-data` | GET, DELETE | signed in; owner for some actions | blocked | exempt (see middleware) | yes | - |
 | `/api/org` | GET, PATCH | signed in; owner for some actions | blocked | specific entries | - | - |
 | `/api/pilot-digest` | GET | platform admin | - | - | - | - |
 | `/api/plan` | GET | signed in | - | - | - | - |
+| `/api/rechecks` | GET, POST, PATCH, DELETE | signed in | blocked | specific entries | yes | - |
+| `/api/retention` | GET, PUT, DELETE | signed in; owner for some actions | blocked | specific entries | - | - |
+| `/api/scrape-analytics` | GET | signed in | - | - | - | - |
+| `/api/scrape-history` | GET | signed in | - | - | - | - |
+| `/api/scrape-search` | GET | signed in | - | - | - | - |
+| `/api/scrape-webhook` | POST | signed in | blocked | automatic | yes | - |
 | `/api/scrape` | GET, POST | signed in | blocked | automatic | yes | - |
 | `/api/sessions` | GET, DELETE | signed in | yes (own security) | specific entries | - | - |
+| `/api/siem` | GET | signed in; owner for some actions | - | - | - | - |
 | `/api/speech` | POST | signed in | blocked | automatic | yes | yes |
 | `/api/stream` | GET, PATCH, POST | signed in | blocked | automatic | yes | yes |
 | `/api/team` | GET, POST, DELETE, PATCH | signed in; owner for some actions | blocked | specific entries | yes | - |

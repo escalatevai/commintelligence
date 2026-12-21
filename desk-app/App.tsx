@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import {
   Activity, BarChart3, BellRing, BookOpen, Building2, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, FolderOpen, ImageOff, Layers, Lightbulb,
   LogOut, MapPin, Megaphone, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Send, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
-  Ellipsis, Siren, Sparkles, Target, TrendingUp, UserPlus, Users,
+  Ellipsis, Siren, Sparkles, Target, TrendingUp, UserPlus, Users, ScanFace, Files, CalendarClock, Plug,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -29,6 +29,10 @@ import { Feeds } from './pages/Feeds'
 import { Guide } from './pages/Guide'
 import { Ideas } from './pages/Ideas'
 import { ImageCheck } from './pages/ImageCheck'
+import { FaceCheck } from './pages/FaceCheck'
+import { BatchReview } from './pages/BatchReview'
+import { Rechecks } from './pages/Rechecks'
+import { Integrations } from './pages/Integrations'
 import { Indicators } from './pages/Indicators'
 import { LiveFeed } from './pages/LiveFeed'
 import { Methodology } from './pages/Methodology'
@@ -56,9 +60,9 @@ type Me =
 type Section =
   | 'today' | 'livefeed' | 'coverage' | 'clippings' | 'feeds' | 'reports'
   | 'clients' | 'drafts' | 'campaigns' | 'approvals' | 'calendar' | 'campaignperf' | 'competitors' | 'ideas' | 'pitches' | 'contacts' | 'newsroom'
-  | 'regions' | 'sectors' | 'audio' | 'imagecheck' | 'claim' | 'scrapehistory' | 'cases' | 'risk' | 'scenario' | 'r3' | 'reputation'
+  | 'regions' | 'sectors' | 'audio' | 'imagecheck' | 'face' | 'batch' | 'claim' | 'rechecks' | 'scrapehistory' | 'cases' | 'risk' | 'scenario' | 'r3' | 'reputation'
   | 'objectives' | 'indicators' | 'guide' | 'methodology'
-  | 'team' | 'settings' | 'audit'
+  | 'team' | 'settings' | 'audit' | 'integrations'
 
 type NavItem = { key: Section; label: string; icon: LucideIcon }
 
@@ -97,7 +101,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { key: 'sectors', label: 'Sector Analysis', icon: Layers },
       { key: 'audio', label: 'Audio Coverage', icon: Mic },
       { key: 'imagecheck', label: 'Image Check', icon: ImageOff },
+      { key: 'face', label: 'Face & Expression', icon: ScanFace },
+      { key: 'batch', label: 'Batch Review', icon: Files },
       { key: 'claim', label: 'Claim Check', icon: SearchCheck },
+      { key: 'rechecks', label: 'Scheduled Re-checks', icon: CalendarClock },
       { key: 'scrapehistory', label: 'Scrape History', icon: History },
       { key: 'cases', label: 'Case Files', icon: FolderOpen },
       { key: 'risk', label: 'Risk Summary', icon: ShieldAlert },
@@ -120,6 +127,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { key: 'team', label: 'Members & Invites', icon: UserPlus },
       { key: 'settings', label: 'Settings', icon: SettingsIcon },
+      { key: 'integrations', label: 'SIEM & Webhooks', icon: Plug },
       { key: 'audit', label: 'Audit Log', icon: ScrollText },
     ],
   },
@@ -137,9 +145,9 @@ const groupOf = (key: Section) => NAV.find((g) => g.items.some((i) => i.key === 
 
 function Wordmark() {
   return (
-    <span className="flex items-baseline gap-1 text-[22px] font-semibold tracking-[-0.02em] text-fg">
-      PR<span className="text-brand-text">V</span>AiL
-    </span>
+          <span className="flex items-baseline gap-1 text-[22px] font-medium tracking-[-0.01em] text-[#5f6368]">
+          PR<span className="text-brand-text">V</span>AiL
+      </span>
   )
 }
 
@@ -305,6 +313,14 @@ export function App() {
         return <Audio />
       case 'imagecheck':
         return <ImageCheck />
+      case 'face':
+        return <FaceCheck />
+      case 'batch':
+        return <BatchReview />
+      case 'rechecks':
+        return <Rechecks />
+      case 'integrations':
+        return <Integrations />
       case 'claim':
         return <ClaimCheck />
       case 'scrapehistory':
@@ -340,7 +356,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-[64px] max-w-[1440px] items-center gap-4 px-4 sm:px-6">
           <Wordmark />
           <span className="hidden h-5 w-px bg-line-strong sm:block" />
@@ -363,7 +379,7 @@ export function App() {
           <nav aria-label="Desk" className="sticky top-[88px] max-h-[calc(100vh-108px)] overflow-y-auto pb-6 pr-1">
             {NAV.map((group) => (
               <div key={group.group}>
-                <p className="px-3 pb-1 pt-4 text-[10.5px] font-medium uppercase tracking-[0.1em] text-faint first:pt-0">{group.group}</p>
+                <p className="px-4 pb-1 pt-4 text-[11px] font-medium uppercase tracking-[0.08em] text-faint first:pt-0">{group.group}</p>
                 <div className="flex flex-col gap-0.5">
                   {group.items.map((item) => {
                     const on = item.key === section
@@ -375,8 +391,8 @@ export function App() {
                         aria-current={on ? 'page' : undefined}
                         className={
                           on
-                            ? 'flex h-9 items-center gap-2.5 rounded-control bg-brand/12 px-3 text-left text-[13.5px] text-fg'
-                            : 'flex h-9 items-center gap-2.5 rounded-control px-3 text-left text-[13.5px] text-muted transition-colors hover:bg-white/5 hover:text-fg'
+                            ? 'flex h-10 items-center gap-3 rounded-full bg-[#e8f0fe] px-4 text-left text-[13.5px] font-medium text-[#1967d2]'
+                            : 'flex h-10 items-center gap-3 rounded-full px-4 text-left text-[13.5px] text-muted transition-colors hover:bg-[#f1f3f4] hover:text-fg'
                         }
                       >
                         <item.icon className={on ? 'size-4 shrink-0 text-brand-text' : 'size-4 shrink-0'} aria-hidden />
@@ -399,9 +415,9 @@ export function App() {
                 onClick={() => setSection(item.key)}
                 aria-current={item.key === section ? 'page' : undefined}
                 className={
-                  item.key === section
-                    ? 'inline-flex h-11 shrink-0 items-center rounded-full border border-brand/40 bg-brand/12 px-4 text-[14px] text-brand-text'
-                    : 'inline-flex h-11 shrink-0 items-center rounded-full border border-line px-4 text-[14px] text-muted'
+                                      item.key === section
+                      ? 'inline-flex h-10 shrink-0 items-center rounded-full border border-transparent bg-[#e8f0fe] px-4 text-[14px] font-medium text-[#1967d2]'
+                      : 'inline-flex h-10 shrink-0 items-center rounded-full border border-line px-4 text-[14px] text-muted'
                 }
               >
                 {item.label}
@@ -413,7 +429,7 @@ export function App() {
         </main>
       </div>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {TABS.map((t) => {
           const on = groupOf(section).group === t.group
           return (
