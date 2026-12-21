@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Activity, BarChart3, BellRing, BookOpen, Building2, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, FolderOpen, ImageOff, Layers, Lightbulb,
   LogOut, MapPin, Megaphone, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Send, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
   Ellipsis, Siren, Sparkles, Target, TrendingUp, UserPlus, Users, ScanFace, Files, CalendarClock, Plug,
+  Search, ChevronRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -143,6 +144,9 @@ const TABS: { group: string; label: string; icon: LucideIcon }[] = [
   { group: 'Measure', label: 'Measure', icon: Target },
 ]
 const groupOf = (key: Section) => NAV.find((g) => g.items.some((i) => i.key === key))!
+const ALL_ITEMS = NAV.flatMap((g) => g.items.map((item) => ({ ...item, group: g.group })))
+const sectionFromHash = (hash: string): Section | null =>
+  ALL_ITEMS.find((item) => item.key === hash.replace(/^#/, ''))?.key ?? null
 
 function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const [mode, setMode] = useState<'password' | 'admin'>('password')
@@ -235,8 +239,12 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
 
 export function App() {
   const [me, setMe] = useState<Me | null>(null)
-  const [section, setSection] = useState<Section>('clients')
+  const [section, setSection] = useState<Section>(() => sectionFromHash(window.location.hash) ?? 'clients')
   const [menu, setMenu] = useState(false)
+  const [jumpOpen, setJumpOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [jumpIndex, setJumpIndex] = useState(0)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const load = useCallback(() => {
     get<Me>('/api/auth/me')
@@ -245,6 +253,63 @@ export function App() {
   }, [])
 
   useEffect(load, [load])
+
+  // Each screen has its own link (#clients, #audit), so refresh, share and Back work.
+  const go = useCallback((next: Section) => {
+    setSection(next)
+    setMenu(false)
+    setJumpOpen(false)
+    if (window.location.hash !== `#${next}`) window.history.pushState(null, '', `#${next}`)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  useEffect(() => {
+    const onHistory = () => {
+      const next = sectionFromHash(window.location.hash)
+      if (next) setSection(next)
+    }
+    window.addEventListener('hashchange', onHistory)
+    window.addEventListener('popstate', onHistory)
+    return () => {
+      window.removeEventListener('hashchange', onHistory)
+      window.removeEventListener('popstate', onHistory)
+    }
+  }, [])
+
+  // Ctrl+K or Cmd+K opens quick jump. Escape closes it.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setQuery('')
+        setJumpIndex(0)
+        setJumpOpen((open) => !open)
+      } else if (event.key === 'Escape') {
+        setJumpOpen(false)
+        setMenu(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    if (jumpOpen) requestAnimationFrame(() => searchRef.current?.focus())
+  }, [jumpOpen])
+
+  const openJump = () => {
+    setQuery('')
+    setJumpIndex(0)
+    setJumpOpen(true)
+  }
+
+  const jumpResults = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return ALL_ITEMS
+    return ALL_ITEMS.filter((item) => `${item.label} ${item.group}`.toLowerCase().includes(q))
+  }, [query])
+
+  const labelOf = (key: Section) => ALL_ITEMS.find((item) => item.key === key)?.label ?? ''
 
   if (!me) {
     return (
@@ -355,6 +420,16 @@ export function App() {
           <span className="hidden h-5 w-px bg-line-strong sm:block" />
           <span className="hidden text-[13.5px] text-muted sm:block">{me.org.name}</span>
           <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openJump}
+              aria-label="Search screens"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <Search className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Search screens</span>
+              <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] text-faint md:inline">Ctrl K</kbd>
+            </button>
             <span className="hidden items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] text-muted sm:inline-flex">
               <ShieldCheck className="size-3.5 text-brand-text" aria-hidden />
               {me.role}
@@ -380,7 +455,7 @@ export function App() {
                       <button
                         key={item.key}
                         type="button"
-                        onClick={() => setSection(item.key)}
+                        onClick={() => go(item.key)}
                         aria-current={on ? 'page' : undefined}
                         className={
                           on
@@ -399,13 +474,18 @@ export function App() {
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">
+        <main id="main" className="min-w-0 flex-1">
+          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12.5px] text-faint">
+            <span>{groupOf(section).group}</span>
+            <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+            <span className="font-medium text-muted">{labelOf(section)}</span>
+          </nav>
           <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden" role="navigation" aria-label="Screens in this section">
             {groupOf(section).items.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setSection(item.key)}
+                onClick={() => go(item.key)}
                 aria-current={item.key === section ? 'page' : undefined}
                 className={
                                       item.key === section
@@ -429,7 +509,7 @@ export function App() {
             <button
               key={t.group}
               type="button"
-              onClick={() => (on ? window.scrollTo({ top: 0, behavior: 'smooth' }) : setSection(NAV.find((g) => g.group === t.group)!.items[0].key))}
+              onClick={() => (on ? window.scrollTo({ top: 0, behavior: 'smooth' }) : go(NAV.find((g) => g.group === t.group)!.items[0].key))}
               aria-current={on ? 'page' : undefined}
               className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11.5px] ${on ? 'text-brand-text' : 'text-muted'}`}
             >
@@ -455,24 +535,95 @@ export function App() {
           <div className="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden />
             <div className="flex flex-col">
-              {NAV.find((g) => g.group === 'Workspace')!.items.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => {
-                    setSection(item.key)
-                    setMenu(false)
-                  }}
-                  className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] text-fg"
-                >
-                  <item.icon className="size-5 text-muted" aria-hidden />
-                  {item.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={openJump}
+                className="mb-2 flex h-12 items-center gap-3 rounded-control border border-line px-3 text-[15px] text-muted"
+              >
+                <Search className="size-5" aria-hidden />
+                Search all screens
+              </button>
+              {NAV.find((g) => g.group === 'Workspace')!.items.map((item) => {
+                const on = item.key === section
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => go(item.key)}
+                    aria-current={on ? 'page' : undefined}
+                    className={`flex h-12 items-center gap-3 rounded-control px-3 text-[15px] ${on ? 'bg-chip font-medium text-brand-text' : 'text-fg'}`}
+                  >
+                    <item.icon className={on ? 'size-5 text-brand-text' : 'size-5 text-muted'} aria-hidden />
+                    {item.label}
+                  </button>
+                )
+              })}
               <button type="button" onClick={signOut} className="flex h-12 items-center gap-3 rounded-control px-3 text-[15px] text-fg">
                 <LogOut className="size-5 text-muted" aria-hidden />
                 Sign out
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {jumpOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[10vh]" role="dialog" aria-modal="true" aria-label="Search screens">
+          <button type="button" aria-label="Close search" className="absolute inset-0 cursor-default" onClick={() => setJumpOpen(false)} />
+          <div className="relative w-full max-w-[560px] overflow-hidden rounded-2xl border border-line bg-surface shadow-float">
+            <div className="flex items-center gap-3 border-b border-line px-4">
+              <Search className="size-4 shrink-0 text-faint" aria-hidden />
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setJumpIndex(0)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    setJumpIndex((index) => Math.min(index + 1, jumpResults.length - 1))
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    setJumpIndex((index) => Math.max(index - 1, 0))
+                  } else if (event.key === 'Enter' && jumpResults[jumpIndex]) {
+                    event.preventDefault()
+                    go(jumpResults[jumpIndex].key)
+                  }
+                }}
+                placeholder="Search screens, for example Claims, Audit or Feeds"
+                aria-label="Search screens"
+                className="h-12 w-full bg-transparent text-[15px] outline-none placeholder:text-faint"
+              />
+              <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] text-faint sm:block">Esc</kbd>
+            </div>
+            <ul className="max-h-[52vh] overflow-y-auto p-2" role="listbox" aria-label="Screens">
+              {jumpResults.map((item, index) => {
+                const on = index === jumpIndex
+                return (
+                  <li key={item.key} role="option" aria-selected={on}>
+                    <button
+                      type="button"
+                      onMouseEnter={() => setJumpIndex(index)}
+                      onClick={() => go(item.key)}
+                      className={`flex h-11 w-full items-center gap-3 rounded-control px-3 text-left text-[14px] ${on ? 'bg-chip text-brand-text' : 'text-fg'}`}
+                    >
+                      <item.icon className={`size-4 shrink-0 ${on ? 'text-brand-text' : 'text-muted'}`} aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      <span className="hidden shrink-0 text-[12px] text-faint sm:block">{item.group}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              {jumpResults.length === 0 && (
+                <li className="px-3 py-8 text-center text-[13.5px] text-muted">No screen matches “{query}”.</li>
+              )}
+            </ul>
+            <div className="hidden items-center gap-4 border-t border-line px-4 py-2.5 text-[11.5px] text-faint sm:flex">
+              <span>↑ ↓ to move</span>
+              <span>Enter to open</span>
+              <span>Esc to close</span>
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { nav } from '../content'
 
 export function Nav() {
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('')
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -16,21 +17,66 @@ export function Nav() {
     }
   }, [open])
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  // Highlight the link for the section in view, so the top bar shows where you are.
+  useEffect(() => {
+    const ids = nav.links.map((link) => link.href.replace('#', ''))
+    const sync = () => {
+      let current = ''
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 140) current = `#${id}`
+      }
+      setActive(current)
+    }
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    return () => {
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+    }
+  }, [])
+
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-[14px] focus:font-medium focus:text-on-accent"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-          {nav.links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-[14px] font-medium text-muted transition-colors hover:text-fg"
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav aria-label="Main" className="hidden items-center gap-5 lg:flex xl:gap-7">
+          {nav.links.map((link) => {
+            const on = active === link.href
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                aria-current={on ? 'location' : undefined}
+                className={`relative text-[14px] font-medium transition-colors ${on ? 'text-fg' : 'text-muted hover:text-fg'}`}
+              >
+                {link.label}
+                {on && (
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-1.5 left-0 h-0.5 w-full rounded-full bg-accent"
+                  />
+                )}
+              </a>
+            )
+          })}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -76,7 +122,8 @@ export function Nav() {
                     <a
                       href={link.href}
                       onClick={() => setOpen(false)}
-                      className="flex h-12 items-center text-[15px] font-medium text-fg transition-colors hover:text-accent"
+                      aria-current={active === link.href ? 'location' : undefined}
+                      className={`flex h-12 items-center border-b border-line/60 text-[15px] font-medium transition-colors last:border-b-0 ${active === link.href ? 'text-accent' : 'text-fg hover:text-accent'}`}
                     >
                       {link.label}
                     </a>

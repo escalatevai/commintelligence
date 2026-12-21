@@ -1,4 +1,5 @@
 import { BetaTester } from './sections/BetaTester'
+import { Enterprise } from './sections/Enterprise'
 import { Footer } from './sections/Footer'
 import { Hero } from './sections/Hero'
 import { Nav } from './sections/Nav'
@@ -11,10 +12,11 @@ export function App() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main">
         <Hero />
         <WhatItDoes />
         <Trust />
+        <Enterprise />
         <BetaTester />
       </main>
       <Footer />

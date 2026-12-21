@@ -11,6 +11,7 @@ export const nav = {
     { label: 'Tools', href: '#what-it-does' },
     { label: 'Method', href: '#evidence' },
     { label: 'Security', href: '#trust' },
+    { label: 'Enterprise', href: '#enterprise' },
     { label: 'Beta tester', href: '#beta' },
   ],
   signIn: { label: 'Sign in', href: '/workspace/?signin=1' },
@@ -181,6 +182,45 @@ export const trust = {
   },
 }
 
+export const enterprise = {
+  kicker: 'Enterprise readiness',
+  title: 'Built for teams that must show their work',
+  description:
+    'PRVAIL gives security, trust and communications teams one controlled workspace. Access, records and data stay under your organisation’s rules.',
+  cards: [
+    {
+      icon: 'isolation',
+      term: 'A separate workspace per organisation',
+      body: 'Each organisation keeps its own data, members and settings. Owner, Member and Viewer roles separate who can change, review or only read.',
+    },
+    {
+      icon: 'access',
+      term: 'Access under your control',
+      body: 'Require MFA, issue API keys for your own tools, and review every sensitive action in the audit log.',
+    },
+    {
+      icon: 'evidence',
+      term: 'Records you can export',
+      body: 'Case files keep observations, sources and file hashes in order. Owners can export or erase all organisation data at any time.',
+    },
+    {
+      icon: 'integrations',
+      term: 'Fits your monitoring stack',
+      body: 'Send signed webhooks and SIEM events to the tools your security team already uses. Set your own retention rules.',
+    },
+  ],
+  facts: [
+    { label: 'Hosting', value: 'Cloudflare' },
+    { label: 'Audit log kept', value: '400 days' },
+    { label: 'Analysis kept', value: '180 days by default' },
+    { label: 'Roles', value: 'Owner · Member · Viewer' },
+  ],
+  asideTitle: 'Bring us your review process',
+  asideBody:
+    'Tell us how your team handles sensitive files, approvals and records. We will show how PRVAIL fits on a real review.',
+  cta: { label: 'Talk to the team', href: 'mailto:hello@prvail.my?subject=PRVAIL%20enterprise' },
+}
+
 export const beta = {
   kicker: 'Beta tester',
   title: 'Join the early-access programme',
@@ -249,6 +289,7 @@ export const footer = {
         { label: 'Tools', href: '#what-it-does' },
         { label: 'What counts as evidence', href: '#evidence' },
         { label: 'Security and safeguards', href: '#trust' },
+        { label: 'Enterprise readiness', href: '#enterprise' },
         { label: 'Become a beta tester', href: '#beta' },
       ],
     },
