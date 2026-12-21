@@ -9,7 +9,7 @@
   "preview_urls": false,
   // 19:00 UTC (03:00 in Malaysia): back up the data. Every five minutes: site check.
   "triggers": { "crons": ["0 19 * * *", "*/5 * * * *"] },
-  "vars": { "APP_URL": "https://prvail.my", "EMAIL_FROM": "welcome@prvail.my", "ALERT_EMAIL": "khaliffhaned@gmail.com" },
+  "vars": { "APP_URL": "https://prvail.my", "EMAIL_FROM": "welcome@prvail.my", "ALERT_EMAIL": "khaliffhaned@gmail.com", "EMAIL_INTAKE": "on", "EMAIL_ALLOWED_SENDERS": "khaliffhaned@gmail.com" },
   // The site check sends its alert emails through Cloudflare Email Service (the same binding as mail-relay).
   "send_email": [{ "name": "EMAIL" }],
   // Workers AI binding for inbound email triage (triage.ts).
