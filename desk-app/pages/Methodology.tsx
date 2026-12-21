@@ -9,7 +9,7 @@ import { PageHead } from '../components/Bits'
 const STAGES = [
   { key: 'Objectives', text: 'What change do you want, for whom, by when? Set a measurable target first.', where: 'Objectives & Report' },
   { key: 'Inputs', text: 'What you put in: budget, staff hours, tools.', where: 'Outcomes & Impact (stage: Inputs)' },
-  { key: 'Activities', text: 'What you did: releases, events, posts, pitches.', where: 'Outcomes & Impact (stage: Activities)' },
+  { key: 'Activities', text: 'What you did: releases, events, posts.', where: 'Outcomes & Impact (stage: Activities)' },
   { key: 'Outputs', text: 'What went out: coverage, mentions, reach. Coverage is an output, not a result.', where: 'Coverage, Clippings, Reports' },
   { key: 'Out-takes', text: 'What people took out: awareness, recall, understanding. Usually a survey.', where: 'Outcomes & Impact (stage: Out-takes)' },
   { key: 'Outcomes', text: 'What people did: enquiries, sign-ups, visits, changed behaviour.', where: 'Outcomes & Impact (stage: Outcomes)' },

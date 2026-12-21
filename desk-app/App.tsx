@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  Activity, BarChart3, BellRing, BookOpen, Building2, CalendarDays, ClipboardCheck, Contact, FileText, FolderKanban, FolderOpen, ImageOff, Layers, Lightbulb,
-  LogOut, MapPin, Megaphone, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Send, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
-  Ellipsis, Siren, Sparkles, Target, TrendingUp, UserPlus, Users, ScanFace, Files, CalendarClock, Plug,
+  Activity, BarChart3, BellRing, BookOpen, Building2, FolderOpen, ImageOff, Layers,
+  LogOut, MapPin, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
+  Ellipsis, Siren, Sparkles, Target, ScanFace, Files, CalendarClock, Plug,
   Search, ChevronRight,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -12,24 +12,16 @@ import { ApiError, get, post } from './lib/api'
 import { Logo } from './components/Logo'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
-import { Approvals } from './pages/Approvals'
 import { Audio } from './pages/Audio'
 import { Audit } from './pages/Audit'
-import { Calendar } from './pages/Calendar'
-import { CampaignPerf } from './pages/CampaignPerf'
-import { Campaigns } from './pages/Campaigns'
 import { Cases } from './pages/Cases'
 import { ClaimCheck } from './pages/ClaimCheck'
 import { ScrapeHistory } from './pages/ScrapeHistory'
 import { Clients } from './pages/Clients'
 import { Clippings } from './pages/Clippings'
-import { Competitors } from './pages/Competitors'
-import { Contacts } from './pages/Contacts'
 import { Coverage } from './pages/Coverage'
-import { Drafts } from './pages/Drafts'
 import { Feeds } from './pages/Feeds'
 import { Guide } from './pages/Guide'
-import { Ideas } from './pages/Ideas'
 import { ImageCheck } from './pages/ImageCheck'
 import { FaceCheck } from './pages/FaceCheck'
 import { BatchReview } from './pages/BatchReview'
@@ -38,9 +30,7 @@ import { Integrations } from './pages/Integrations'
 import { Indicators } from './pages/Indicators'
 import { LiveFeed } from './pages/LiveFeed'
 import { Methodology } from './pages/Methodology'
-import { Newsroom } from './pages/Newsroom'
 import { Objectives } from './pages/Objectives'
-import { Pitches } from './pages/Pitches'
 import { R3 } from './pages/R3'
 import { Regions } from './pages/Regions'
 import { Reports } from './pages/Reports'
@@ -49,7 +39,6 @@ import { Risk } from './pages/Risk'
 import { Scenario } from './pages/Scenario'
 import { Sectors } from './pages/Sectors'
 import { Settings } from './pages/Settings'
-import { Team } from './pages/Team'
 import { Today } from './pages/Today'
 
 /* The desk shell: header, sidebar, content. Every screen reads the
@@ -61,10 +50,10 @@ type Me =
 
 type Section =
   | 'today' | 'livefeed' | 'coverage' | 'clippings' | 'feeds' | 'reports'
-  | 'clients' | 'drafts' | 'campaigns' | 'approvals' | 'calendar' | 'campaignperf' | 'competitors' | 'ideas' | 'pitches' | 'contacts' | 'newsroom'
+  | 'clients'
   | 'regions' | 'sectors' | 'audio' | 'imagecheck' | 'face' | 'batch' | 'claim' | 'rechecks' | 'scrapehistory' | 'cases' | 'risk' | 'scenario' | 'r3' | 'reputation'
   | 'objectives' | 'indicators' | 'guide' | 'methodology'
-  | 'team' | 'settings' | 'audit' | 'integrations'
+  | 'settings' | 'audit' | 'integrations'
 
 type NavItem = { key: Section; label: string; icon: LucideIcon }
 
@@ -81,20 +70,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
-    group: 'Plan & Create',
-    items: [
-      { key: 'clients', label: 'Clients', icon: Building2 },
-      { key: 'drafts', label: 'Drafts', icon: FileText },
-      { key: 'campaigns', label: 'Campaigns', icon: FolderKanban },
-      { key: 'approvals', label: 'Approvals', icon: ClipboardCheck },
-      { key: 'calendar', label: 'Content Calendar', icon: CalendarDays },
-      { key: 'campaignperf', label: 'Campaign Performance', icon: TrendingUp },
-      { key: 'competitors', label: 'Competitors', icon: Users },
-      { key: 'ideas', label: 'Audience & Ideas', icon: Lightbulb },
-      { key: 'pitches', label: 'Pitch Board', icon: Send },
-      { key: 'contacts', label: 'Media List', icon: Contact },
-      { key: 'newsroom', label: 'Newsroom', icon: Megaphone },
-    ],
+    group: 'Clients',
+    items: [{ key: 'clients', label: 'Clients', icon: Building2 }],
   },
   {
     group: 'Analyse & Verify',
@@ -127,7 +104,6 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Workspace',
     items: [
-      { key: 'team', label: 'Members & Invites', icon: UserPlus },
       { key: 'settings', label: 'Settings', icon: SettingsIcon },
       { key: 'integrations', label: 'SIEM & Webhooks', icon: Plug },
       { key: 'audit', label: 'Audit Log', icon: ScrollText },
@@ -139,7 +115,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
 /** The phone tab bar: the first four groups get a tab, Workspace and sign out live under More. */
 const TABS: { group: string; label: string; icon: LucideIcon }[] = [
   { group: 'Monitor', label: 'Monitor', icon: Radio },
-  { group: 'Plan & Create', label: 'Plan', icon: FolderKanban },
+  { group: 'Clients', label: 'Clients', icon: Building2 },
   { group: 'Analyse & Verify', label: 'Verify', icon: ShieldCheck },
   { group: 'Measure', label: 'Measure', icon: Target },
 ]
@@ -149,28 +125,17 @@ const sectionFromHash = (hash: string): Section | null =>
   ALL_ITEMS.find((item) => item.key === hash.replace(/^#/, ''))?.key ?? null
 
 function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
-  const [mode, setMode] = useState<'password' | 'admin'>('password')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [passcode, setPasscode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  const switchMode = (next: 'password' | 'admin') => {
-    setMode(next)
-    setError('')
-  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setBusy(true)
     setError('')
     try {
-      if (mode === 'admin') {
-        await post('/api/auth/admin', { passcode })
-      } else {
-        await post('/api/auth/login', { email, password })
-      }
+      await post('/api/auth/login', { email, password })
       onSignedIn()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not sign in.')
@@ -180,58 +145,31 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   const field = 'h-11 px-3.5 text-[15px]'
-  const admin = mode === 'admin'
 
   return (
     <div className="grid min-h-screen place-items-center px-5">
       <div className="w-full max-w-[420px] rounded-card border border-line bg-surface p-7 shadow-float">
         <Logo />
-        <h1 className="mt-5 text-[24px] font-medium tracking-[-0.01em] text-fg">{admin ? 'Admin access' : 'Sign in to the desk'}</h1>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
-          {admin ? 'Enter the admin passcode. This device is remembered for 30 days.' : 'Use the account your organisation gave you.'}
-        </p>
+        <h1 className="mt-5 text-[24px] font-medium tracking-[-0.01em] text-fg">Sign in to the desk</h1>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-muted">Use your account to sign in.</p>
         <form className="mt-6 flex flex-col gap-4" onSubmit={submit}>
-          {admin ? (
-            <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-              Passcode
-              <Input
-                className={field}
-                type="password"
-                inputMode="numeric"
-                autoComplete="off"
-                required
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-              />
-            </label>
-          ) : (
-            <>
-              <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                Email
-                <Input className={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              </label>
-              <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                Password
-                <Input className={field} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-              </label>
-            </>
-          )}
+          <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+            Email
+            <Input className={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+            Password
+            <Input className={field} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
           {error && (
             <p role="alert" className="rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-[13.5px] text-danger">
               {error}
             </p>
           )}
           <Button type="submit" size="lg" disabled={busy} className="mt-1 h-11 w-full text-[15px]">
-            {busy ? 'Signing in…' : admin ? 'Enter' : 'Sign in'}
+            {busy ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
-        <button
-          type="button"
-          onClick={() => switchMode(admin ? 'password' : 'admin')}
-          className="mt-4 text-[13px] text-muted underline-offset-4 hover:text-fg hover:underline"
-        >
-          {admin ? 'Sign in with email' : 'Admin passcode'}
-        </button>
       </div>
     </div>
   )
@@ -343,26 +281,6 @@ export function App() {
         return <Feeds />
       case 'reports':
         return <Reports />
-      case 'drafts':
-        return <Drafts />
-      case 'campaigns':
-        return <Campaigns />
-      case 'approvals':
-        return <Approvals />
-      case 'calendar':
-        return <Calendar />
-      case 'campaignperf':
-        return <CampaignPerf />
-      case 'competitors':
-        return <Competitors />
-      case 'ideas':
-        return <Ideas />
-      case 'pitches':
-        return <Pitches />
-      case 'contacts':
-        return <Contacts />
-      case 'newsroom':
-        return <Newsroom />
       case 'regions':
         return <Regions />
       case 'sectors':
@@ -401,8 +319,6 @@ export function App() {
         return <Guide />
       case 'methodology':
         return <Methodology />
-      case 'team':
-        return <Team />
       case 'settings':
         return <Settings />
       case 'audit':
@@ -417,8 +333,6 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <Logo />
-          <span className="hidden h-5 w-px bg-line-strong sm:block" />
-          <span className="hidden text-[13.5px] text-muted sm:block">{me.org.name}</span>
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
@@ -430,10 +344,6 @@ export function App() {
               <span className="hidden sm:inline">Search screens</span>
               <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] text-faint md:inline">Ctrl K</kbd>
             </button>
-            <span className="hidden items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 text-[12px] text-muted sm:inline-flex">
-              <ShieldCheck className="size-3.5 text-brand-text" aria-hidden />
-              {me.role}
-            </span>
             <Button type="button" variant="ghost" onClick={signOut}>
               <LogOut className="size-4" aria-hidden />
               Sign out
