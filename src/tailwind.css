@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+@theme {
+  --color-surface: #ffffff;
+  --color-surface-2: #e6eee7;
+  --color-line: #d7e3d9;
+  --color-line-strong: #b9ccbd;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
