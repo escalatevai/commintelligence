@@ -1,0 +1,79 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "commet",
+  "compatibility_date": "2026-10-01",
+  "pages_build_output_dir": "./dist",
+
+  // Readable stack traces in logs.
+  "upload_source_maps": true,
+
+  // Run close to D1: the dashboard makes several queries in a row. Smart Placement needs steady traffic and up to 15 minutes to settle.
+  "placement": {
+    "mode": "smart"
+  },
+
+  "ai": {
+    "binding": "AI"
+  },
+
+  // Plain (non-secret) settings. Pages takes these from this file on every deploy, so a plain setting added only in the dashboard is dropped.
+  // Secrets (MAIL_RELAY_SECRET and the others) stay in the dashboard. The mailer Worker sends from its own fixed address; EMAIL_FROM only has to be set.
+  "vars": {
+    // The main public address. Worker `prvail` (gateway/) forwards to this Pages project; links in emails and API answers use this origin.
+    "APP_ORIGIN": "https://prvail.my",
+    "MAIL_RELAY_URL": "https://prvail-mailer.khaliffhaned.workers.dev",
+    // The onboarded sending domain is prvail.my (sent through the Email Service REST API: CF_EMAIL_TOKEN secret, CF_ACCOUNT_ID variable).
+    "EMAIL_FROM": "noreply@prvail.my",
+    // Image reviewers (chosen by a Nov 2026 test on an AI-made frame): A is Qwen 3.8 (code default), B Mistral Small 3.1, C Inkling 2 Small.
+    "AI_VISION_MODEL_B": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "AI_VISION_MODEL_C": "@cf/thinkingmachines/inkling-2-small",
+    // The image authenticity check is on. "on" enables /api/detect; anything else keeps it off.
+    "IMAGE_CHECK": "on"
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "commet-intel",
+      "database_id": "cc47c154-7607-47a5-b3b2-17ad89b26373",
+      "migrations_dir": "./migrations"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "9be867d9fd5c4ee885e2e41f0098f9eb"
+    }
+  ],
+
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "commet-news"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "REPORTS",
+      "bucket_name": "commet-reports"
+    }
+  ],
+
+  // The MEDIA (Media Transformations) and EMAIL (send_email) bindings are not allowed in a Pages config file: the build rejects them.
+  // Add them in the dashboard instead: Pages project > Settings > Bindings. email.js uses EMAIL when it exists and falls back to MAIL_RELAY_*.
+
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "commet_metrics"
+    }
+  ],
+
+  "limits": {
+    "cpu_ms": 30000
+  },
+
+  "observability": { "enabled": true }
+}

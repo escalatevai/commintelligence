@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/webhooks/*",
+    "/",
+    "/privacy",
+    "/privacy.html",
+    "/terms",
+    "/terms.html",
+    "/workspace/assets/*"
+  ],
+  "exclude": []
+}
