@@ -161,7 +161,7 @@ export function Integrations() {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
               {data.events.map((ev) => (
                 <label key={ev} className="flex items-center gap-2 text-[13px] text-muted">
-                  <input type="checkbox" checked={events.includes(ev)} onChange={() => toggleEvent(ev)} className="size-4 accent-[#1a73e8]" />
+                  <input type="checkbox" checked={events.includes(ev)} onChange={() => toggleEvent(ev)} className="size-4 accent-brand" />
                   {ev}
                 </label>
               ))}

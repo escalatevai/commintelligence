@@ -13,7 +13,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'inline-flex h-10 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3 text-[14px] text-fg outline-none hover:border-[#9aa0a6] focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:opacity-50 [&>span]:truncate',
+        'inline-flex h-10 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3 text-[14px] text-fg outline-none hover:border-faint focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:opacity-50 [&>span]:truncate',
         className,
       )}
       {...props}
@@ -62,7 +62,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex w-full cursor-default select-none items-center gap-2 rounded-[4px] py-1.5 pl-2 pr-7 text-[13.5px] text-fg outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-[#f1f3f4]',
+        'relative flex w-full cursor-default select-none items-center gap-2 rounded-[4px] py-1.5 pl-2 pr-7 text-[13.5px] text-fg outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-surface-2',
         className,
       )}
       {...props}

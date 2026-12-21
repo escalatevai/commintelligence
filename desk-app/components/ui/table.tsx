@@ -11,7 +11,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead data-slot="table-header" className={cn('border-b border-line bg-[#f8f9fa] text-[12.5px] font-medium text-muted', className)} {...props} />
+  return <thead data-slot="table-header" className={cn('border-b border-line bg-bg text-[12.5px] font-medium text-muted', className)} {...props} />
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {

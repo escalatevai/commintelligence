@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 
 /*
-  Design tokens for PRVAIL: a light Google-style palette that matches the desk.
-  Soft grey page, white surfaces, blue actions, and Roboto type.
+  PRVAIL brand palette, shared with the desk and sign-in: white surfaces on a
+  soft grey page, blue actions, grey lines and Roboto type. Dark mode follows
+  the OS setting (prefers-color-scheme).
 */
 @theme {
   --font-sans:
@@ -21,12 +22,17 @@
   --color-faint: #80868b;
   --color-accent: #1a73e8;
   --color-accent-2: #1558d6;
+  --color-on-accent: #ffffff;
   --color-accent-3: #d93025;
   --color-warm: #b06000;
-  --color-good: #188038;
+  --color-good: #137333;
   --color-good-bg: #e6f4ea;
-  --color-watch: #8a5a00;
+  --color-watch: #b06000;
   --color-watch-bg: #fef7e0;
+  --color-warn-dot: #f9ab00;
+  --color-logo-a: #34a853;
+  --color-logo-b: #1a73e8;
+  --color-hero-glow: #e8f0fe;
 
   --radius-control: 999px;
   --radius-control-lg: 999px;
@@ -41,7 +47,7 @@
   html {
     background-color: var(--color-bg);
     min-height: 100%;
-    color-scheme: light;
+    color-scheme: light dark;
     overscroll-behavior-y: none;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -64,6 +70,60 @@
     background: rgb(26 115 232 / 0.18);
     color: #174ea6;
   }
+
+  /* Dark theme: used when the OS asks for dark and no explicit theme is set. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #131314;
+      --color-surface: #1e1f20;
+      --color-surface-2: #282a2c;
+      --color-surface-3: #1f3760;
+      --color-band: #1e1f20;
+      --color-line: #3c4043;
+      --color-line-strong: #5f6368;
+      --color-fg: #e8eaed;
+      --color-muted: #bdc1c6;
+      --color-faint: #9aa0a6;
+      --color-accent: #8ab4f8;
+      --color-accent-2: #aecbfa;
+      --color-on-accent: #202124;
+      --color-accent-3: #f28b82;
+      --color-warm: #fdd663;
+      --color-good: #81c995;
+      --color-good-bg: #1e3a2b;
+      --color-watch: #fdd663;
+      --color-watch-bg: #3c2f16;
+      --color-warn-dot: #fdd663;
+      --color-logo-a: #81c995;
+      --color-logo-b: #8ab4f8;
+      --color-hero-glow: #1f3760;
+
+      --color-background: #1e1f20;
+      --color-foreground: #e8eaed;
+      --color-card: #1e1f20;
+      --color-card-foreground: #e8eaed;
+      --color-popover: #1e1f20;
+      --color-popover-foreground: #e8eaed;
+      --color-primary: #8ab4f8;
+      --color-primary-foreground: #202124;
+      --color-secondary: #282a2c;
+      --color-secondary-foreground: #e8eaed;
+      --color-muted-foreground: #bdc1c6;
+      --color-accent-foreground: #202124;
+      --color-destructive: #f28b82;
+      --color-destructive-foreground: #202124;
+      --color-border: #3c4043;
+      --color-input: #5f6368;
+      --color-ring: #8ab4f8;
+
+      --shadow-glow: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 60px -24px rgb(0 0 0 / 0.6);
+    }
+    ::selection {
+      background: #394457;
+      color: #e8eaed;
+    }
+  }
+
   button,
   input,
   textarea {
@@ -72,7 +132,7 @@
     color: inherit;
   }
   :focus-visible {
-    outline: 2px solid rgb(26 115 232 / 0.6);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -85,6 +145,11 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Soft glow behind the hero. Adapts to the light or dark palette. */
+.hero-glow {
+  background: radial-gradient(60% 60% at 50% 0%, var(--color-hero-glow) 0%, transparent 100%);
 }
 
 /*

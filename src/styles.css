@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
-  Google-style light Material theme for the PRVAIL desk.
-  White cards on a light grey stage, Google blue for actions, grey borders,
-  Roboto type, pill buttons and simple elevation shadows.
+  PRVAIL brand palette: white cards on a light grey stage, Google blue for
+  actions, grey borders, Roboto type, pill buttons and simple elevation.
+  Dark mode follows the OS setting (prefers-color-scheme).
 */
 @theme {
   --font-sans: 'Roboto', 'Google Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -26,9 +26,18 @@
   --color-on-brand: #ffffff;
   --color-teal: #007b83;
   --color-amber: #b06000;
+  --color-warning: #b06000;
   --color-danger: #d93025;
   --color-danger-fill: #d93025;
+  --color-danger-soft: #fce8e6;
+  --color-danger-soft-hover: #fad2cf;
+  --color-good: #137333;
+  --color-good-soft: #e6f4ea;
+  --color-warn: #b06000;
+  --color-warn-soft: #fef7e0;
   --color-info: #1a73e8;
+  --color-logo-a: #34a853;
+  --color-logo-b: #1a73e8;
 
   /* Syntax colours for the editor. */
   --color-syn-kw: #a626a4;
@@ -76,7 +85,7 @@
 
   html {
     background-color: var(--color-bg);
-    color-scheme: light;
+    color-scheme: light dark;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -93,6 +102,54 @@
     background: #d2e3fc;
     color: #202124;
   }
+
+  /* Dark theme: used when the OS asks for dark and no explicit theme is set. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #131314;
+      --color-surface: #1e1f20;
+      --color-surface-2: #282a2c;
+      --color-raised: #282a2c;
+      --color-chip: #1f3760;
+      --color-line: #3c4043;
+      --color-line-strong: #5f6368;
+      --color-fg: #e8eaed;
+      --color-muted: #bdc1c6;
+      --color-faint: #9aa0a6;
+      --color-brand: #8ab4f8;
+      --color-brand-deep: #aecbfa;
+      --color-brand-text: #8ab4f8;
+      --color-on-brand: #202124;
+      --color-teal: #78d9d4;
+      --color-amber: #fdd663;
+      --color-warning: #fdd663;
+      --color-danger: #f28b82;
+      --color-danger-fill: #d93025;
+      --color-danger-soft: #5c1d1a;
+      --color-danger-soft-hover: #7a2825;
+      --color-good: #81c995;
+      --color-good-soft: #1e3a2b;
+      --color-warn: #fdd663;
+      --color-warn-soft: #3c2f16;
+      --color-info: #8ab4f8;
+      --color-logo-a: #81c995;
+      --color-logo-b: #8ab4f8;
+
+      --color-syn-kw: #c58af9;
+      --color-syn-str: #81c995;
+      --color-syn-num: #fdd663;
+      --color-syn-fn: #8ab4f8;
+      --color-syn-com: #9aa0a6;
+
+      --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+      --shadow-float: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.4);
+    }
+    ::selection {
+      background: #394457;
+      color: #e8eaed;
+    }
+  }
+
   button,
   input,
   textarea,
@@ -108,7 +165,7 @@
   }
   :focus-visible,
   [data-force='focus'] {
-    outline: 2px solid #1a73e8;
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -153,7 +210,7 @@
 }
 
 @utility skeleton {
-  background: linear-gradient(90deg, #f1f3f4 0%, #e8eaed 50%, #f1f3f4 100%);
+  background: linear-gradient(90deg, var(--color-surface-2) 0%, var(--color-line) 50%, var(--color-surface-2) 100%);
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
 }
@@ -184,9 +241,9 @@
 .tok-num { color: var(--color-syn-num); }
 .tok-fn { color: var(--color-syn-fn); }
 .tok-com { color: var(--color-syn-com); font-style: italic; }
-.tok-punc { color: #5f6368; }
+.tok-punc { color: var(--color-muted); }
 
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #dadce0 transparent;
+  scrollbar-color: var(--color-line) transparent;
 }

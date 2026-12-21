@@ -8,6 +8,7 @@ import {
 import type { LucideIcon } from 'lucide-react'
 
 import { ApiError, get, post } from './lib/api'
+import { Logo } from './components/Logo'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import { Approvals } from './pages/Approvals'
@@ -143,14 +144,6 @@ const TABS: { group: string; label: string; icon: LucideIcon }[] = [
 ]
 const groupOf = (key: Section) => NAV.find((g) => g.items.some((i) => i.key === key))!
 
-function Wordmark() {
-  return (
-          <span className="flex items-baseline gap-1 text-[22px] font-medium tracking-[-0.01em] text-[#5f6368]">
-          PR<span className="text-brand-text">V</span>AiL
-      </span>
-  )
-}
-
 function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const [mode, setMode] = useState<'password' | 'admin'>('password')
   const [email, setEmail] = useState('')
@@ -188,7 +181,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <div className="grid min-h-screen place-items-center px-5">
       <div className="w-full max-w-[420px] rounded-card border border-line bg-surface p-7 shadow-float">
-        <Wordmark />
+        <Logo />
         <h1 className="mt-5 text-[24px] font-medium tracking-[-0.01em] text-fg">{admin ? 'Admin access' : 'Sign in to the desk'}</h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
           {admin ? 'Enter the admin passcode. This device is remembered for 30 days.' : 'Use the account your organisation gave you.'}
@@ -358,7 +351,7 @@ export function App() {
     <div className="min-h-screen bg-bg text-fg">
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex h-[64px] max-w-[1440px] items-center gap-4 px-4 sm:px-6">
-          <Wordmark />
+          <Logo />
           <span className="hidden h-5 w-px bg-line-strong sm:block" />
           <span className="hidden text-[13.5px] text-muted sm:block">{me.org.name}</span>
           <div className="ml-auto flex items-center gap-2">
@@ -391,8 +384,8 @@ export function App() {
                         aria-current={on ? 'page' : undefined}
                         className={
                           on
-                            ? 'flex h-10 items-center gap-3 rounded-full bg-[#e8f0fe] px-4 text-left text-[13.5px] font-medium text-[#1967d2]'
-                            : 'flex h-10 items-center gap-3 rounded-full px-4 text-left text-[13.5px] text-muted transition-colors hover:bg-[#f1f3f4] hover:text-fg'
+                            ? 'flex h-10 items-center gap-3 rounded-full bg-chip px-4 text-left text-[13.5px] font-medium text-brand-text'
+                            : 'flex h-10 items-center gap-3 rounded-full px-4 text-left text-[13.5px] text-muted transition-colors hover:bg-surface-2 hover:text-fg'
                         }
                       >
                         <item.icon className={on ? 'size-4 shrink-0 text-brand-text' : 'size-4 shrink-0'} aria-hidden />
@@ -416,7 +409,7 @@ export function App() {
                 aria-current={item.key === section ? 'page' : undefined}
                 className={
                                       item.key === section
-                      ? 'inline-flex h-10 shrink-0 items-center rounded-full border border-transparent bg-[#e8f0fe] px-4 text-[14px] font-medium text-[#1967d2]'
+                      ? 'inline-flex h-10 shrink-0 items-center rounded-full border border-transparent bg-chip px-4 text-[14px] font-medium text-brand-text'
                       : 'inline-flex h-10 shrink-0 items-center rounded-full border border-line px-4 text-[14px] text-muted'
                 }
               >

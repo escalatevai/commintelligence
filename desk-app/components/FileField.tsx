@@ -28,7 +28,7 @@ export function FileField({
       />
       <label
         htmlFor={id}
-        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13.5px] font-medium text-brand-text transition-colors hover:border-[#d2e3fc] hover:bg-[#f8fbff] peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40"
+        className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-surface px-4 text-[13.5px] font-medium text-brand-text transition-colors hover:border-line-strong hover:bg-chip peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40"
       >
         <Paperclip className="size-4" aria-hidden />
         {selected ? (multiple ? 'Change files' : 'Change file') : multiple ? 'Choose files' : 'Choose file'}

@@ -18,7 +18,7 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
 export function ErrorNote({ message }: { message: string }) {
   if (!message) return null
   return (
-    <p role="alert" className="mt-5 rounded-[8px] border border-transparent bg-[#fce8e6] px-4 py-3 text-[14px] text-[#c5221f]">
+    <p role="alert" className="mt-5 rounded-[8px] border border-transparent bg-danger-soft px-4 py-3 text-[14px] text-danger">
       {message}
     </p>
   )

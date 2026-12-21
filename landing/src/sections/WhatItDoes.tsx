@@ -27,7 +27,7 @@ const icons: Record<string, LucideIcon> = {
 
 const levelTone: Record<string, { pill: string; dot: string }> = {
   good: { pill: 'bg-good-bg text-good', dot: 'bg-good' },
-  watch: { pill: 'bg-watch-bg text-watch', dot: 'bg-[#f9ab00]' },
+  watch: { pill: 'bg-watch-bg text-watch', dot: 'bg-warn-dot' },
   note: { pill: 'bg-surface-3 text-accent-2', dot: 'bg-accent' },
 }
 

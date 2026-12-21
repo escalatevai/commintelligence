@@ -11,10 +11,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-brand text-on-brand shadow-cta hover:bg-brand-deep',
-        outline: 'border border-line-strong bg-surface text-brand-text hover:border-[#d2e3fc] hover:bg-[#f8fbff]',
-        secondary: 'border border-line bg-surface text-fg hover:bg-[#f1f3f4]',
-        ghost: 'text-muted hover:bg-[#f1f3f4] hover:text-fg',
-        danger: 'bg-[#fce8e6] text-danger hover:bg-[#fad2cf]',
+        outline: 'border border-line-strong bg-surface text-brand-text hover:border-line-strong hover:bg-chip',
+        secondary: 'border border-line bg-surface text-fg hover:bg-surface-2',
+        ghost: 'text-muted hover:bg-surface-2 hover:text-fg',
+        danger: 'bg-danger-soft text-danger hover:bg-danger-soft-hover',
         link: 'text-brand-text underline-offset-4 hover:underline',
       },
       size: {

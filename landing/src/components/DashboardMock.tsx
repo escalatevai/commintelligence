@@ -78,9 +78,9 @@ export function DashboardMock() {
       {/* Window bar */}
       <div className="flex h-12 items-center gap-3 border-b border-line px-4">
         <div className="flex items-center gap-1.5" aria-hidden>
-          <span className="round size-2.5 bg-[#dadce0]" />
-          <span className="round size-2.5 bg-[#dadce0]" />
-          <span className="round size-2.5 bg-[#dadce0]" />
+          <span className="round size-2.5 bg-line-strong" />
+          <span className="round size-2.5 bg-line-strong" />
+          <span className="round size-2.5 bg-line-strong" />
         </div>
         <div className="ml-1 flex items-center gap-2">
           <LogoMark className="h-4" />
@@ -184,7 +184,7 @@ export function DashboardMock() {
                         l.tone === 'good'
                           ? 'bg-good'
                           : l.tone === 'watch'
-                            ? 'bg-[#f9ab00]'
+                            ? 'bg-warn-dot'
                             : 'bg-accent',
                       )}
                       aria-hidden

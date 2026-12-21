@@ -32,7 +32,7 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(60%_60%_at_50%_0%,#e8f0fe_0%,rgba(248,249,250,0)_100%)]"
+        className="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]"
       />
       <Container className="relative">
         <div className="mx-auto flex max-w-4xl flex-col items-center pt-16 pb-10 text-center sm:pt-20">
@@ -42,7 +42,7 @@ export function Hero() {
             transition={{ duration: 0.5, ease }}
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-[12.5px] font-medium text-muted shadow-[0_1px_2px_rgb(60_64_67/0.08)]"
           >
-            <span className="round size-2 bg-[#34a853]" />
+            <span className="round size-2 bg-logo-a" />
             {hero.badge}
           </motion.p>
 
