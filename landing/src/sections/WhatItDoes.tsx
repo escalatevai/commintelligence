@@ -55,7 +55,7 @@ export function WhatItDoes() {
             return (
               <Reveal key={item.term} delay={Math.min(i, 3) * 0.04}>
                 <article className="h-full rounded-card border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(60_64_67/0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgb(60_64_67/0.25)]">
-                  <span className="grid size-10 place-items-center rounded-xl bg-surface-3 text-accent">
+                  <span className="grid size-10 place-items-center rounded-card-sm bg-surface-3 text-accent">
                     <Icon className="size-5" />
                   </span>
                   <h3 className="mt-4 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{item.term}</h3>

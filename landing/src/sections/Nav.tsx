@@ -54,7 +54,7 @@ export function Nav() {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-[72px] w-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-5 sm:px-8">
         <Logo />
 
         <nav aria-label="Main" className="hidden items-center gap-5 lg:flex xl:gap-7">

@@ -40,7 +40,7 @@ export function Methodology() {
       <div className="mt-2 grid gap-2">
         {STAGES.map((s, i) => (
           <Card key={s.key} className="flex items-start gap-3 p-4">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand/15 text-[12px] font-medium text-brand-text">{i + 1}</span>
+            <span className="grid size-6 shrink-0 place-items-center rounded-control bg-brand/12 text-[12px] font-medium text-brand-text">{i + 1}</span>
             <div className="min-w-0">
               <h3 className="text-[14.5px] font-medium text-fg">{s.key}</h3>
               <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{s.text}</p>

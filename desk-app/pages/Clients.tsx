@@ -118,7 +118,7 @@ export function Clients() {
           return (
             <Card key={c.id} className="p-4 transition-colors hover:border-line-strong">
               <div className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand/12 text-[15px] font-medium text-brand-text">
+                <span className="grid size-10 shrink-0 place-items-center rounded-card-sm bg-brand/12 text-[15px] font-medium text-brand-text">
                   {c.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">

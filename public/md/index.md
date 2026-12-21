@@ -1,4 +1,4 @@
-# PRVAIL · Validation and verification for AI-era content
+# PRVAIL · Verification workspace for AI-era content
 
 ---
 Source: https://prvail.my/

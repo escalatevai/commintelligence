@@ -38,7 +38,7 @@ export function Footer() {
           <p className="text-[14px] font-medium">{footer.laws.title}</p>
           <div className="mt-4 flex flex-wrap gap-2.5">
             {footer.laws.items.map((law) => (
-              <div key={law.code} className="rounded-xl border border-line bg-bg px-3.5 py-2">
+              <div key={law.code} className="rounded-card-sm border border-line bg-bg px-3.5 py-2">
                 <p className="text-[12px] font-medium text-fg">{law.code}</p>
                 <p className="text-[12px] text-muted">{law.name}</p>
               </div>

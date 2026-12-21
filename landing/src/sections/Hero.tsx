@@ -50,7 +50,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.05, ease }}
-            className="mt-7 text-balance text-[40px] font-bold leading-[1.06] tracking-[-0.04em] sm:text-[62px] sm:leading-[1.03] lg:text-[72px]"
+            className="mt-7 text-balance text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[60px] sm:leading-[1.02] lg:text-[70px]"
           >
             {active.lines.map((line, i) => (
               <span key={`${active.code}-${i}`} className="block">

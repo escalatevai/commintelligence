@@ -128,7 +128,7 @@ export function DashboardMock() {
           {/* Stats */}
           <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {stats.map((stat) => (
-              <div key={stat.label} className="min-w-0 rounded-xl border border-line bg-bg p-2.5 sm:p-3">
+              <div key={stat.label} className="min-w-0 rounded-card-sm border border-line bg-bg p-2.5 sm:p-3">
                 <p className="text-[10.5px] leading-tight text-muted sm:text-[11px] sm:leading-snug">
                   {stat.label}
                 </p>
@@ -142,7 +142,7 @@ export function DashboardMock() {
 
           <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[1.45fr_1fr]">
             {/* Recent checks */}
-            <div className="min-w-0 rounded-xl border border-line p-3.5">
+            <div className="min-w-0 rounded-card-sm border border-line p-3.5">
               <div className="flex items-center justify-between">
                 <p className="text-[12.5px] font-medium">Recent checks</p>
                 <span className="text-[11px] text-faint">View all</span>
@@ -150,7 +150,7 @@ export function DashboardMock() {
               <ul className="mt-2 divide-y divide-line">
                 {checks.map((check) => (
                   <li key={check.title} className="flex items-center gap-2.5 py-2.5 sm:gap-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-card-sm bg-surface-2 text-muted">
                       <check.icon className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function DashboardMock() {
             </div>
 
             {/* Evidence guide */}
-            <div className="min-w-0 rounded-xl border border-line bg-bg p-3.5">
+            <div className="min-w-0 rounded-card-sm border border-line bg-bg p-3.5">
               <p className="text-[12.5px] font-medium">What counts as evidence</p>
               <ul className="mt-2.5 flex flex-col gap-2.5">
                 {levels.map((l) => (

@@ -87,7 +87,7 @@ export function Reports() {
                 size="sm"
                 onClick={() => setDays(d)}
                 aria-pressed={days === d}
-                className={`h-9 rounded-[9px] px-3 text-[13px] ${days === d ? 'bg-brand/15 text-fg hover:bg-brand/15 hover:text-fg' : ''}`}
+                className={`h-9 rounded-control px-3 text-[13px] ${days === d ? 'bg-brand/15 text-fg hover:bg-brand/15 hover:text-fg' : ''}`}
               >
                 {d} days
               </Button>

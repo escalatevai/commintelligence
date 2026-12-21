@@ -201,7 +201,7 @@ Return a single valid JSON object with three keys:
               <ol className="mt-3 grid gap-2.5">
                 {plan[s.key].map((item, i) => (
                   <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-fg">
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand-text">{i + 1}</span>
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-control bg-brand/12 text-[11px] font-medium text-brand-text">{i + 1}</span>
                     <span>{item}</span>
                   </li>
                 ))}

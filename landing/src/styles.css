@@ -7,7 +7,7 @@
 */
 @theme {
   --font-sans:
-    'Roboto', 'Noto Sans Tamil', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    'Inter', 'Noto Sans Tamil', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-script: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
 
   --color-bg: #f8f9fa;
@@ -34,13 +34,13 @@
   --color-logo-b: #1a73e8;
   --color-hero-glow: #e8f0fe;
 
-  --radius-control: 999px;
-  --radius-control-lg: 999px;
-  --radius-card: 16px;
-  --radius-card-sm: 12px;
-  --radius-window: 18px;
+  --radius-control: 6px;
+  --radius-control-lg: 8px;
+  --radius-card: 10px;
+  --radius-card-sm: 8px;
+  --radius-window: 12px;
 
-  --shadow-glow: 0 1px 2px rgb(60 64 67 / 0.08), 0 24px 60px -24px rgb(60 64 67 / 0.24);
+  --shadow-glow: 0 1px 2px rgb(32 33 36 / 0.05), 0 16px 40px -20px rgb(32 33 36 / 0.18);
 }
 
 @layer base {

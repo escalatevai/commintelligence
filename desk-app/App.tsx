@@ -415,7 +415,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-bg text-fg">
       <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex h-[64px] max-w-[1440px] items-center gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <Logo />
           <span className="hidden h-5 w-px bg-line-strong sm:block" />
           <span className="hidden text-[13.5px] text-muted sm:block">{me.org.name}</span>
@@ -424,13 +424,13 @@ export function App() {
               type="button"
               onClick={openJump}
               aria-label="Search screens"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+              className="inline-flex h-9 items-center gap-2 rounded-control border border-line bg-surface px-3 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
             >
               <Search className="size-4" aria-hidden />
               <span className="hidden sm:inline">Search screens</span>
               <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] text-faint md:inline">Ctrl K</kbd>
             </button>
-            <span className="hidden items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] text-muted sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 py-1.5 text-[12px] text-muted sm:inline-flex">
               <ShieldCheck className="size-3.5 text-brand-text" aria-hidden />
               {me.role}
             </span>
@@ -442,9 +442,9 @@ export function App() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px] gap-6 px-4 pb-24 pt-6 sm:px-6 lg:pb-6">
-        <aside className="hidden w-[224px] shrink-0 lg:block">
-          <nav aria-label="Desk" className="sticky top-[88px] max-h-[calc(100vh-108px)] overflow-y-auto pb-6 pr-1">
+      <div className="mx-auto flex max-w-[1440px] gap-6 px-4 pb-20 pt-5 sm:px-6 lg:pb-6">
+        <aside className="hidden w-[240px] shrink-0 lg:block">
+          <nav aria-label="Desk" className="sticky top-[72px] max-h-[calc(100vh-96px)] overflow-y-auto pb-6 pr-1">
             {NAV.map((group) => (
               <div key={group.group}>
                 <p className="px-4 pb-1 pt-4 text-[11px] font-medium uppercase tracking-[0.08em] text-faint first:pt-0">{group.group}</p>
@@ -459,8 +459,8 @@ export function App() {
                         aria-current={on ? 'page' : undefined}
                         className={
                           on
-                            ? 'flex h-10 items-center gap-3 rounded-full bg-chip px-4 text-left text-[13.5px] font-medium text-brand-text'
-                            : 'flex h-10 items-center gap-3 rounded-full px-4 text-left text-[13.5px] text-muted transition-colors hover:bg-surface-2 hover:text-fg'
+                            ? 'flex h-9 items-center gap-3 rounded-control border-l-2 border-brand bg-chip px-3 text-left text-[13px] font-medium text-brand-text'
+                            : 'flex h-9 items-center gap-3 rounded-control border-l-2 border-transparent px-3 text-left text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg'
                         }
                       >
                         <item.icon className={on ? 'size-4 shrink-0 text-brand-text' : 'size-4 shrink-0'} aria-hidden />
@@ -570,7 +570,7 @@ export function App() {
       {jumpOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[10vh]" role="dialog" aria-modal="true" aria-label="Search screens">
           <button type="button" aria-label="Close search" className="absolute inset-0 cursor-default" onClick={() => setJumpOpen(false)} />
-          <div className="relative w-full max-w-[560px] overflow-hidden rounded-2xl border border-line bg-surface shadow-float">
+          <div className="relative w-full max-w-[560px] overflow-hidden rounded-window border border-line bg-surface shadow-float">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="size-4 shrink-0 text-faint" aria-hidden />
               <input

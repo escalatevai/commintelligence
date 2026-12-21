@@ -6,19 +6,19 @@ type Variant = 'primary' | 'secondary' | 'quiet'
 type Size = 'md' | 'lg'
 
 const base =
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,border-color,transform,box-shadow] duration-200 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-medium transition-[background-color,color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-accent text-on-accent shadow-[0_1px_2px_rgb(60_64_67/0.3)] hover:bg-accent-2 hover:shadow-[0_2px_6px_rgb(26_115_232/0.35)]',
-  secondary: 'border border-line bg-surface text-fg hover:bg-surface-2',
+    'border border-accent bg-accent text-on-accent hover:border-accent-2 hover:bg-accent-2',
+  secondary: 'border border-line-strong bg-surface text-fg hover:bg-surface-2',
   quiet: 'text-accent hover:bg-surface-2',
 }
 
 // Heights match the inputs they sit beside: md = 40px, lg = 48px.
 const sizes: Record<Size, string> = {
-  md: 'h-10 rounded-control px-5 text-[14px]',
-  lg: 'h-12 rounded-control-lg px-7 text-[15px]',
+  md: 'h-10 rounded-control px-4 text-[14px]',
+  lg: 'h-11 rounded-control-lg px-5 text-[14px]',
 }
 
 type Common = { variant?: Variant; size?: Size; className?: string; children: ReactNode }
