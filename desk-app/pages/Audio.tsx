@@ -6,6 +6,7 @@ import { ApiError } from '../lib/api'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import { FileField } from '../components/FileField'
 import { Input } from '../components/ui/input'
 import { EmptyNote, ErrorNote, LoadingRows, PageHead, toneVariant, when } from '../components/Bits'
 import { StatCard } from '../components/StatCard'
@@ -13,9 +14,8 @@ import { useLoad } from '../lib/useLoad'
 
 /* Audio Coverage: audio and video clips transcribed for this organisation
    (GET /api/audio; GET /api/audio?id=; POST /api/audio?source=...&language=).
-   The desk lists the clips and shows one clip's transcript and mentions.
-   Files up to the server limit are accepted here; larger uploads and
-   video-site links stay in the full app. */
+   The desk lists the clips and shows one clip's transcript and mentions,
+   with a lip-sync check on video clips. */
 
 type Clip = { id: string; source: string | null; kind?: string; language?: string | null; durationSec?: number | null; createdAt: number; hasAudio: boolean; mentions: number }
 type Detail = {
@@ -63,7 +63,7 @@ export function Audio() {
     e.preventDefault()
     if (!file) return
     if (list.data?.maxBytes && file.size > list.data.maxBytes) {
-      setError(`That file is larger than the ${maxMB} MB limit. Upload larger files in the full app.`)
+      setError(`That file is larger than the ${maxMB} MB limit.`)
       return
     }
     setBusy(true)
@@ -100,7 +100,7 @@ export function Audio() {
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatCard label="Clips" value={list.data ? clips.length : '—'} note="Newest first" />
         <StatCard label="Mentions" value={list.data ? clips.reduce((n, c) => n + (c.mentions ?? 0), 0) : '—'} note="Client mentions found" />
-        <StatCard label="Upload limit" value={`${maxMB} MB`} note="Here; larger files in the full app" />
+        <StatCard label="Upload limit" value={`${maxMB} MB`} note="Maximum per upload" />
       </div>
 
       <form onSubmit={upload} className="mt-4 rounded-card border border-line bg-surface p-4">
@@ -109,15 +109,10 @@ export function Audio() {
           Transcribe a clip
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-            Audio or video file
-            <input
-              type="file"
-              accept="audio/*,video/*"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="block w-full cursor-pointer rounded-control border border-line bg-bg px-3 py-2 text-[13px] text-muted file:mr-3 file:rounded-md file:border-0 file:bg-brand/15 file:px-3 file:py-1.5 file:text-[12.5px] file:text-brand-text"
-            />
-          </label>
+          <div className="flex flex-col gap-1.5 text-[13px] text-muted">
+            <label htmlFor="audio-file">Audio or video file</label>
+            <FileField id="audio-file" accept="audio/*,video/*" selected={file?.name} onFiles={([f]) => setFile(f ?? null)} />
+          </div>
           <label className="flex flex-col gap-1.5 text-[13px] text-muted">
             Label (optional)
             <Input value={source} onChange={(e) => setSource(e.target.value)} maxLength={120} placeholder="Example: TV3 evening news" />
@@ -129,7 +124,7 @@ export function Audio() {
             </Button>
           </div>
         </div>
-        <p className="mt-2 text-[12px] text-faint">Up to {maxMB} MB per file. Transcription uses AI credits. Large video files and platform video pages are handled in the full app.</p>
+        <p className="mt-2 text-[12px] text-faint">Up to {maxMB} MB per file. Transcription uses AI credits. Very large videos and platform video pages are not supported.</p>
       </form>
 
       <ErrorNote message={error || list.error} />
@@ -142,7 +137,8 @@ export function Audio() {
       {clips.length > 0 && (
         <div className="mt-4 grid gap-2">
           {clips.map((c) => (
-            <button key={c.id} type="button" onClick={() => setId(id === c.id ? '' : c.id)} className="text-left">
+            <div key={c.id}>
+            <button type="button" onClick={() => setId(id === c.id ? '' : c.id)} className="w-full text-left">
               <Card className={`p-4 transition-colors hover:border-line-strong ${id === c.id ? 'border-brand/40 bg-brand/8' : ''}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -155,14 +151,12 @@ export function Audio() {
                 </div>
               </Card>
             </button>
-          ))}
-        </div>
-      )}
-
-      {id && detail.loading && !detail.data && <LoadingRows count={2} />}
-      <ErrorNote message={detail.error} />
-      {detail.data && (
-        <Card className="mt-4 p-5">
+            {id === c.id && (
+              <div className="mt-2">
+                {detail.loading && !detail.data && <LoadingRows count={2} />}
+                <ErrorNote message={detail.error} />
+                {detail.data && (
+        <Card className="p-5">
           <h2 className="text-[16px] font-medium text-fg">{detail.data.transcript.source || 'Clip transcript'}</h2>
           <p className="mt-1 text-[12.5px] text-muted">
             {[detail.data.transcript.language, detail.data.transcript.durationSec ? mmss(detail.data.transcript.durationSec) : null, when(detail.data.transcript.createdAt)].filter(Boolean).join(' · ')}
@@ -271,6 +265,12 @@ export function Audio() {
             </>
           )}
         </Card>
+                )}
+              </div>
+            )}
+            </div>
+          ))}
+        </div>
       )}
     </section>
   )

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Badge } from '../components/ui/badge'
+import { FileField } from '../components/FileField'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { ErrorNote, PageHead } from '../components/Bits'
@@ -70,21 +71,19 @@ export function BatchReview() {
         <label htmlFor="batch-files" className="text-[13px] text-muted">
           Image files (up to {MAX_FILES})
         </label>
-        <input
+        <FileField
           id="batch-files"
-          type="file"
           accept="image/*"
           multiple
-          onChange={(e) => {
-            setFiles(Array.from(e.target.files ?? []).slice(0, MAX_FILES))
+          selected={files.length > 1 ? `${files.length} files selected` : files[0]?.name}
+          onFiles={(picked) => {
+            setFiles(picked.slice(0, MAX_FILES))
             setResult(null)
             setError('')
           }}
-          className="mt-2 block w-full cursor-pointer rounded-control border border-line bg-bg px-3 py-2 text-[13px] text-muted file:mr-3 file:rounded-md file:border-0 file:bg-brand/15 file:px-3 file:py-1.5 file:text-[12.5px] file:text-brand-text"
+          className="mt-2"
         />
-        <p className="mt-2 text-[12px] text-faint">
-          {files.length ? `${files.length} ${files.length === 1 ? 'file' : 'files'} selected.` : 'Send original files, not screenshots. A screenshot loses the provenance markers.'}
-        </p>
+        {!files.length && <p className="mt-2 text-[12px] text-faint">Send original files, not screenshots. A screenshot loses the provenance markers.</p>}
         <div className="mt-3 flex justify-end">
           <Button type="submit" disabled={busy || !files.length}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Files className="size-4" aria-hidden />}

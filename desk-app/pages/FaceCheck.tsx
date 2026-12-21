@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Badge } from '../components/ui/badge'
+import { FileField } from '../components/FileField'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { ErrorNote, PageHead } from '../components/Bits'
@@ -63,16 +64,16 @@ export function FaceCheck() {
         <label htmlFor="face-file" className="text-[13px] text-muted">
           Image file (JPEG, PNG or WebP)
         </label>
-        <input
+        <FileField
           id="face-file"
-          type="file"
           accept="image/*"
-          onChange={(e) => {
-            setFile(e.target.files?.[0] ?? null)
+          selected={file?.name}
+          onFiles={([f]) => {
+            setFile(f ?? null)
             setResult(null)
             setError('')
           }}
-          className="mt-2 block w-full cursor-pointer rounded-control border border-line bg-bg px-3 py-2 text-[13px] text-muted file:mr-3 file:rounded-md file:border-0 file:bg-brand/15 file:px-3 file:py-1.5 file:text-[12.5px] file:text-brand-text"
+          className="mt-2"
         />
         <div className="mt-3 flex justify-end">
           <Button type="submit" disabled={busy || !file}>

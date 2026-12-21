@@ -113,7 +113,7 @@ export function Integrations() {
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1.5 text-[13px] text-muted">
             Format
-            <select value={siemFormat} onChange={(e) => setSiemFormat(e.target.value)} className="h-10 rounded-control border border-line bg-bg px-3 text-[13.5px] text-fg">
+            <select value={siemFormat} onChange={(e) => setSiemFormat(e.target.value)} className="h-10 rounded-control border border-line-strong bg-surface px-3 text-[14px] text-fg outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
               <option value="ndjson">NDJSON</option>
               <option value="cef">CEF</option>
             </select>
@@ -146,7 +146,7 @@ export function Integrations() {
               </label>
               <label className="flex flex-col gap-1.5 text-[13px] text-muted">
                 Body format
-                <select value={format} onChange={(e) => setFormat(e.target.value)} className="h-10 rounded-control border border-line bg-bg px-3 text-[13.5px] text-fg">
+                <select value={format} onChange={(e) => setFormat(e.target.value)} className="h-10 rounded-control border border-line-strong bg-surface px-3 text-[14px] text-fg outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
                   <option value="json">JSON</option>
                   <option value="cef">CEF line</option>
                 </select>
@@ -161,7 +161,7 @@ export function Integrations() {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
               {data.events.map((ev) => (
                 <label key={ev} className="flex items-center gap-2 text-[13px] text-muted">
-                  <input type="checkbox" checked={events.includes(ev)} onChange={() => toggleEvent(ev)} className="size-4 accent-current" />
+                  <input type="checkbox" checked={events.includes(ev)} onChange={() => toggleEvent(ev)} className="size-4 accent-[#1a73e8]" />
                   {ev}
                 </label>
               ))}
