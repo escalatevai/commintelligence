@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens for PRVAIL: a light Google-style palette that matches the desk.
+  Soft grey page, white surfaces, blue actions, and Roboto type.
+*/
+@theme {
+  --font-sans:
+    'Roboto', 'Noto Sans Tamil', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-script: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
+
+  --color-bg: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f3f4;
+  --color-surface-3: #e8f0fe;
+  --color-band: #ffffff;
+  --color-line: #dadce0;
+  --color-line-strong: #bdc1c6;
+  --color-fg: #202124;
+  --color-muted: #5f6368;
+  --color-faint: #80868b;
+  --color-accent: #1a73e8;
+  --color-accent-2: #1558d6;
+  --color-accent-3: #d93025;
+  --color-warm: #b06000;
+  --color-good: #188038;
+  --color-good-bg: #e6f4ea;
+  --color-watch: #8a5a00;
+  --color-watch-bg: #fef7e0;
+
+  --radius-control: 999px;
+  --radius-control-lg: 999px;
+  --radius-card: 16px;
+  --radius-card-sm: 12px;
+  --radius-window: 18px;
+
+  --shadow-glow: 0 1px 2px rgb(60 64 67 / 0.08), 0 24px 60px -24px rgb(60 64 67 / 0.24);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    min-height: 100%;
+    color-scheme: light;
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: transparent;
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  .prose-measure {
+    max-width: 42em;
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgb(26 115 232 / 0.18);
+    color: #174ea6;
+  }
+  button,
+  input,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(26 115 232 / 0.6);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+  Soft depth edge: no painted border, an inset 1px line so surfaces read as
+  lifted from the page. The element must be positioned.
+*/
+@utility depth {
+  border-color: transparent;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--depth-edge, var(--color-line));
+    transition: box-shadow 0.25s;
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+/* The hand-written accent word in the headline. */
+@utility script {
+  font-family: var(--font-script);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-accent);
+}
+
+/*
+  shadcn/ui tokens mapped onto the PRVAIL colours. --color-accent and
+  --color-muted keep their PRVAIL meaning, so shadcn's quiet text grey is
+  --color-muted-foreground.
+*/
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #202124;
+
+  --color-card: #ffffff;
+  --color-card-foreground: #202124;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #202124;
+
+  --color-primary: #1a73e8;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f1f3f4;
+  --color-secondary-foreground: #202124;
+  --color-muted-foreground: #5f6368;
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #d93025;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #dadce0;
+  --color-input: #bdc1c6;
+  --color-ring: #1a73e8;
+}
+
+/* No dark theme on this page: .dark only applies when a class asks for it. */
+@custom-variant dark (&:where(.dark, .dark *));

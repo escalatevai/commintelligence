@@ -1,14 +1,15 @@
-// Copy for the public site. PRVAIL is positioned as a security and
-// verification SaaS for AI-era content, not a news or marketing tool.
+// Copy for the public site. PRVAIL is positioned as a verification and
+// content security workspace for AI-era content, not a news or marketing tool.
 
 export const brand = {
   name: 'PRVAiL',
-  tagline: 'AI legitimacy and content security platform',
+  tagline: 'AI-era verification and content security workspace',
 }
 
 export const nav = {
   links: [
-    { label: 'What it does', href: '#what-it-does' },
+    { label: 'Tools', href: '#what-it-does' },
+    { label: 'Method', href: '#evidence' },
     { label: 'Security', href: '#trust' },
     { label: 'Beta tester', href: '#beta' },
   ],
@@ -17,7 +18,7 @@ export const nav = {
 }
 
 export const hero = {
-  badge: 'Early access open · security and verification workspace',
+  badge: 'Early access open · verification workspace for AI-era content',
   languages: [
     {
       code: 'EN',
@@ -38,50 +39,100 @@ export const hero = {
   ],
   scriptWord: 'Verify',
   description:
-    'PRVAIL is a security workspace for AI-era content. Read a file’s provenance and AI markers, run a multi-model visual review for signs of manipulation, read text for risk signals, analyse video and audio evidence, and record every finding in a case file. Every result is a lead for a person to check, not a verdict.',
+    'PRVAIL brings provenance checks, AI-assisted review and case files into one private workspace. Check an image, video, audio clip or text, see the source behind every finding, and keep the evidence in order.',
   primary: { label: 'Open the console', href: '/workspace/?signin=1' },
-  secondary: { label: 'See what it does', href: '#what-it-does' },
+  secondary: { label: 'Explore the tools', href: '#what-it-does' },
   footnote:
     'By invitation, for beta testers. PRVAIL is an AI-assisted verification tool, not proof: no tool here proves a file is real or a claim is false. Every result is a lead, and every AI estimate is labelled as one.',
 }
 
 export const whatItDoes = {
-  title: 'What it does',
+  kicker: 'The workspace',
+  title: 'Everything a review needs, in one place',
   description:
-    'The Verification workspace puts the security checks in one place, and shows what counts as evidence. Every result is a lead for a person to check.',
+    'Six checks, a case file and the controls around them. Use one tool or run the whole review. Each result points to the file, frame or source behind it, so a person can check it.',
   items: [
     {
+      icon: 'image',
       term: 'Image Check',
-      body: 'Reads the file’s own provenance data: Content Credentials, metadata and AI markers. A multi-model visual review adds located signals in seven areas, but it cannot prove an image is real. A missing signal is not proof either.',
+      body: 'Reads the file’s own provenance data: Content Credentials, metadata and AI markers. A multi-model visual review adds located signals, but it cannot prove an image is real.',
     },
     {
+      icon: 'text',
       term: 'Content Risk Check',
-      body: 'Paste a message, post or statement for an AI reading of manipulation signals and sensitivity risk. It is an opinion to guide your next check, not a finding.',
+      body: 'Paste a message, post or statement for an AI reading of manipulation signals and sensitivity risk. An opinion to guide your next check.',
     },
     {
-      term: 'Video and audio evidence',
-      body: 'Upload a clip for transcription and a frame-by-frame visual review. On-screen text, logos and risk signals are marked with the moment they were seen, so a person can go back to the source.',
+      icon: 'video',
+      term: 'Video and audio',
+      body: 'Transcribe a clip and review sampled frames. On-screen text, logos and risk signals are marked with the moment they were seen.',
     },
     {
+      icon: 'face',
+      term: 'Face and expression',
+      body: 'An AI opinion on face, expression and lip-sync cues from a stored clip or a new upload. It is a lead, not an identification.',
+    },
+    {
+      icon: 'batch',
+      term: 'Batch Review',
+      body: 'Upload up to ten files and review the results in one pass. Each file keeps its own result and source.',
+    },
+    {
+      icon: 'cases',
       term: 'Case Files',
-      body: 'Log the evidence you gather in order, keep observations and conclusions apart, and record a conclusion with links and file hashes. Corroborated or disputed needs an independent source.',
+      body: 'Log evidence in order, keep observations and conclusions apart, and record a conclusion with links and file hashes.',
     },
     {
-      term: 'What counts as evidence',
-      body: 'Firm evidence: a valid signed Content Credential, an independent source with a link, or a second outlet that confirms the same fact on its own. Supporting signals: metadata markers, a named generator, camera data and a file hash. AI opinion: a visual review, text risk reading or video reading, labelled as an estimate.',
+      icon: 'rechecks',
+      term: 'Scheduled re-checks',
+      body: 'Re-run chosen checks on a schedule and keep a record of what changed since the last look.',
     },
     {
+      icon: 'shield',
       term: 'Security controls',
-      body: 'Each organisation gets a private workspace. Owners manage members, roles, MFA, API keys and signed webhooks. Every change is written to an audit log, and owners can export or erase the organisation’s data.',
-    },
-    {
-      term: 'Three steps',
-      body: 'Find the original. Check it with the verification tools. Record what you found, and export a report. A person makes the call at each step; the tools give leads, not verdicts.',
+      body: 'A private workspace per organisation, with roles, MFA, API keys, signed webhooks, an audit log and data export or erase.',
     },
   ],
+  evidenceTitle: 'What counts as evidence',
+  evidenceDescription:
+    'Every finding sits at one of three levels. The label stays visible, so an estimate never reads like proof.',
+  levels: [
+    {
+      level: 'Firm evidence',
+      tone: 'good',
+      body: 'A valid signed Content Credential, an independent source with a link, or a second outlet that confirms the same fact on its own.',
+    },
+    {
+      level: 'Supporting signals',
+      tone: 'watch',
+      body: 'Metadata markers, a named generator, camera data, or a file hash. Useful leads that still need a check.',
+    },
+    {
+      level: 'AI opinion',
+      tone: 'note',
+      body: 'A visual review, text risk reading, face or video reading. Labelled as an estimate, and it never proves a file is real or a claim is false.',
+    },
+  ],
+  stepsTitle: 'How a review runs',
+  steps: [
+    {
+      title: 'Find the original',
+      body: 'Who published it first? Look for Content Credentials and the earliest copy.',
+    },
+    {
+      title: 'Check it with the tools',
+      body: 'Run the relevant check, then open the source behind each finding.',
+    },
+    {
+      title: 'Record what holds up',
+      body: 'Keep observations and conclusions apart in a Case File, then export a report.',
+    },
+  ],
+  methodNote: 'No tool here proves a file is real. A person makes the call at each step.',
 }
 
 export const trust = {
+  kicker: 'Trust and safeguards',
   title: 'Clear about what it knows, and what it doesn’t',
   items: [
     {
@@ -94,11 +145,7 @@ export const trust = {
     },
     {
       term: 'AI-assisted, not proof',
-      body: 'Image, video and text reviews are AI opinions from the file or frames given. They can be wrong in both directions. We label them, show where evidence is weak, and never present them as proof.',
-    },
-    {
-      term: 'AI',
-      body: 'AI output and estimates are always labelled as AI-assisted. An AI opinion can be wrong and never proves that a file is real or a claim is false.',
+      body: 'Image, video, face and text reviews are AI opinions from the file or frames given. They can be wrong in both directions. We label them, show where evidence is weak, and never present them as proof.',
     },
     {
       term: 'Privacy and access',
@@ -106,32 +153,31 @@ export const trust = {
     },
     {
       term: 'Built on',
-      body: 'Cloudflare for hosting, storage and AI, with Qwen, DeepSeek, Mistral, Meta and Google models, and GitHub for the code. So you know where your data is handled.',
+      body: 'Cloudflare for hosting, storage and AI, with Qwen, DeepSeek, Mistral, Meta and Google models. Each organisation’s workspace is separate, so you know where your data is handled.',
     },
     {
       term: 'Retention',
-      body: 'Audit entries are kept for 400 days and vision analyses for 180 days. Owners can export or erase their organisation’s data at any time.',
+      body: 'Audit entries are kept for 400 days and vision analyses for 180 days by default. Owners can change retention rules and export or erase their organisation’s data at any time.',
     },
   ],
+  coverageTitle: 'Included in the console today',
+  coverageKicker: 'Coverage',
   coverage: {
     covered: [
       'Image provenance and AI markers',
       'Multi-model visual review',
       'Text risk and manipulation signals',
       'Video and audio evidence review',
-      'Case files with an evidence log',
-      'Audit log, MFA, API keys and webhooks',
       'Face and expression analysis',
       'Lip-reading and lip-sync checks',
       'Batch file review',
+      'Case files with an evidence log',
+      'Scheduled re-checks',
       'SIEM and webhook integrations',
       'Custom retention rules',
-      'Scheduled re-checks',
+      'Audit log, MFA, API keys and webhooks',
     ],
-    coming: [] as string[],
-    notes: [
-      '* Results are leads, not proof. Check the original source before you act on them.',
-    ],
+    notes: ['* Results are leads, not proof. Check the original source before you act on them.'],
   },
 }
 
@@ -165,8 +211,7 @@ export const beta = {
 
 export const betaForm = {
   title: 'Request early access',
-  intro:
-    'Tell us where to reach you. We only use this address to reply about early access.',
+  intro: 'Tell us where to reach you. We only use this address to reply about early access.',
   fields: {
     name: { label: 'Your name', placeholder: 'e.g. Aina Rahman', autoComplete: 'name' },
     email: { label: 'Work email', placeholder: 'you@company.com.my', autoComplete: 'email' },
@@ -195,13 +240,14 @@ export const betaForm = {
 }
 
 export const footer = {
-  blurb: 'Verify files, video and text. Keep the evidence behind every finding.',
+  blurb: 'Check files, video, audio and text. Keep the evidence behind every finding.',
   cta: { label: 'Open the console', href: '/workspace/?signin=1' },
   columns: [
     {
       title: 'Explore',
       links: [
-        { label: 'What it does', href: '#what-it-does' },
+        { label: 'Tools', href: '#what-it-does' },
+        { label: 'What counts as evidence', href: '#evidence' },
         { label: 'Security and safeguards', href: '#trust' },
         { label: 'Become a beta tester', href: '#beta' },
       ],
@@ -210,7 +256,7 @@ export const footer = {
       title: 'Connect',
       links: [
         { label: 'Muhammad Khaliff on LinkedIn', href: 'https://www.linkedin.com/' },
-        { label: 'YouTube @mkh5839', href: '#' },
+        { label: 'YouTube @mkh5839', href: 'https://www.youtube.com/@mkh5839' },
         { label: 'hello@prvail.my', href: 'mailto:hello@prvail.my' },
         { label: '+60 17-236 2137', href: 'tel:+60172362137' },
       ],
