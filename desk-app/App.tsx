@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Activity, BarChart3, BellRing, BookOpen, Building2, FolderOpen, ImageOff, Layers,
-  LogOut, MapPin, Mic, Newspaper, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
+  LogOut, MapPin, Mic, Newspaper, Printer, Radio, Rss, Scale, Scissors, ScrollText, SearchCheck, Settings as SettingsIcon, ShieldAlert, ShieldCheck, History,
   Ellipsis, Siren, Sparkles, Target, ScanFace, Files, CalendarClock, Plug,
   Search, ChevronRight,
 } from 'lucide-react'
@@ -344,6 +344,10 @@ export function App() {
               <span className="hidden sm:inline">Search screens</span>
               <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[11px] text-faint md:inline">Ctrl K</kbd>
             </button>
+            <Button type="button" variant="ghost" onClick={() => window.print()}>
+              <Printer className="size-4" aria-hidden />
+              Export to PDF
+            </Button>
             <Button type="button" variant="ghost" onClick={signOut}>
               <LogOut className="size-4" aria-hidden />
               Sign out

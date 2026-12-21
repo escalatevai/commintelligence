@@ -2,8 +2,8 @@
 // Uses Workers AI with JSON mode so the reply is typed, not parsed from prose.
 
 export interface Env {
-  AI: Ai;
-  EMAIL: SendEmail;
+  AI: { run: (model: string, input: Record<string, unknown>, options?: Record<string, unknown>) => Promise<unknown> };
+  EMAIL: { send: (message: Record<string, unknown>) => Promise<unknown> };
   ALERT_EMAIL: string;
   EMAIL_FROM: string;
   [key: string]: unknown;
@@ -57,22 +57,29 @@ export async function triageEmail(
   // Cap input so a giant thread cannot blow the context window or the budget.
   const body = (mail.text || "").slice(0, 8000);
 
-  const res = await env.AI.run("@cf/nvidia/nemotron-3-120b-a12b", {
-    messages: [
-      { role: "system", content: SYSTEM },
-      {
-        role: "user",
-        content: `From: ${mail.from}\nSubject: ${mail.subject}\n\n${body}`,
+  const res = await env.AI.run(
+    "anthropic/claude-opus-4.8",
+    {
+      messages: [
+        { role: "system", content: SYSTEM },
+        {
+          role: "user",
+          content: `From: ${mail.from}\nSubject: ${mail.subject}\n\n${body}`,
+        },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "email_triage", schema: TriageSchema, strict: true },
       },
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: { name: "email_triage", schema: TriageSchema, strict: true },
+      max_tokens: 1024,
     },
-    max_tokens: 512,
-  });
+    { gateway: { id: "default" } }
+  );
 
-  const raw = (res as { response?: string }).response;
+  // Third-party (OpenAI-compatible) models return choices[0].message.content.
+  const raw =
+    (res as { choices?: { message?: { content?: string } }[] })?.choices?.[0]?.message?.content ??
+    (res as { response?: string })?.response;
   if (!raw) throw new Error("triage: empty model response");
   return JSON.parse(raw) as TriageResult;
 }
