@@ -18,7 +18,7 @@ export const nav = {
 }
 
 export const hero = {
-  badge: 'Early access open · verification workspace for AI-era content',
+  badge: 'Early access open · AI-era verification workspace',
   languages: [
     {
       code: 'EN',

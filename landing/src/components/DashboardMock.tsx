@@ -126,11 +126,13 @@ export function DashboardMock() {
           </div>
 
           {/* Stats */}
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {stats.map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-line bg-bg p-3">
-                <p className="text-[11px] leading-snug text-muted">{stat.label}</p>
-                <p className="mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em] sm:text-[26px]">
+              <div key={stat.label} className="min-w-0 rounded-xl border border-line bg-bg p-2.5 sm:p-3">
+                <p className="text-[10.5px] leading-tight text-muted sm:text-[11px] sm:leading-snug">
+                  {stat.label}
+                </p>
+                <p className="mt-1 text-[20px] font-semibold leading-none tracking-[-0.02em] sm:text-[26px]">
                   {stat.value}
                 </p>
                 <p className="mt-1.5 hidden text-[10.5px] text-faint sm:block">{stat.note}</p>
@@ -138,16 +140,16 @@ export function DashboardMock() {
             ))}
           </div>
 
-          <div className="mt-3 grid gap-3 lg:grid-cols-[1.45fr_1fr]">
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[1.45fr_1fr]">
             {/* Recent checks */}
-            <div className="rounded-xl border border-line p-3.5">
+            <div className="min-w-0 rounded-xl border border-line p-3.5">
               <div className="flex items-center justify-between">
                 <p className="text-[12.5px] font-medium">Recent checks</p>
                 <span className="text-[11px] text-faint">View all</span>
               </div>
               <ul className="mt-2 divide-y divide-line">
                 {checks.map((check) => (
-                  <li key={check.title} className="flex items-center gap-3 py-2.5">
+                  <li key={check.title} className="flex items-center gap-2.5 py-2.5 sm:gap-3">
                     <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted">
                       <check.icon className="size-4" />
                     </span>
@@ -159,7 +161,7 @@ export function DashboardMock() {
                     </div>
                     <span
                       className={cx(
-                        'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium',
+                        'shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-medium sm:text-[10px]',
                         badgeTone[check.tone],
                       )}
                     >
@@ -171,7 +173,7 @@ export function DashboardMock() {
             </div>
 
             {/* Evidence guide */}
-            <div className="rounded-xl border border-line bg-bg p-3.5">
+            <div className="min-w-0 rounded-xl border border-line bg-bg p-3.5">
               <p className="text-[12.5px] font-medium">What counts as evidence</p>
               <ul className="mt-2.5 flex flex-col gap-2.5">
                 {levels.map((l) => (
@@ -187,7 +189,7 @@ export function DashboardMock() {
                       )}
                       aria-hidden
                     />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11.5px] font-medium leading-snug">{l.level}</p>
                       <p className="text-[11px] leading-snug text-muted">{l.body}</p>
                     </div>
