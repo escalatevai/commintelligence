@@ -2,6 +2,7 @@
 // Collection of news, RSS, social posts and marketing jobs has been removed.
 import { callCron, jobFor } from './jobs.js';
 import { checkSite } from './sitecheck.js';
+import { handleEmail } from './email.js';
 // Durable Object classes kept from the deployed Worker so its live bindings stay valid.
 export { LiveHub } from './hub.js';
 export { LiveStream } from './stream.js';
@@ -38,4 +39,8 @@ export default {
     async queue(batch) { for (const msg of batch.messages) msg.ack(); },
     // No public endpoints.
     async fetch() { return new Response('Not found.', { status: 404 }); },
+    // Inbound email handler (Cloudflare Email Routing). Triages and extracts coverage.
+    async email(message, env, ctx) {
+        ctx.waitUntil(handleEmail(message, env).catch((e) => console.error(JSON.stringify({ level: 'error', message: 'email handling failed', error: String((e && e.message) || e).slice(0, 300) }))));
+    },
 };

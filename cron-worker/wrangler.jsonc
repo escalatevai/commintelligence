@@ -1,0 +1,22 @@
+{
+  // Scheduled maintenance for the security workspace: daily backup and a five-minute site check.
+  // Deploy:  cd cron-worker && npx wrangler deploy
+  "name": "commet-workflow",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  // Nothing needs to reach this Worker over HTTP, so it has no public address.
+  "workers_dev": false,
+  "preview_urls": false,
+  // 19:00 UTC (03:00 in Malaysia): back up the data. Every five minutes: site check.
+  "triggers": { "crons": ["0 19 * * *", "*/5 * * * *"] },
+  "vars": { "APP_URL": "https://prvail.my", "EMAIL_FROM": "welcome@prvail.my", "ALERT_EMAIL": "khaliffhaned@gmail.com" },
+  // The site check sends its alert emails through Cloudflare Email Service (the same binding as mail-relay).
+  "send_email": [{ "name": "EMAIL" }],
+  // Workers AI binding for inbound email triage (triage.ts).
+  "ai": { "binding": "AI" },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
+}
