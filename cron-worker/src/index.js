@@ -2,6 +2,9 @@
 // Collection of news, RSS, social posts and marketing jobs has been removed.
 import { callCron, jobFor } from './jobs.js';
 import { checkSite } from './sitecheck.js';
+// Durable Object classes kept from the deployed Worker so its live bindings stay valid.
+export { LiveHub } from './hub.js';
+export { LiveStream } from './stream.js';
 
 const errorText = (e) => String((e && e.message) || e).slice(0, 300);
 const logError = (consoleFn, message, fields = {}) => consoleFn(JSON.stringify({ ...fields, level: consoleFn === console.error ? 'error' : 'warn', message }));
@@ -31,6 +34,8 @@ export default {
             ));
         }
     },
+    // The deployed Worker is still a consumer of the old commet-tasks queue. Acknowledge and drop any old jobs.
+    async queue(batch) { for (const msg of batch.messages) msg.ack(); },
     // No public endpoints.
     async fetch() { return new Response('Not found.', { status: 404 }); },
 };
