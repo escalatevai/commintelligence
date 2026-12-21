@@ -138,7 +138,7 @@ export function Indicators() {
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] text-muted xl:col-span-2">
               Name
-              <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="Enquiries from the campaign landing page" />
+              <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="Enquiries from the landing page" />
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] text-muted">
               Unit
