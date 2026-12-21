@@ -58,7 +58,7 @@ export async function triageEmail(
   const body = (mail.text || "").slice(0, 8000);
 
   const res = await env.AI.run(
-    "anthropic/claude-opus-4.8",
+    "anthropic/claude-haiku-4.5",
     {
       messages: [
         { role: "system", content: SYSTEM },
@@ -71,7 +71,7 @@ export async function triageEmail(
         type: "json_schema",
         json_schema: { name: "email_triage", schema: TriageSchema, strict: true },
       },
-      max_tokens: 1024,
+      max_tokens: 512,
     },
     { gateway: { id: "default" } }
   );
